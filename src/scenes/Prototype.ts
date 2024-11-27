@@ -11,53 +11,98 @@ export class Prototype extends Scene {
     preload() {
         this.load.setPath('assets');
 
-        this.load.tilemapTiledJSON('map', 'isomap.json');
-        this.load.image('tiles', 'spritesheet.png');
-        this.load.image('player', 'player.png');
+        this.load.tilemapTiledJSON('map', 'map/map.json');
+        this.load.image('tiles', 'map/spritesheetv6.png');
+        this.load.image('player', 'prototype_player.png')
     }
 
     create() {
         // Map: Tilemap + Tileset
         const map = this.make.tilemap({ key: 'map' });
-        const tileset = map.addTilesetImage('spritesheet', 'tiles');
+        const tileset = map.addTilesetImage('tiles', 'tiles');
         if(!tileset) {
             throw new Error
         }
     
 
         // Layer
-        map.createLayer('Base', tileset);
-        map.createLayer('Floor', tileset);
+        map.createLayer('Ground', tileset);
+        map.createLayer('DecorationSmall', tileset);
+        map.createLayer('DecorationSign', tileset);
+        map.createLayer('DecorationSheep', tileset);
+        map.createLayer('BushesForest', tileset);
+        map.createLayer('TreesForest', tileset);
+        map.createLayer('Trees', tileset);
+        map.createLayer('Bushes', tileset);
+        map.createLayer('Plants', tileset);
+        map.createLayer('CollectibleMushrooms', tileset);
+        map.createLayer('Wheat', tileset);
+        const housesLayer = map.createLayer('Houses', tileset);
+
+        if (!housesLayer) {
+            throw new Error('Houses not found');
+        }
+
+        console.log(housesLayer.layer.data)
+        housesLayer.forEachTile((tile) => {
+            if (tile.index !== -1) {
+                const tileWidth = tile.width;
+                const tileHeight = tile.height;
+
+                const radius = Math.min(tileWidth, tileHeight) * 0.25;
+
+                const centerX = tile.getCenterX();
+                const centerY = tile.getCenterY() + 50;
+
+                this.matter.add.circle(centerX, centerY, radius, {
+                    isStatic: true
+                });
+            }
+        })
+        this.matter.world.convertTilemapLayer(housesLayer);
+
+
+        this.player = this.matter.add.sprite(-2295, 4495, 'player');
+        this.player.setRectangle(600, 1200);
+        this.player.setScale(0.08, 0.08);
+        this.player.setFixedRotation()
+
+        this.cameras.main.startFollow(this.player)
+        this.cameras.main.setZoom(1.5)
+
+        if (this.input.keyboard) {
+            this.cursors = this.input.keyboard.createCursorKeys();
+        } else {
+            throw new Error('Keyboard input unavailable.')
+        }
+
+
+
+
+        /*
         const stonesLayer = map.createLayer('stones', tileset);
+
 
         if(!stonesLayer) {
             throw new Error('stonesLayer not found');
         }
 
+
         // Kollisionen
         stonesLayer.setCollisionByExclusion([-1], true);
         
         this.matter.world.convertTilemapLayer(stonesLayer);
-
-        this.player = this.matter.add.sprite(100, 100, 'player');
-        this.player.setRectangle(32, 32);
-        this.player.setBounce(0.2);
-        this.player.setFixedRotation();
-
-        // Kamera folgt dem Spieler
-        this.cameras.main.startFollow(this.player);
-
-        if (this.input.keyboard) {
-            this.cursors = this.input.keyboard.createCursorKeys();
-        } else {
-            throw new Error('Keyboard input not available');
-        }
+        */
 
         console.log(map.widthInPixels, map.heightInPixels);
     }
 
     update() {
-        const speed = 1.5; 
+        const speed = 10;
+
+        if (this.cursors.space.isDown) {
+            console.log(`x: ${this.player.x},y: ${this.player.y},z: ${this.player.z}`)
+        }
 
         if (this.cursors.left.isDown) {
             this.player.setVelocityX(-speed);
@@ -66,7 +111,7 @@ export class Prototype extends Scene {
         } else {
             this.player.setVelocityX(0);
         }
-    
+
         if (this.cursors.up.isDown) {
             this.player.setVelocityY(-speed);
         } else if (this.cursors.down.isDown) {
@@ -74,5 +119,6 @@ export class Prototype extends Scene {
         } else {
             this.player.setVelocityY(0);
         }
+
     }
 }
