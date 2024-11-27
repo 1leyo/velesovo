@@ -6,8 +6,8 @@ import { Game, Types } from "phaser";
 //  https://newdocs.phaser.io/docs/3.70.0/Phaser.Types.Core.GameConfig
 const config: Types.Core.GameConfig = {
     type: Phaser.AUTO,
-    width: 512,
-    height: 256,
+    width: 1920,
+    height: 1080,
     parent: 'game-container',
     backgroundColor: '#028af8',
     scale: {
@@ -21,7 +21,7 @@ const config: Types.Core.GameConfig = {
         default: 'matter',
         matter: {
             gravity: { x: 0, y: 0 },
-            debug: false // --> auf true setzen, um Hitboxen anzuzeigen.
+            debug: true // → Set to true for visible hitboxes
         }
     }
 };
