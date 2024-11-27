@@ -61,7 +61,6 @@ export class Prototype extends Scene {
         })
         this.matter.world.convertTilemapLayer(housesLayer);
 
-
         this.player = this.matter.add.sprite(-2295, 4495, 'player');
         this.player.setRectangle(600, 1200);
         this.player.setScale(0.08, 0.08);
@@ -75,24 +74,6 @@ export class Prototype extends Scene {
         } else {
             throw new Error('Keyboard input unavailable.')
         }
-
-
-
-
-        /*
-        const stonesLayer = map.createLayer('stones', tileset);
-
-
-        if(!stonesLayer) {
-            throw new Error('stonesLayer not found');
-        }
-
-
-        // Kollisionen
-        stonesLayer.setCollisionByExclusion([-1], true);
-        
-        this.matter.world.convertTilemapLayer(stonesLayer);
-        */
 
         console.log(map.widthInPixels, map.heightInPixels);
     }
