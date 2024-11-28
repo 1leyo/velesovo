@@ -23,7 +23,6 @@ export class Prototype extends Scene {
         if(!tileset) {
             throw new Error
         }
-    
 
         // Layer
         map.createLayer('Ground', tileset);
@@ -62,17 +61,17 @@ export class Prototype extends Scene {
         this.matter.world.convertTilemapLayer(housesLayer);
 
         this.player = this.matter.add.sprite(-2295, 4495, 'player');
-        this.player.setRectangle(600, 1200);
+        this.player.setCircle(500);
         this.player.setScale(0.08, 0.08);
-        this.player.setFixedRotation()
+        this.player.setFixedRotation();
 
-        this.cameras.main.startFollow(this.player)
-        this.cameras.main.setZoom(1.5)
+        this.cameras.main.startFollow(this.player);
+        this.cameras.main.setZoom(1.5);
 
         if (this.input.keyboard) {
             this.cursors = this.input.keyboard.createCursorKeys();
         } else {
-            throw new Error('Keyboard input unavailable.')
+            throw new Error('Keyboard input unavailable.');
         }
 
         console.log(map.widthInPixels, map.heightInPixels);
@@ -100,6 +99,5 @@ export class Prototype extends Scene {
         } else {
             this.player.setVelocityY(0);
         }
-
     }
 }
