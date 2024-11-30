@@ -1,3 +1,3 @@
 export class Constants {
-    static readonly ASSETPATH: string = "assets";
+    static readonly ASSET_PATH: string = "assets";
 }

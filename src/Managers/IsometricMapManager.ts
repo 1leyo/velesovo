@@ -15,7 +15,7 @@ export class IsometricMapManager implements StaticManager {
     }
 
     onPreload(): void {
-        this.scene.load.setPath(Constants.ASSETPATH);
+        this.scene.load.setPath(Constants.ASSET_PATH);
 
         this.scene.load.tilemapTiledJSON('map', 'map/map.json');
         this.scene.load.image('tiles', 'map/spritesheetv6.png');
