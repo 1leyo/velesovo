@@ -1,11 +1,13 @@
 import {DynamicManager} from "../Interface/DynamicManager.ts";
 import {Constants} from "../Constants/Constants.ts";
+import Key = Phaser.Input.Keyboard.Key;
+import Sprite = Phaser.Physics.Matter.Sprite
 
 export class IsometricPlayerManager implements DynamicManager {
     private scene: Phaser.Scene;
 
-    private player: Phaser.Physics.Matter.Sprite;
-    private cursors: Phaser.Types.Input.Keyboard.CursorKeys;
+    private player: Sprite;
+    private keyObjects: { [key: string]: Key };
 
     constructor(scene: Phaser.Scene) {
         this.scene = scene;
@@ -23,36 +25,40 @@ export class IsometricPlayerManager implements DynamicManager {
         this.player.setScale(0.08, 0.08);
         this.player.setFixedRotation();
 
-        if (this.scene.input.keyboard) {
-            this.cursors = this.scene.input.keyboard.createCursorKeys();
-        } else {
-            throw new Error("Keyboard input unavailable.");
-        }
+        this.initControls();
     }
 
     onUpdate(): void {
         this.handleMovement();
     }
 
+    private initControls(): void {
+        if (this.scene.input.keyboard) {
+            this.keyObjects = this.scene.input.keyboard.addKeys("W,A,S,D") as { [key: string]: Key };
+        } else {
+            throw new Error("Keyboard input unavailable.");
+        }
+    }
+
     private handleMovement(): void {
         const speed = 10;
 
-        if (this.cursors.left.isDown) {
+        if (this.keyObjects.A.isDown) {
             this.player.setVelocityX(-speed);
-        } else if (this.cursors.right.isDown) {
+        } else if (this.keyObjects.D.isDown) {
             this.player.setVelocityX(speed);
         } else {
             this.player.setVelocityX(0);
         }
 
-        if (this.cursors.up.isDown) {
+        if (this.keyObjects.W.isDown) {
             this.player.setVelocityY(-speed);
-        } else if (this.cursors.down.isDown) {
+        } else if (this.keyObjects.S.isDown) {
             this.player.setVelocityY(speed);
         } else {
             this.player.setVelocityY(0);
         }
 
-        this.scene.events.emit("player:moved", this.player)
+        this.scene.events.emit("player:moved", this.player);
     }
 }
