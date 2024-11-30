@@ -8,7 +8,7 @@ export class IsometricMapManager implements StaticManager {
     private scene: Phaser.Scene;
 
     private map: Tilemap;
-    private tileset: Tileset
+    private tileset: Tileset;
 
     constructor(scene: Phaser.Scene) {
         this.scene = scene;
@@ -34,24 +34,25 @@ export class IsometricMapManager implements StaticManager {
     }
 
     private createLayers(): void {
-        const layerIDs = [
-            "Ground",
-            "DecorationWell",
-            "DecorationScarecrow",
-            "DecorationSign",
-            "DecorationSheep",
-            "BushesForest",
-            "TreesForest",
-            "Trees",
-            "Bushes",
-            "Plants",
-            "CollectibleMushrooms",
-            "Wheat",
-            "Houses"
+        const layers = [
+            { id: "Ground", depth: -2 },
+            { id: "DecorationWell", depth: 0 },
+            { id: "DecorationScarecrow", depth: 0 },
+            { id: "DecorationSign", depth: 0 },
+            { id: "DecorationSheep", depth: 0 },
+            { id: "BushesForest", depth: -1 },
+            { id: "TreesForest", depth: 1 },
+            { id: "Trees", depth: 1 },
+            { id: "Bushes", depth: 1 },
+            { id: "Plants", depth: 0 },
+            { id: "CollectibleMushrooms", depth: 0 },
+            { id: "Wheat", depth: 1 },
+            { id: "Houses", depth: 1 }
         ];
 
-        layerIDs.forEach((id) => {
-                this.addTilesetLayer(id);
+        layers.forEach(({id, depth}) => {
+                const layer = this.addTilesetLayer(id);
+                layer.setDepth(depth);
         });
     }
 
@@ -84,15 +85,11 @@ export class IsometricMapManager implements StaticManager {
                 const tileWidth = tile.width;
                 const tileHeight = tile.height;
 
-                let width;
-                let height;
-                let x;
-                let y;
+                const width = tileWidth * widthScale;
+                const height = tileHeight * heightScale;
+                const x = tile.getCenterX() + offsetX;
+                const y = tile.getCenterY() + offsetY;
 
-                width = tileWidth * widthScale;
-                height = tileHeight * heightScale;
-                x = tile.getCenterX() + offsetX;
-                y = tile.getCenterY() + offsetY;
                 this.scene.matter.add.rectangle(x, y, width, height, {isStatic: true});
             }
         });
@@ -112,14 +109,10 @@ export class IsometricMapManager implements StaticManager {
                 const tileWidth = tile.width;
                 const tileHeight = tile.height;
 
-                let radius;
+                const radius = Math.min(tileWidth, tileHeight) * scale;
+                const x = tile.getCenterX() + offsetX;
+                const y = tile.getCenterY() + offsetY;
 
-                let x;
-                let y;
-
-                radius = Math.min(tileWidth, tileHeight) * scale;
-                x = tile.getCenterX() + offsetX;
-                y = tile.getCenterY() + offsetY;
                 this.scene.matter.add.circle(x, y, radius, {isStatic: true});
             }
         });
