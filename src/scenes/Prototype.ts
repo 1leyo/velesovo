@@ -1,33 +1,32 @@
-import { Scene } from 'phaser';
+import { Scene } from "phaser";
 import { IsometricMapManager } from "../Managers/IsometricMapManager.ts";
 import { IsometricPlayerManager } from "../Managers/IsometricPlayerManager.ts";
 
 export class Prototype extends Scene {
     constructor() {
-        super('Prototype');
+        super("Prototype");
     }
 
     private mapManager: IsometricMapManager
     private playerManager: IsometricPlayerManager
 
-    preload() {
+    preload(): void {
         this.mapManager = new IsometricMapManager(this);
-        this.mapManager.onPreload();
-
         this.playerManager = new IsometricPlayerManager(this);
+
+        this.mapManager.onPreload();
         this.playerManager.onPreload();
     }
 
-    create() {
+    create(): void {
         this.mapManager.onCreate();
         this.playerManager.onCreate();
 
         this.events.on("player:moved", this.onPlayerMoved, this);
-
         this.cameras.main.setZoom(1.5);
     }
 
-    update() {
+    update(): void {
         this.playerManager.onUpdate();
     }
 
