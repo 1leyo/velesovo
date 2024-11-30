@@ -21,7 +21,14 @@ export class IsometricPlayerManager implements DynamicManager {
     onCreate(): void {
         this.player = this.scene.matter.add.sprite(-2295, 4495, "player");
 
-        this.player.setCircle(500);
+
+
+        //this.player.setCircle(500);
+        this.player.setBody({
+            type: "fromVerts",
+            verts: this.getPathString()
+        });
+
         this.player.setScale(0.08, 0.08);
         this.player.setFixedRotation();
 
@@ -60,5 +67,23 @@ export class IsometricPlayerManager implements DynamicManager {
         }
 
         this.scene.events.emit("player:moved", this.player);
+    }
+
+    private getPathString(): string {
+        const centerX = 0;
+        const centerY = 0;
+        const radiusX = 250;
+        const radiusY = 500;
+
+        let pathString = "M " + centerX + " " + (centerY - radiusY);
+        for (let angle = 0; angle <= 360; angle += 10) {
+            const rad = Phaser.Math.DegToRad(angle);
+            const x = centerX + radiusX * Math.cos(rad);
+            const y = centerY + radiusY * Math.sin(rad);
+            pathString += ` L ${x} ${y}`;
+        }
+        pathString += " Z";
+
+        return pathString;
     }
 }
