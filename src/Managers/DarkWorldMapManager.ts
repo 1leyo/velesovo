@@ -15,6 +15,6 @@ export class DarkWorldMapManager implements StaticManager {
     }
 
     onCreate(): void {
-
+        this.scene.add.image(0, 0, "background").setOrigin(0,0);
     }
 }
