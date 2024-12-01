@@ -15,15 +15,25 @@ export class IsometricPlayerManager implements DynamicManager {
 
     onPreload(): void {
         this.scene.load.setPath(Constants.ASSETPATH);
-        this.scene.load.image("player", "prototype_player.png");
+
+        this.scene.load.spritesheet("mila_back", "mila_walkcycle_back.png",
+            { frameWidth: 2048, frameHeight: 2048 }
+        );
+
+        this.scene.load.spritesheet("mila_front", "mila_walkcycle_front.png",
+            { frameWidth: 2048, frameHeight: 2048 }
+        );
+
+        this.scene.load.spritesheet("mila_side", "mila_walkcycle_side.png",
+            { frameWidth: 2048, frameHeight: 2048 }
+        );
     }
 
     onCreate(): void {
-        this.player = this.scene.matter.add.sprite(-2295, 4495, "player");
+        this.player = this.scene.matter.add.sprite(-2295, 4495, "mila_back");
 
+        this.makeAnimations();
 
-
-        //this.player.setCircle(500);
         this.player.setBody({
             type: "fromVerts",
             verts: this.getPathString()
@@ -49,21 +59,36 @@ export class IsometricPlayerManager implements DynamicManager {
 
     private handleMovement(): void {
         const speed = 10;
+        let isMoving = false;
 
         if (this.keyObjects.A.isDown) {
             this.player.setVelocityX(-speed);
+            this.player.anims.play("side", true);
+            this.player.setFlipX(true);
+            isMoving = true;
         } else if (this.keyObjects.D.isDown) {
             this.player.setVelocityX(speed);
+            this.player.anims.play("side", true);
+            this.player.setFlipX(false);
+            isMoving = true;
         } else {
             this.player.setVelocityX(0);
         }
 
         if (this.keyObjects.W.isDown) {
             this.player.setVelocityY(-speed);
+            this.player.anims.play("back", true);
+            isMoving = true;
         } else if (this.keyObjects.S.isDown) {
             this.player.setVelocityY(speed);
+            this.player.anims.play("front", true);
+            isMoving = true;
         } else {
             this.player.setVelocityY(0);
+        }
+
+        if(!isMoving) {
+            this.player.anims.stop();
         }
 
         this.scene.events.emit("player:moved", this.player);
@@ -85,5 +110,28 @@ export class IsometricPlayerManager implements DynamicManager {
         pathString += " Z";
 
         return pathString;
+    }
+
+    private makeAnimations(): void {
+        this.scene.anims.create({
+            key: "back",
+            frames: this.scene.anims.generateFrameNumbers("mila_back", { start: 0, end: 7 }),
+            frameRate: 10,
+            repeat: -1
+        });
+
+        this.scene.anims.create({
+            key: "front",
+            frames: this.scene.anims.generateFrameNumbers("mila_front", { start: 0, end: 7 }),
+            frameRate: 10,
+            repeat: -1
+        });
+
+        this.scene.anims.create({
+            key: "side",
+            frames: this.scene.anims.generateFrameNumbers("mila_side", { start: 0, end: 7 }),
+            frameRate: 10,
+            repeat: -1
+        });
     }
 }
