@@ -31,6 +31,7 @@ export class IsometricMapManager implements StaticManager {
         this.createLayers();
 
         this.makeCollisions();
+        this.makeTriggers();
     }
 
     private createLayers(): void {
@@ -63,7 +64,7 @@ export class IsometricMapManager implements StaticManager {
             })();
     }
 
-    private makeCollisions() {
+    private makeCollisions(): void {
         this.makeCircleLayerCollisions("Houses", 0, 50, 0.25);
         this.makeCircleLayerCollisions("DecorationWell", 0, 125, 0.08);
         this.makeCircleLayerCollisions("DecorationScarecrow", 45, 60, 0.065);
@@ -71,7 +72,16 @@ export class IsometricMapManager implements StaticManager {
         this.makeCircleLayerCollisions("DecorationSheep", -65, 120, 0.15);
         this.makeCircleLayerCollisions("DecorationSheep", -15, 50, 0.07);
 
+    }
+
+    private makeTriggers(): void {
         this.makeRectangleLayerCollisions("DecorationSign", 15, 8, 0.08, 0.18);
+        this.makeRectangleLayerTrigger("DecorationSign", 15, 8, 0.08, 0.18, true,
+            () => {
+                console.log("Scene switch started...");
+                this.scene.scene.start("Prototype_DarkWorld");
+            }
+        );
     }
 
     private makeRectangleLayerCollisions(layerID: string, offsetX: number, offsetY: number, widthScale: number, heightScale: number): void {
@@ -118,5 +128,37 @@ export class IsometricMapManager implements StaticManager {
         });
 
         this.scene.matter.world.convertTilemapLayer(layer);
+    }
+
+    private makeRectangleLayerTrigger(layerID: string, offsetX: number, offsetY: number, widthScale: number, heightScale: number, canCollide: boolean, onTrigger: () => void): void {
+        const layer = this.map.getLayer(layerID)?.tilemapLayer;
+        if (!layer) {
+            throw new Error(`Layer ${layerID} not found`);
+        }
+
+        layer.forEachTile((tile) => {
+            if (tile.index !== -1) {
+                const tileWidth = tile.width;
+                const tileHeight = tile.height;
+
+                const width = tileWidth * widthScale;
+                const height = tileHeight * heightScale;
+                const x = tile.getCenterX() + offsetX;
+                const y = tile.getCenterY() + offsetY;
+
+                const sensor = this.scene.matter.add.rectangle(x, y, width, height, {
+                    isStatic: canCollide,
+                    isSensor: true
+                });
+
+                this.scene.matter.world.on("collisionstart", (event: Phaser.Physics.Matter.Events.CollisionStartEvent) => {
+                    event.pairs.forEach((pair: Phaser.Types.Physics.Matter.MatterCollisionPair) => {
+                        if (pair.bodyA === sensor || pair.bodyB === sensor) {
+                            onTrigger();
+                        }
+                    });
+                });
+            }
+        });
     }
 }
