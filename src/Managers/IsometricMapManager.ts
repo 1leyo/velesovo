@@ -79,7 +79,8 @@ export class IsometricMapManager implements StaticManager {
         this.makeRectangleLayerTrigger("DecorationSign", 15, 8, 0.08, 0.18, true,
             () => {
                 console.log("Scene switch started...");
-                this.scene.scene.start("Prototype_DarkWorld");
+                this.scene.scene.pause();
+                this.scene.scene.launch("Prototype_DarkWorld");
             }
         );
     }
