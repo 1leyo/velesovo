@@ -16,8 +16,8 @@ const config: Types.Core.GameConfig = {
         autoCenter: Phaser.Scale.CENTER_BOTH
     },
     scene: [
-        PrototypeDarkWorldScene,
-        PrototypeScene
+        PrototypeScene,
+        PrototypeDarkWorldScene
     ],
     physics: {
         default: "matter",
