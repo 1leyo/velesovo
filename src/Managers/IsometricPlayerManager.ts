@@ -58,30 +58,24 @@ export class IsometricPlayerManager implements DynamicManager {
     }
 
     private handleMovement(): void {
-        const speed = 10;
+        const speed = 8;
         let isMoving = false;
 
         if (this.keyObjects.A.isDown) {
-            this.player.setVelocityX(-speed);
-            this.player.anims.play("side", true);
-            this.player.setFlipX(true);
+            this.handleMovementLeft(speed);
             isMoving = true;
         } else if (this.keyObjects.D.isDown) {
-            this.player.setVelocityX(speed);
-            this.player.anims.play("side", true);
-            this.player.setFlipX(false);
+            this.handleMovementRight(speed);
             isMoving = true;
         } else {
             this.player.setVelocityX(0);
         }
 
         if (this.keyObjects.W.isDown) {
-            this.player.setVelocityY(-speed);
-            this.player.anims.play("back", true);
+            this.handleMovementUp(speed);
             isMoving = true;
         } else if (this.keyObjects.S.isDown) {
-            this.player.setVelocityY(speed);
-            this.player.anims.play("front", true);
+            this.handleMovementDown(speed);
             isMoving = true;
         } else {
             this.player.setVelocityY(0);
@@ -92,6 +86,28 @@ export class IsometricPlayerManager implements DynamicManager {
         }
 
         this.scene.events.emit("player:moved", this.player);
+    }
+
+    private handleMovementRight(speed: number): void {
+        this.player.setVelocityX(speed);
+        this.player.anims.play("side", true);
+        this.player.setFlipX(false);
+    }
+
+    private handleMovementLeft(speed: number): void {
+        this.player.setVelocityX(-speed);
+        this.player.anims.play("side", true);
+        this.player.setFlipX(true);
+    }
+
+    private handleMovementUp(speed: number): void {
+        this.player.setVelocityY(-speed);
+        this.player.anims.play("back", true);
+    }
+
+    private handleMovementDown(speed: number): void {
+        this.player.setVelocityY(speed);
+        this.player.anims.play("front", true);
     }
 
     private getPathString(): string {
