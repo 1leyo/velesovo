@@ -14,7 +14,7 @@ export class IsometricPlayerManager implements DynamicManager {
     }
 
     onPreload(): void {
-        this.scene.load.setPath(Constants.ASSETPATH);
+        this.scene.load.setPath(Constants.ASSET_PATH);
 
         this.scene.load.spritesheet("mila_back", "mila_walkcycle_back.png",
             { frameWidth: 2048, frameHeight: 2048 }
