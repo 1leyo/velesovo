@@ -71,7 +71,6 @@ export class IsometricMapManager implements StaticManager {
         this.makeCircleLayerCollisions("DecorationSheep", 65, 120, 0.15);
         this.makeCircleLayerCollisions("DecorationSheep", -65, 120, 0.15);
         this.makeCircleLayerCollisions("DecorationSheep", -15, 50, 0.07);
-
     }
 
     private makeTriggers(): void {
