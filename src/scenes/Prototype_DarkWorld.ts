@@ -28,7 +28,7 @@ export class Prototype_DarkWorld extends Scene {
 
         button.on("pointerdown", () => {
            this.scene.stop();
-           this.scene.resume("Prototype");
+           this.scene.resume("Prototype_LightWorld");
         });
     }
 
