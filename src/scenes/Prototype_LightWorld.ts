@@ -2,9 +2,9 @@ import { Scene } from "phaser";
 import { IsometricMapManager } from "../Managers/IsometricMapManager.ts";
 import { IsometricPlayerManager } from "../Managers/IsometricPlayerManager.ts";
 
-export class Prototype extends Scene {
+export class Prototype_LightWorld extends Scene {
     constructor() {
-        super("Prototype");
+        super("Prototype_LightWorld");
     }
 
     private mapManager: IsometricMapManager

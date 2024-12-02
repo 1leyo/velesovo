@@ -1,4 +1,4 @@
-import { Prototype as PrototypeScene } from "./scenes/Prototype";
+import { Prototype_LightWorld as PrototypeLightWorldScene } from "./scenes/Prototype_LightWorld.ts";
 import { Prototype_DarkWorld as PrototypeDarkWorldScene} from "./scenes/Prototype_DarkWorld.ts";
 
 import { Game, Types } from "phaser";
@@ -8,13 +8,13 @@ const config: Types.Core.GameConfig = {
     width: 1920,
     height: 1080,
     parent: "game-container",
-    backgroundColor: '#028af8',
+    backgroundColor: "#028af8",
     scale: {
         mode: Phaser.Scale.FIT,
         autoCenter: Phaser.Scale.CENTER_BOTH
     },
     scene: [
-        PrototypeScene,
+        PrototypeLightWorldScene,
         PrototypeDarkWorldScene
     ],
     physics: {
