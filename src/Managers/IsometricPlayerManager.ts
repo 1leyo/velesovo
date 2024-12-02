@@ -61,27 +61,41 @@ export class IsometricPlayerManager implements DynamicManager {
         const speed = 8;
         let isMoving = false;
 
-        if (this.keyObjects.A.isDown) {
-            this.handleMovementLeft(speed);
+        if (this.keyObjects.W.isDown && this.keyObjects.A.isDown) {
+            this.handleMovementLeftUp(speed);
             isMoving = true;
-        } else if (this.keyObjects.D.isDown) {
-            this.handleMovementRight(speed);
+        } else if (this.keyObjects.W.isDown && this.keyObjects.D.isDown) {
+            this.handleMovementRightUp(speed);
             isMoving = true;
-        } else {
-            this.player.setVelocityX(0);
-        }
-
-        if (this.keyObjects.W.isDown) {
-            this.handleMovementUp(speed);
+        } else if (this.keyObjects.S.isDown && this.keyObjects.A.isDown) {
+            this.handleMovementLeftDown(speed);
             isMoving = true;
-        } else if (this.keyObjects.S.isDown) {
-            this.handleMovementDown(speed);
+        } else if (this.keyObjects.S.isDown && this.keyObjects.D.isDown) {
+            this.handleMovementRightDown(speed);
             isMoving = true;
         } else {
-            this.player.setVelocityY(0);
+            if (this.keyObjects.A.isDown) {
+                this.handleMovementLeft(speed);
+                isMoving = true;
+            } else if (this.keyObjects.D.isDown) {
+                this.handleMovementRight(speed);
+                isMoving = true;
+            } else {
+                this.player.setVelocityX(0);
+            }
+
+            if (this.keyObjects.W.isDown) {
+                this.handleMovementUp(speed);
+                isMoving = true;
+            } else if (this.keyObjects.S.isDown) {
+                this.handleMovementDown(speed);
+                isMoving = true;
+            } else {
+                this.player.setVelocityY(0);
+            }
         }
 
-        if(!isMoving) {
+        if (!isMoving) {
             this.player.anims.stop();
         }
 
@@ -108,6 +122,30 @@ export class IsometricPlayerManager implements DynamicManager {
     private handleMovementDown(speed: number): void {
         this.player.setVelocityY(speed);
         this.player.anims.play("front", true);
+    }
+
+    private handleMovementLeftUp(speed: number): void {
+        this.player.setVelocity(-speed, -speed * 0.5);
+        this.player.anims.play("side", true);
+        this.player.setFlipX(true)
+    }
+
+    private handleMovementRightUp(speed: number): void {
+        this.player.setVelocity(speed, -speed * 0.5);
+        this.player.anims.play("side", true);
+        this.player.setFlipX(false);
+    }
+
+    private handleMovementLeftDown(speed: number): void {
+        this.player.setVelocity(-speed, speed * 0.5);
+        this.player.anims.play("front", true);
+        this.player.setFlipX(true);
+    }
+
+    private handleMovementRightDown(speed: number): void {
+        this.player.setVelocity(speed, speed * 0.5);
+        this.player.anims.play("front", true);
+        this.player.setFlipX(false);
     }
 
     private getPathString(): string {
