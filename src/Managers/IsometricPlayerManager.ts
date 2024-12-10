@@ -9,6 +9,9 @@ export class IsometricPlayerManager implements DynamicManager {
     private player: Sprite;
     private keyObjects: { [key: string]: Key };
 
+    private canInteract: boolean = false;
+    private inventory: string[] = [];
+
     constructor(scene: Phaser.Scene) {
         this.scene = scene;
     }
@@ -47,13 +50,29 @@ export class IsometricPlayerManager implements DynamicManager {
 
     onUpdate(): void {
         this.handleMovement();
+        this.handleInteraction();
     }
 
     private initControls(): void {
         if (this.scene.input.keyboard) {
-            this.keyObjects = this.scene.input.keyboard.addKeys("W,A,S,D") as { [key: string]: Key };
+            this.keyObjects = this.scene.input.keyboard.addKeys("W,A,S,D,E") as { [key: string]: Key };
         } else {
             throw new Error("Keyboard input unavailable.");
+        }
+    }
+
+    private handleInteraction(): void {
+        let interactionKeyPressed = this.keyObjects.E.isDown;
+
+        this.scene.events.on("interaction:sheep", () => {
+            this.canInteract = true;
+        });
+
+        if (this.canInteract && interactionKeyPressed) {
+            console.log("Wolle gesammelt! --- Interaktion vorbei");
+
+            this.inventory.push("wool");
+            this.canInteract = false;
         }
     }
 

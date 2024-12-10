@@ -86,6 +86,7 @@ export class IsometricMapManager implements StaticManager {
             } else {
                 console.log("Sheep Trigger started...");
                 console.log("Fight Over No Scene Switch Necessary");
+                this.scene.events.emit("interaction:sheep");
             }
         });
     }
