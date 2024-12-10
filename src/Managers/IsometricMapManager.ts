@@ -10,6 +10,8 @@ export class IsometricMapManager implements StaticManager {
     private map: Tilemap;
     private tileset: Tileset;
 
+    private triggerActive: boolean = true;
+
     constructor(scene: Phaser.Scene) {
         this.scene = scene;
     }
@@ -71,17 +73,21 @@ export class IsometricMapManager implements StaticManager {
         this.makeCircleLayerCollisions("DecorationSheep", 65, 120, 0.15);
         this.makeCircleLayerCollisions("DecorationSheep", -65, 120, 0.15);
         this.makeCircleLayerCollisions("DecorationSheep", -15, 50, 0.07);
+        this.makeRectangleLayerCollisions("DecorationSign", 15, 8, 0.08, 0.18);
     }
 
     private makeTriggers(): void {
-        this.makeRectangleLayerCollisions("DecorationSign", 15, 8, 0.08, 0.18);
-        this.makeRectangleLayerTrigger("DecorationSign", 15, 8, 0.08, 0.18, true,
-            () => {
-                console.log("Scene switch started...");
+        this.makeRectangleLayerTrigger("DecorationSheep", 0, 120, 0.6, 0.4, true, () => {
+            if (this.triggerActive) {
+                console.log("Sheep Trigger started...");
                 this.scene.scene.pause();
                 this.scene.scene.launch("Prototype_DarkWorld");
+                this.triggerActive = false;
+            } else {
+                console.log("Sheep Trigger started...");
+                console.log("Fight Over No Scene Switch Necessary");
             }
-        );
+        });
     }
 
     private makeRectangleLayerCollisions(layerID: string, offsetX: number, offsetY: number, widthScale: number, heightScale: number): void {
