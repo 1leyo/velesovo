@@ -69,11 +69,15 @@ export class IsometricPlayerManager implements DynamicManager {
         let interactionKeyPressed = this.keyObjects.E.isDown;
 
         this.scene.events.on("interaction:sheep", () => {
+            this.scene.events.emit("overlay:show");
             this.canInteractWithSheep = true;
         });
 
         this.scene.events.on("interaction:fishernpc", () => {
             console.log("Fisher interaction available.");
+            if(!this.questIsDone) {
+                this.scene.events.emit("overlay:show");
+            }
             this.canInteractWithFisher = true;
         });
 
@@ -83,10 +87,12 @@ export class IsometricPlayerManager implements DynamicManager {
             this.inventory.push("wool");
             this.canInteractWithSheep = false;
             this.canInteractWithFisher = false;
+            this.scene.events.emit("overlay:hide");
         }
 
         if (!this.questIsDone && !this.hasQuest && this.canInteractWithFisher && interactionKeyPressed) {
             console.log("Quest accepted.");
+            this.scene.events.emit("overlay:hide");
             this.hasQuest = true;
         }
 
@@ -103,6 +109,8 @@ export class IsometricPlayerManager implements DynamicManager {
 
                 console.log("Gave wool to fisher. Quest is done!");
                 this.questIsDone = true;
+
+                this.scene.events.emit("overlay:hide");
             }
         }
 
