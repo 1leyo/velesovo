@@ -3,9 +3,12 @@ import Tilemap = Phaser.Tilemaps.Tilemap;
 import Tileset = Phaser.Tilemaps.Tileset;
 import TilemapLayer = Phaser.Tilemaps.TilemapLayer;
 import {Constants} from "../Constants/Constants.ts";
+import {IsometricNPCManager} from "./IsometricNPCManager.ts";
 
 export class IsometricMapManager implements StaticManager {
     private scene: Phaser.Scene;
+
+    private npcManager: IsometricNPCManager;
 
     private map: Tilemap;
     private tileset: Tileset;
@@ -17,6 +20,9 @@ export class IsometricMapManager implements StaticManager {
     }
 
     onPreload(): void {
+        this.npcManager = new IsometricNPCManager(this.scene);
+        this.npcManager.onPreload();
+
         this.scene.load.setPath(Constants.ASSET_PATH);
 
         this.scene.load.tilemapTiledJSON('map', 'map/map.json');
@@ -34,6 +40,8 @@ export class IsometricMapManager implements StaticManager {
 
         this.makeCollisions();
         this.makeTriggers();
+
+        this.npcManager.onCreate();
     }
 
     private createLayers(): void {
