@@ -3,18 +3,26 @@ import Tilemap = Phaser.Tilemaps.Tilemap;
 import Tileset = Phaser.Tilemaps.Tileset;
 import TilemapLayer = Phaser.Tilemaps.TilemapLayer;
 import {Constants} from "../Constants/Constants.ts";
+import {IsometricNPCManager} from "./IsometricNPCManager.ts";
 
 export class IsometricMapManager implements StaticManager {
     private scene: Phaser.Scene;
 
+    private npcManager: IsometricNPCManager;
+
     private map: Tilemap;
     private tileset: Tileset;
+
+    private triggerActive: boolean = true;
 
     constructor(scene: Phaser.Scene) {
         this.scene = scene;
     }
 
     onPreload(): void {
+        this.npcManager = new IsometricNPCManager(this.scene);
+        this.npcManager.onPreload();
+
         this.scene.load.setPath(Constants.ASSET_PATH);
 
         this.scene.load.tilemapTiledJSON('map', 'map/map.json');
@@ -32,6 +40,8 @@ export class IsometricMapManager implements StaticManager {
 
         this.makeCollisions();
         this.makeTriggers();
+
+        this.npcManager.onCreate();
     }
 
     private createLayers(): void {
@@ -71,17 +81,22 @@ export class IsometricMapManager implements StaticManager {
         this.makeCircleLayerCollisions("DecorationSheep", 65, 120, 0.15);
         this.makeCircleLayerCollisions("DecorationSheep", -65, 120, 0.15);
         this.makeCircleLayerCollisions("DecorationSheep", -15, 50, 0.07);
+        this.makeRectangleLayerCollisions("DecorationSign", 15, 8, 0.08, 0.18);
     }
 
     private makeTriggers(): void {
-        this.makeRectangleLayerCollisions("DecorationSign", 15, 8, 0.08, 0.18);
-        this.makeRectangleLayerTrigger("DecorationSign", 15, 8, 0.08, 0.18, true,
-            () => {
-                console.log("Scene switch started...");
+        this.makeRectangleLayerTrigger("DecorationSheep", 0, 120, 0.6, 0.4, true, () => {
+            if (this.triggerActive) {
+                console.log("Sheep Trigger started...");
                 this.scene.scene.pause();
                 this.scene.scene.launch("Prototype_DarkWorld");
+                this.triggerActive = false;
+            } else {
+                console.log("Sheep Trigger started...");
+                console.log("Fight Over No Scene Switch Necessary");
+                this.scene.events.emit("interaction:sheep");
             }
-        );
+        });
     }
 
     private makeRectangleLayerCollisions(layerID: string, offsetX: number, offsetY: number, widthScale: number, heightScale: number): void {

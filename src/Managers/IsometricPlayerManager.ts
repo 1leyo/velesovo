@@ -9,6 +9,13 @@ export class IsometricPlayerManager implements DynamicManager {
     private player: Sprite;
     private keyObjects: { [key: string]: Key };
 
+    private canInteractWithSheep: boolean = false;
+    private canInteractWithFisher: boolean = false;
+
+    private hasQuest: boolean = false;
+    private questIsDone: boolean = false;
+    private inventory: string[] = [];
+
     constructor(scene: Phaser.Scene) {
         this.scene = scene;
     }
@@ -47,13 +54,68 @@ export class IsometricPlayerManager implements DynamicManager {
 
     onUpdate(): void {
         this.handleMovement();
+        this.handleInteraction();
     }
 
     private initControls(): void {
         if (this.scene.input.keyboard) {
-            this.keyObjects = this.scene.input.keyboard.addKeys("W,A,S,D") as { [key: string]: Key };
+            this.keyObjects = this.scene.input.keyboard.addKeys("W,A,S,D,E,K") as { [key: string]: Key };
         } else {
             throw new Error("Keyboard input unavailable.");
+        }
+    }
+
+    private handleInteraction(): void {
+        let interactionKeyPressed = this.keyObjects.E.isDown;
+
+        this.scene.events.on("interaction:sheep", () => {
+            this.scene.events.emit("overlay:show");
+            this.canInteractWithSheep = true;
+        });
+
+        this.scene.events.on("interaction:fishernpc", () => {
+            console.log("Fisher interaction available.");
+            if(!this.questIsDone) {
+                this.scene.events.emit("overlay:show");
+            }
+            this.canInteractWithFisher = true;
+        });
+
+        if (this.canInteractWithSheep && interactionKeyPressed) {
+            console.log("Wool collected.");
+
+            this.inventory.push("wool");
+            this.canInteractWithSheep = false;
+            this.canInteractWithFisher = false;
+            this.scene.events.emit("overlay:hide");
+        }
+
+        if (!this.questIsDone && !this.hasQuest && this.canInteractWithFisher && interactionKeyPressed) {
+            console.log("Quest accepted.");
+            this.scene.events.emit("overlay:hide");
+            this.hasQuest = true;
+        }
+
+        if (!this.questIsDone && this.hasQuest && this.canInteractWithFisher && interactionKeyPressed) {
+            if (this.inventory.includes("wool")) {
+                const index = this.inventory.indexOf("wool");
+
+                if (index > -1) {
+                    this.inventory.splice(index, 1);
+                }
+
+                this.canInteractWithFisher = false;
+                this.hasQuest = false;
+
+                console.log("Gave wool to fisher. Quest is done!");
+                this.questIsDone = true;
+
+                this.scene.events.emit("overlay:hide");
+            }
+        }
+
+        if(this.keyObjects.K.isDown) {
+            console.log("x: " + this.player.x + " - y: " + this.player.y);
         }
     }
 
