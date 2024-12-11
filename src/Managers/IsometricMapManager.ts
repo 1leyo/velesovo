@@ -1,14 +1,11 @@
-import {StaticManager} from "../Interface/StaticManager.ts";
+import { StaticManager } from "../Interface/StaticManager.ts";
 import Tilemap = Phaser.Tilemaps.Tilemap;
 import Tileset = Phaser.Tilemaps.Tileset;
 import TilemapLayer = Phaser.Tilemaps.TilemapLayer;
-import {Constants} from "../Constants/Constants.ts";
-import {IsometricNPCManager} from "./IsometricNPCManager.ts";
+import { Constants } from "../Constants/Constants.ts";
 
 export class IsometricMapManager implements StaticManager {
     private scene: Phaser.Scene;
-
-    private npcManager: IsometricNPCManager;
 
     private map: Tilemap;
     private tileset: Tileset;
@@ -20,9 +17,6 @@ export class IsometricMapManager implements StaticManager {
     }
 
     onPreload(): void {
-        this.npcManager = new IsometricNPCManager(this.scene);
-        this.npcManager.onPreload();
-
         this.scene.load.setPath(Constants.ASSET_PATH);
 
         this.scene.load.tilemapTiledJSON('map', 'map/map.json');
@@ -30,7 +24,7 @@ export class IsometricMapManager implements StaticManager {
     }
 
     onCreate(): void {
-        this.map = this.scene.make.tilemap({key: "map"});
+        this.map = this.scene.make.tilemap({ key: "map" });
         this.tileset = this.map.addTilesetImage("tiles", "tiles") ??
             (() => {
                 throw new Error("Tileset could not be loaded.");
@@ -40,8 +34,6 @@ export class IsometricMapManager implements StaticManager {
 
         this.makeCollisions();
         this.makeTriggers();
-
-        this.npcManager.onCreate();
     }
 
     private createLayers(): void {
@@ -61,9 +53,9 @@ export class IsometricMapManager implements StaticManager {
             { id: "Houses", depth: 1 }
         ];
 
-        layers.forEach(({id, depth}) => {
-                const layer = this.addTilesetLayer(id);
-                layer.setDepth(depth);
+        layers.forEach(({ id, depth }) => {
+            const layer = this.addTilesetLayer(id);
+            layer.setDepth(depth);
         });
     }
 
@@ -86,7 +78,7 @@ export class IsometricMapManager implements StaticManager {
 
     private makeTriggers(): void {
         this.makeRectangleLayerTrigger("DecorationSheep", 0, 120, 0.6, 0.4, true, () => {
-            if (this.triggerActive) {
+            if(this.triggerActive) {
                 console.log("Sheep Trigger started...");
                 this.scene.scene.pause();
                 this.scene.scene.launch("Prototype_DarkWorld");
@@ -101,12 +93,12 @@ export class IsometricMapManager implements StaticManager {
 
     private makeRectangleLayerCollisions(layerID: string, offsetX: number, offsetY: number, widthScale: number, heightScale: number): void {
         const layer = this.map.getLayer(layerID)?.tilemapLayer;
-        if (!layer) {
+        if(!layer) {
             throw new Error(`Layer ${layerID} not found`);
         }
 
         layer.forEachTile((tile) => {
-            if (tile.index !== -1) {
+            if(tile.index !== -1) {
                 const tileWidth = tile.width;
                 const tileHeight = tile.height;
 
@@ -115,7 +107,7 @@ export class IsometricMapManager implements StaticManager {
                 const x = tile.getCenterX() + offsetX;
                 const y = tile.getCenterY() + offsetY;
 
-                this.scene.matter.add.rectangle(x, y, width, height, {isStatic: true});
+                this.scene.matter.add.rectangle(x, y, width, height, { isStatic: true });
             }
         });
 
@@ -125,12 +117,12 @@ export class IsometricMapManager implements StaticManager {
     private makeCircleLayerCollisions(layerID: string, offsetX: number, offsetY: number, scale: number = 1): void {
         const layer = this.map.getLayer(layerID)?.tilemapLayer;
 
-        if (!layer) {
+        if(!layer) {
             throw new Error(`Layer ${layerID} not found`);
         }
 
         layer.forEachTile((tile) => {
-            if (tile.index !== -1) {
+            if(tile.index !== -1) {
                 const tileWidth = tile.width;
                 const tileHeight = tile.height;
 
@@ -138,7 +130,7 @@ export class IsometricMapManager implements StaticManager {
                 const x = tile.getCenterX() + offsetX;
                 const y = tile.getCenterY() + offsetY;
 
-                this.scene.matter.add.circle(x, y, radius, {isStatic: true});
+                this.scene.matter.add.circle(x, y, radius, { isStatic: true });
             }
         });
 
@@ -147,12 +139,12 @@ export class IsometricMapManager implements StaticManager {
 
     private makeRectangleLayerTrigger(layerID: string, offsetX: number, offsetY: number, widthScale: number, heightScale: number, canCollide: boolean, onTrigger: () => void): void {
         const layer = this.map.getLayer(layerID)?.tilemapLayer;
-        if (!layer) {
+        if(!layer) {
             throw new Error(`Layer ${layerID} not found`);
         }
 
         layer.forEachTile((tile) => {
-            if (tile.index !== -1) {
+            if(tile.index !== -1) {
                 const tileWidth = tile.width;
                 const tileHeight = tile.height;
 
@@ -168,7 +160,7 @@ export class IsometricMapManager implements StaticManager {
 
                 this.scene.matter.world.on("collisionstart", (event: Phaser.Physics.Matter.Events.CollisionStartEvent) => {
                     event.pairs.forEach((pair: Phaser.Types.Physics.Matter.MatterCollisionPair) => {
-                        if (pair.bodyA === sensor || pair.bodyB === sensor) {
+                        if(pair.bodyA === sensor || pair.bodyB === sensor) {
                             onTrigger();
                         }
                     });
