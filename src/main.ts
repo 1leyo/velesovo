@@ -1,7 +1,6 @@
-import { Prototype_LightWorld as PrototypeLightWorldScene } from "./scenes/Prototype_LightWorld.ts";
-import { Prototype_DarkWorld as PrototypeDarkWorldScene} from "./scenes/Prototype_DarkWorld.ts";
-
 import { Game, Types } from "phaser";
+import { PreloadScene } from "./Scenes/PreloadScene.ts";
+import { LightWorldScene } from "./Scenes/LightWorldScene.ts";
 
 const config: Types.Core.GameConfig = {
     type: Phaser.AUTO,
@@ -14,8 +13,8 @@ const config: Types.Core.GameConfig = {
         autoCenter: Phaser.Scale.CENTER_BOTH
     },
     scene: [
-        PrototypeLightWorldScene,
-        PrototypeDarkWorldScene
+        PreloadScene,
+        LightWorldScene
     ],
     physics: {
         default: "matter",
