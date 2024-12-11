@@ -1,5 +1,4 @@
 import { EntityManager } from "../Entity/EntityManager.ts";
-import { Entity } from "../Entity/Entity.ts";
 import { TilemapComponent } from "../Components/TilemapComponent.ts";
 import { TilesetComponent } from "../Components/TilesetComponent.ts";
 import Tilemap = Phaser.Tilemaps.Tilemap;
@@ -8,20 +7,20 @@ import TilemapLayer = Phaser.Tilemaps.TilemapLayer;
 import { Scene } from "phaser";
 
 export class TilemapRenderSystem {
-    private mapEntity: Entity;
-
+    private entityManager: EntityManager;
     private scene: Scene;
 
     private tilemap: Tilemap;
     private tileset: Tileset;
 
     constructor(entityManager: EntityManager) {
-        this.mapEntity = entityManager.getEntitiesWithComponents(["Tilemap", "Tileset"])[0];
+        this.entityManager = entityManager;
     }
 
     create(): void {
-        const tilemapComponent = this.mapEntity.components.get("Tilemap") as TilemapComponent | undefined;
-        const tilesetComponent = this.mapEntity.components.get("Tileset") as TilesetComponent | undefined;
+        const mapEntity = this.entityManager.getEntitiesWithComponents(["Tilemap", "Tileset"])[0];
+        const tilemapComponent = mapEntity.components.get("Tilemap") as TilemapComponent | undefined;
+        const tilesetComponent = mapEntity.components.get("Tileset") as TilesetComponent | undefined;
 
         if(!(tilesetComponent && tilemapComponent)) {
             throw new Error("Tilemap or Tileset not working.");
