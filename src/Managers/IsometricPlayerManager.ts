@@ -2,6 +2,7 @@ import {DynamicManager} from "../Interface/DynamicManager.ts";
 import {Constants} from "../Constants/Constants.ts";
 import Key = Phaser.Input.Keyboard.Key;
 import Sprite = Phaser.Physics.Matter.Sprite
+import { InventoryOverlayManager } from "./InventoryOverlayManager.ts";
 
 export class IsometricPlayerManager implements DynamicManager {
     private scene: Phaser.Scene;
@@ -15,6 +16,8 @@ export class IsometricPlayerManager implements DynamicManager {
     private hasQuest: boolean = false;
     private questIsDone: boolean = false;
     private inventory: string[] = [];
+
+    private inventoryOverlayManager: InventoryOverlayManager;
 
     constructor(scene: Phaser.Scene) {
         this.scene = scene;
@@ -34,6 +37,8 @@ export class IsometricPlayerManager implements DynamicManager {
         this.scene.load.spritesheet("mila_side", "mila_walkcycle_side.png",
             { frameWidth: 2048, frameHeight: 2048 }
         );
+
+        this.inventoryOverlayManager = new InventoryOverlayManager(this.scene, this);
     }
 
     onCreate(): void {
@@ -50,11 +55,14 @@ export class IsometricPlayerManager implements DynamicManager {
         this.player.setFixedRotation();
 
         this.initControls();
+
+        this.inventoryOverlayManager.onCreate();
     }
 
     onUpdate(): void {
         this.handleMovement();
         this.handleInteraction();
+        this.inventoryOverlayManager.onUpdate();
     }
 
     private initControls(): void {
@@ -83,6 +91,7 @@ export class IsometricPlayerManager implements DynamicManager {
 
         if (this.canInteractWithSheep && interactionKeyPressed) {
             console.log("Wool collected.");
+            this.scene.events.emit("quest:wool_collected", "Wool collected!");
 
             this.inventory.push("wool");
             this.canInteractWithSheep = false;
@@ -93,6 +102,7 @@ export class IsometricPlayerManager implements DynamicManager {
         if (!this.questIsDone && !this.hasQuest && this.canInteractWithFisher && interactionKeyPressed) {
             console.log("Quest accepted.");
             this.scene.events.emit("overlay:hide");
+            this.scene.events.emit("quest:accepted", "Quest accepted!");
             this.hasQuest = true;
         }
 
@@ -108,6 +118,8 @@ export class IsometricPlayerManager implements DynamicManager {
                 this.hasQuest = false;
 
                 console.log("Gave wool to fisher. Quest is done!");
+                this.scene.events.emit("quest:success", "Quest successfully done!");
+
                 this.questIsDone = true;
 
                 this.scene.events.emit("overlay:hide");
@@ -249,5 +261,9 @@ export class IsometricPlayerManager implements DynamicManager {
             frameRate: 10,
             repeat: -1
         });
+    }
+
+    public getInventory(): string[] {
+        return this.inventory;
     }
 }
