@@ -1,13 +1,24 @@
 import { Entity } from "./Entity.ts";
 import { Component } from "../Components/Component.ts";
 
+/**
+ * Manages the creation and organization of entities and their components in an Entity-Component-System (ECS).
+ */
 export class EntityManager {
     private entities: Map<string, Entity>;
 
+    /**
+     * Creates a new `EntityManager` instance.
+     */
     constructor() {
         this.entities = new Map<string, Entity>();
     }
 
+    /**
+     * Adds a new entity to the manager and returns its unique ID.
+     *
+     * @returns The unique ID of the newly created entity.
+     */
     public addEntity(): string {
         const id = Math.random().toString(36).substring(2, 11);
         const entity = new Entity(id);
@@ -16,6 +27,13 @@ export class EntityManager {
         return id;
     }
 
+    /**
+     * Adds a component to an existing entity.
+     *
+     * @param entityID - The ID of the entity to which the component will be added.
+     * @param componentID - The unique ID of the specific component.
+     * @param component - The component instance to add.
+     */
     public addComponent<T extends Component>(entityID: string, componentID: string, component: T): void {
         const entity = this.entities.get(entityID);
 
@@ -24,10 +42,22 @@ export class EntityManager {
         }
     }
 
+    /**
+     * Retrieves an entity by its ID.
+     *
+     * @param entityID - The unique ID of the entity to retrieve.
+     * @returns The entity with the specified ID, or `undefined` if not found.
+     */
     public getEntity(entityID: string): Entity | undefined {
         return this.entities.get(entityID);
     }
 
+    /**
+     * Finds all entities that contain a specific component.
+     *
+     * @param componentID - The ID of the component to search for.
+     * @returns An array of entities containing the specified component.
+     */
     public getEntitiesWithComponent(componentID: string): Entity[] {
         const entitiesWithComponent: Entity[] = [];
 
@@ -40,6 +70,12 @@ export class EntityManager {
         return entitiesWithComponent;
     }
 
+    /**
+     * Finds all entities that contain **all** specified components.
+     *
+     * @param componentIDs - An array of component IDs to search for.
+     * @returns An array of entities containing all specified components.
+     */
     public getEntitiesWithComponents(componentIDs: string[]): Entity[] {
         const entitiesWithComponents: Entity[] = [];
 
