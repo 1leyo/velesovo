@@ -1,10 +1,11 @@
 import { EntityManager } from "../Entity/EntityManager.ts";
 import { TilemapComponent } from "../Components/TilemapComponent.ts";
 import { TilesetComponent } from "../Components/TilesetComponent.ts";
+import { Scene } from "phaser";
 import Tilemap = Phaser.Tilemaps.Tilemap;
 import Tileset = Phaser.Tilemaps.Tileset;
 import TilemapLayer = Phaser.Tilemaps.TilemapLayer;
-import { Scene } from "phaser";
+import Tile = Phaser.Tilemaps.Tile;
 
 export class TilemapRenderSystem {
     private entityManager: EntityManager;
@@ -42,7 +43,7 @@ export class TilemapRenderSystem {
             })();
     }
 
-    private createLayers() {
+    private createLayers(): void {
         const layers = [
             { id: "Ground", depth: -2 },
             { id: "DecorationWell", depth: 0 },
@@ -65,7 +66,7 @@ export class TilemapRenderSystem {
         });
     }
 
-    private makeCollisions() {
+    private makeCollisions(): void {
         this.makeCircleLayerCollisions("Houses", 0, 50, 0.25);
         this.makeCircleLayerCollisions("DecorationWell", 0, 125, 0.08);
         this.makeCircleLayerCollisions("DecorationScarecrow", 45, 60, 0.065);
@@ -81,7 +82,7 @@ export class TilemapRenderSystem {
             throw new Error(`Layer ${layerID} not found`);
         }
 
-        layer.forEachTile((tile) => {
+        layer.forEachTile((tile: Tile) => {
             if(tile.index !== -1) {
                 const tileWidth = tile.width;
                 const tileHeight = tile.height;
@@ -105,7 +106,7 @@ export class TilemapRenderSystem {
             throw new Error(`Layer ${layerID} not found`);
         }
 
-        layer.forEachTile((tile) => {
+        layer.forEachTile((tile: Tile) => {
             if(tile.index !== -1) {
                 const tileWidth = tile.width;
                 const tileHeight = tile.height;
