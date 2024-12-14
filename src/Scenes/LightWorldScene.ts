@@ -66,8 +66,8 @@ export class LightWorldScene extends Phaser.Scene {
     private makePlayerEntity(): string {
         const playerEntity = this.entityManager.addEntity();
 
-        const sprite = this.matter.add.sprite(0, 0, "mila_back");
-        sprite.setScale(0.1, 0.1);
+        const sprite = this.matter.add.sprite(-2300, 4444, "mila_back");
+        sprite.setScale(0.08, 0.08);
         sprite.setFixedRotation();
 
         this.entityManager.addComponent(playerEntity, "Position", new PositionComponent(sprite.x, sprite.y));
