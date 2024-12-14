@@ -6,10 +6,11 @@ import { TilemapCollisionSystem } from "../Systems/TilemapCollisionSystem.ts";
 import { PositionComponent } from "../Components/PositionComponent.ts";
 import { VelocityComponent } from "../Components/VelocityComponent.ts";
 import { SpriteComponent } from "../Components/SpriteComponent.ts";
-import Key = Phaser.Input.Keyboard.Key;
 import { InputComponent } from "../Components/InputComponent.ts";
 import { MovementSystem } from "../Systems/MovementSystem.ts";
 import { PlayerAnimationSystem } from "../Systems/PlayerAnimationSystem.ts";
+import { CameraSystem } from "../Systems/CameraSystem.ts";
+import Key = Phaser.Input.Keyboard.Key;
 
 export class LightWorldScene extends Phaser.Scene {
     private entityManager: EntityManager;
@@ -19,6 +20,7 @@ export class LightWorldScene extends Phaser.Scene {
 
     private movementSystem: MovementSystem;
     private playerAnimationSystem: PlayerAnimationSystem;
+    private cameraSystem: CameraSystem;
 
     private mapEntity: string;
 
@@ -27,10 +29,6 @@ export class LightWorldScene extends Phaser.Scene {
     }
 
     create(): void {
-        this.make.text({
-            text: "LightWorldScene"
-        });
-
         this.entityManager = new EntityManager();
 
         this.mapEntity = this.entityManager.addEntity();
@@ -55,6 +53,9 @@ export class LightWorldScene extends Phaser.Scene {
         this.movementSystem = new MovementSystem(this.entityManager);
 
         this.playerAnimationSystem = new PlayerAnimationSystem(this.entityManager);
+
+        this.cameraSystem = new CameraSystem(this.entityManager, this.cameras.main);
+        this.cameraSystem.create();
     }
 
     update(): void {
