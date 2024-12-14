@@ -3,6 +3,13 @@ import { TilemapComponent } from "../Components/TilemapComponent.ts";
 import { TilesetComponent } from "../Components/TilesetComponent.ts";
 import { TilemapRenderSystem } from "../Systems/TilemapRenderSystem.ts";
 import { TilemapCollisionSystem } from "../Systems/TilemapCollisionSystem.ts";
+import { PositionComponent } from "../Components/PositionComponent.ts";
+import { VelocityComponent } from "../Components/VelocityComponent.ts";
+import { SpriteComponent } from "../Components/SpriteComponent.ts";
+import Key = Phaser.Input.Keyboard.Key;
+import { InputComponent } from "../Components/InputComponent.ts";
+import { MovementSystem } from "../Systems/MovementSystem.ts";
+import { PlayerAnimationSystem } from "../Systems/PlayerAnimationSystem.ts";
 
 export class LightWorldScene extends Phaser.Scene {
     private entityManager: EntityManager;
@@ -10,7 +17,10 @@ export class LightWorldScene extends Phaser.Scene {
     private tilemapRenderSystem: TilemapRenderSystem;
     private tilemapCollisionSystem: TilemapCollisionSystem;
 
-    private mapEntity: string
+    private movementSystem: MovementSystem;
+    private playerAnimationSystem: PlayerAnimationSystem;
+
+    private mapEntity: string;
 
     constructor() {
         super({ key: "LightWorldScene" });
@@ -39,9 +49,33 @@ export class LightWorldScene extends Phaser.Scene {
 
         this.tilemapCollisionSystem = new TilemapCollisionSystem(this.entityManager);
         this.tilemapCollisionSystem.create();
+
+        this.makePlayerEntity();
+
+        this.movementSystem = new MovementSystem(this.entityManager);
+
+        this.playerAnimationSystem = new PlayerAnimationSystem(this.entityManager);
     }
 
     update(): void {
+        this.movementSystem.update();
+        this.playerAnimationSystem.update();
+    }
 
+    private makePlayerEntity(): string {
+        const playerEntity = this.entityManager.addEntity();
+
+        const sprite = this.matter.add.sprite(0, 0, "mila_back");
+        sprite.setScale(0.1, 0.1);
+        sprite.setFixedRotation();
+
+        this.entityManager.addComponent(playerEntity, "Position", new PositionComponent(sprite.x, sprite.y));
+        this.entityManager.addComponent(playerEntity, "Velocity", new VelocityComponent(0, 0));
+        this.entityManager.addComponent(playerEntity, "Sprite", new SpriteComponent(sprite));
+
+        const keys = this.input.keyboard?.addKeys("W,A,S,D,E") as { [key: string]: Key };
+        this.entityManager.addComponent(playerEntity, "Input", new InputComponent(keys));
+
+        return playerEntity;
     }
 }
