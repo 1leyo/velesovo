@@ -43,6 +43,28 @@ export class EntityManager {
     }
 
     /**
+     * Retrieves a specific component from an entity by its ID.
+     *
+     * This method allows fetching a component of a given type from an entity within
+     * the Entity-Component System (ECS). If the entity or the component is not found,
+     * the method returns `undefined`.
+     *
+     * @template T - The type of the component to retrieve.
+     *               This ensures type safety when accessing the component.
+     *
+     * @param {string} entityID - The unique identifier of the entity containing the component.
+     * @param {string} componentID - The unique identifier of the component to retrieve.
+     *
+     * @returns {T | undefined} - The component of type `T` if found, or `undefined` if the
+     *                            entity or component does not exist.
+     */
+    public getComponent<T extends Component>(entityID: string, componentID: string): T | undefined {
+        const entity = this.entities.get(entityID);
+
+        return entity?.components.get(componentID) as T;
+    }
+
+    /**
      * Retrieves an entity by its ID.
      *
      * @param entityID - The unique ID of the entity to retrieve.
