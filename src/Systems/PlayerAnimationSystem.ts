@@ -17,12 +17,14 @@ export class PlayerAnimationSystem {
             const sprite = entity.components.get("Sprite") as SpriteComponent | undefined;
 
             if(velocity && sprite) {
-                this.updateAnimation(sprite.sprite, velocity)
+                this.updateAnimation(sprite, velocity)
             }
         });
     }
 
-    private updateAnimation(sprite: Phaser.Physics.Matter.Sprite, velocity: VelocityComponent): void {
+    private updateAnimation(spriteComponent: SpriteComponent, velocity: VelocityComponent): void {
+        const sprite = spriteComponent.sprite
+
         if (velocity.velocityX > 0) {
             sprite.anims.play("side", true);
             sprite.setFlipX(false);
