@@ -2,10 +2,13 @@ import { EntityManager } from "../Entity/EntityManager.ts";
 import { TilemapComponent } from "../Components/TilemapComponent.ts";
 import { TilesetComponent } from "../Components/TilesetComponent.ts";
 import { TilemapRenderSystem } from "../Systems/TilemapRenderSystem.ts";
+import { TilemapCollisionSystem } from "../Systems/TilemapCollisionSystem.ts";
 
 export class LightWorldScene extends Phaser.Scene {
     private entityManager: EntityManager;
+
     private tilemapRenderSystem: TilemapRenderSystem;
+    private tilemapCollisionSystem: TilemapCollisionSystem;
 
     private mapEntity: string
 
@@ -33,6 +36,9 @@ export class LightWorldScene extends Phaser.Scene {
 
         this.tilemapRenderSystem = new TilemapRenderSystem(this.entityManager);
         this.tilemapRenderSystem.create();
+
+        this.tilemapCollisionSystem = new TilemapCollisionSystem(this.entityManager);
+        this.tilemapCollisionSystem.create();
     }
 
     update(): void {
