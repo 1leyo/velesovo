@@ -4,13 +4,27 @@ import { VelocityComponent } from "../Components/VelocityComponent.ts";
 import { InputComponent } from "../Components/InputComponent.ts";
 import { SpriteComponent } from "../Components/SpriteComponent.ts";
 
+/**
+ * A system that handles player movement based on input and updates the entity's position and velocity.
+ * The movement is controlled by the player's keyboard input (W, A, S, D keys).
+ */
 export class PlayerMovementSystem {
     private entityManager: EntityManager;
 
+    /**
+     * Creates an instance of the `PlayerMovementSystem`.
+     *
+     * @param {EntityManager} entityManager - The entity manager that manages game entities and their components.
+     */
     constructor(entityManager: EntityManager) {
         this.entityManager = entityManager;
     }
 
+    /**
+     * Updates the movement of all valid entities.
+     * A valid entity must have 'Position', 'Velocity', 'Input', and 'Sprite' components.
+     * The entity's velocity is updated based on input keys, and its position is updated accordingly.
+     */
     update(): void {
         const validEntities = this.entityManager.getEntitiesWithComponents(["Position", "Velocity", "Input", "Sprite"]);
 
