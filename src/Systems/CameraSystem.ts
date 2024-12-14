@@ -42,6 +42,6 @@ export class CameraSystem {
 
         if(!spriteComponent) { throw new Error("SpriteComponent not found."); }
 
-        this.camera.startFollow(spriteComponent.sprite, true, 0.1, 0.1);
+        this.camera.startFollow(spriteComponent.sprite, true);
     }
 }
