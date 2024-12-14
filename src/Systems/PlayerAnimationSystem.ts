@@ -1,5 +1,4 @@
 import { EntityManager } from "../Entity/EntityManager.ts";
-import { PositionComponent } from "../Components/PositionComponent.ts";
 import { VelocityComponent } from "../Components/VelocityComponent.ts";
 import { SpriteComponent } from "../Components/SpriteComponent.ts";
 
@@ -14,19 +13,16 @@ export class PlayerAnimationSystem {
         const validEntities = this.entityManager.getEntitiesWithComponents(["Position", "Velocity", "Sprite"]);
 
         validEntities.forEach((entity) => {
-            const position = entity.components.get("Position") as PositionComponent | undefined;
             const velocity = entity.components.get("Velocity") as VelocityComponent | undefined;
             const sprite = entity.components.get("Sprite") as SpriteComponent | undefined;
 
-            if(position && velocity && sprite) {
-                this.updateAnimation(sprite.sprite, velocity, position)
+            if(velocity && sprite) {
+                this.updateAnimation(sprite.sprite, velocity)
             }
         });
     }
 
-    private updateAnimation(sprite: Phaser.Physics.Matter.Sprite, velocity: VelocityComponent, position: PositionComponent): void {
-        sprite.setPosition(position.x, position.y);
-
+    private updateAnimation(sprite: Phaser.Physics.Matter.Sprite, velocity: VelocityComponent): void {
         if (velocity.velocityX > 0) {
             sprite.anims.play("side", true);
             sprite.setFlipX(false);
