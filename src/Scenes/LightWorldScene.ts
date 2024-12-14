@@ -7,7 +7,7 @@ import { PositionComponent } from "../Components/PositionComponent.ts";
 import { VelocityComponent } from "../Components/VelocityComponent.ts";
 import { SpriteComponent } from "../Components/SpriteComponent.ts";
 import { InputComponent } from "../Components/InputComponent.ts";
-import { MovementSystem } from "../Systems/MovementSystem.ts";
+import { PlayerMovementSystem } from "../Systems/PlayerMovementSystem.ts";
 import { PlayerAnimationSystem } from "../Systems/PlayerAnimationSystem.ts";
 import { CameraSystem } from "../Systems/CameraSystem.ts";
 import Key = Phaser.Input.Keyboard.Key;
@@ -18,7 +18,7 @@ export class LightWorldScene extends Phaser.Scene {
     private tilemapRenderSystem: TilemapRenderSystem;
     private tilemapCollisionSystem: TilemapCollisionSystem;
 
-    private movementSystem: MovementSystem;
+    private playerMovementSystem: PlayerMovementSystem;
     private playerAnimationSystem: PlayerAnimationSystem;
     private cameraSystem: CameraSystem;
 
@@ -50,7 +50,7 @@ export class LightWorldScene extends Phaser.Scene {
 
         this.makePlayerEntity();
 
-        this.movementSystem = new MovementSystem(this.entityManager);
+        this.playerMovementSystem = new PlayerMovementSystem(this.entityManager);
 
         this.playerAnimationSystem = new PlayerAnimationSystem(this.entityManager);
 
@@ -59,7 +59,7 @@ export class LightWorldScene extends Phaser.Scene {
     }
 
     update(): void {
-        this.movementSystem.update();
+        this.playerMovementSystem.update();
         this.playerAnimationSystem.update();
     }
 
@@ -69,6 +69,8 @@ export class LightWorldScene extends Phaser.Scene {
         const sprite = this.matter.add.sprite(-2300, 4444, "mila_back");
         sprite.setScale(0.08, 0.08);
         sprite.setFixedRotation();
+
+        this.matter.world.add(sprite);
 
         this.entityManager.addComponent(playerEntity, "Position", new PositionComponent(sprite.x, sprite.y));
         this.entityManager.addComponent(playerEntity, "Velocity", new VelocityComponent(0, 0));
