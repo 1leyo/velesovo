@@ -10,6 +10,7 @@ export class TilesetComponent implements Component {
 
     /**
      * Creates a new instance of the `TilesetComponent`.
+     *
      * @param {Tileset} tileset - The Phaser Tileset to associate with this component.
      */
     constructor(tileset: Tileset) {

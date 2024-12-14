@@ -10,6 +10,7 @@ export class PositionComponent implements Component {
 
     /**
      * Creates a new instance of the `PositionComponent`.
+     *
      * @param {number} x - The x-coordinate of the position.
      * @param {number} y - The y-coordinate of the position.
      */

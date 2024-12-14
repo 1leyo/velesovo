@@ -10,6 +10,7 @@ export class TilemapComponent implements Component {
 
     /**
      * Creates a new instance of the `TilemapComponent`.
+     *
      * @param {Tilemap} tilemap - The Phaser Tilemap to associate with this component.
      */
     constructor(tilemap: Tilemap) {
