@@ -11,6 +11,9 @@ import { SpriteComponent } from "../Components/SpriteComponent.ts";
 export class PlayerMovementSystem {
     private entityManager: EntityManager;
 
+    private readonly MOVEMENT_SPEED = 4;
+    private readonly DIAGONAL_SLOWDOWN = 0.5;
+
     /**
      * Creates an instance of the `PlayerMovementSystem`.
      *
@@ -34,37 +37,36 @@ export class PlayerMovementSystem {
             const inputComponent = entity.components.get("Input") as InputComponent;
             const spriteComponent = entity.components.get("Sprite") as SpriteComponent;
 
-            const speed = 5;
             let isMoving = false;
 
             if (inputComponent.keys.W.isDown && inputComponent.keys.A.isDown) {
-                this.handleMovementLeftUp(velocityComponent, speed);
+                this.handleMovementLeftUp(velocityComponent, this.MOVEMENT_SPEED);
                 isMoving = true;
             } else if (inputComponent.keys.W.isDown && inputComponent.keys.D.isDown) {
-                this.handleMovementRightUp(velocityComponent, speed);
+                this.handleMovementRightUp(velocityComponent, this.MOVEMENT_SPEED);
                 isMoving = true;
             } else if (inputComponent.keys.S.isDown && inputComponent.keys.A.isDown) {
-                this.handleMovementLeftDown(velocityComponent, speed);
+                this.handleMovementLeftDown(velocityComponent, this.MOVEMENT_SPEED);
                 isMoving = true;
             } else if (inputComponent.keys.S.isDown && inputComponent.keys.D.isDown) {
-                this.handleMovementRightDown(velocityComponent, speed);
+                this.handleMovementRightDown(velocityComponent, this.MOVEMENT_SPEED);
                 isMoving = true;
             } else {
                 if (inputComponent.keys.A.isDown) {
-                    this.handleMovementLeft(velocityComponent, speed);
+                    this.handleMovementLeft(velocityComponent, this.MOVEMENT_SPEED);
                     isMoving = true;
                 } else if (inputComponent.keys.D.isDown) {
-                    this.handleMovementRight(velocityComponent, speed);
+                    this.handleMovementRight(velocityComponent, this.MOVEMENT_SPEED);
                     isMoving = true;
                 } else {
                     velocityComponent.velocityX = 0;
                 }
 
                 if (inputComponent.keys.W.isDown) {
-                    this.handleMovementUp(velocityComponent, speed);
+                    this.handleMovementUp(velocityComponent, this.MOVEMENT_SPEED);
                     isMoving = true;
                 } else if (inputComponent.keys.S.isDown) {
-                    this.handleMovementDown(velocityComponent, speed);
+                    this.handleMovementDown(velocityComponent, this.MOVEMENT_SPEED);
                     isMoving = true;
                 } else {
                     velocityComponent.velocityY = 0;
@@ -88,22 +90,22 @@ export class PlayerMovementSystem {
      */
     private handleMovementLeftUp(velocity: VelocityComponent, speed: number): void {
         velocity.velocityX = -speed;
-        velocity.velocityY = -speed * 0.5;
+        velocity.velocityY = -speed * this.DIAGONAL_SLOWDOWN;
     }
 
     private handleMovementRightUp(velocity: VelocityComponent, speed: number): void {
         velocity.velocityX = speed;
-        velocity.velocityY = -speed * 0.5;
+        velocity.velocityY = -speed * this.DIAGONAL_SLOWDOWN;
     }
 
     private handleMovementLeftDown(velocity: VelocityComponent, speed: number): void {
         velocity.velocityX = -speed ;
-        velocity.velocityY = speed * 0.5;
+        velocity.velocityY = speed * this.DIAGONAL_SLOWDOWN;
     }
 
     private handleMovementRightDown(velocity: VelocityComponent, speed: number): void {
         velocity.velocityX = speed;
-        velocity.velocityY = speed * 0.5;
+        velocity.velocityY = speed * this.DIAGONAL_SLOWDOWN;
     }
 
     private handleMovementLeft(velocity: VelocityComponent, speed: number): void {
