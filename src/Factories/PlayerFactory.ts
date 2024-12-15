@@ -68,7 +68,7 @@ export class PlayerFactory {
         const radiusY = 500;
 
         let pathString = "M " + centerX + " " + (centerY - radiusY);
-        for (let angle = 0; angle <= 360; angle += 10) {
+        for(let angle = 0; angle <= 360; angle += 10) {
             const rad = Phaser.Math.DegToRad(angle);
             const x = centerX + radiusX * Math.cos(rad);
             const y = centerY + radiusY * Math.sin(rad);
