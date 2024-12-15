@@ -6,15 +6,32 @@ import { SpriteComponent } from "../Components/SpriteComponent.ts";
 import { InputComponent } from "../Components/InputComponent.ts";
 import Key = Phaser.Input.Keyboard.Key;
 
+/**
+ * Factory class for creating player entities in the game.
+ * This class handles the instantiation of a player entity and its associated components.
+ */
 export class PlayerFactory {
     private entityManager: EntityManager;
     private scene: Scene;
 
+    /**
+     * Creates an instance of the PlayerFactory.
+     *
+     * @param {EntityManager} entityManager - The entity manager responsible for managing game entities and components.
+     * @param {Scene} scene - The Phaser scene where the player entity will be created.
+     */
     constructor(entityManager: EntityManager, scene: Scene) {
         this.entityManager = entityManager;
         this.scene = scene;
     }
 
+    /**
+     * Creates a new player entity with a sprite and all required components.
+     *
+     * @param {number} x - The initial x-coordinate of the player.
+     * @param {number} y - The initial y-coordinate of the player.
+     * @returns {string} - The unique ID of the created player entity.
+     */
     public createPlayer(x: number, y: number): string {
         const playerEntity = this.entityManager.addEntity();
         const sprite = this.scene.matter.add.sprite(x, y, "mila_back");
@@ -38,6 +55,12 @@ export class PlayerFactory {
         return playerEntity;
     }
 
+    /**
+     * Generates a path string representing a custom player hitbox.
+     * The hitbox is elliptical, defined by its center coordinates and radii.
+     *
+     * @returns {string} - A path string in SVG format representing the hitbox.
+     */
     private getPathString(): string {
         const centerX = 0;
         const centerY = 0;
