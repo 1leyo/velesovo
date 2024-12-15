@@ -29,45 +29,45 @@ export class PlayerMovementSystem {
         const validEntities = this.entityManager.getEntitiesWithComponents(["Position", "Velocity", "Input", "Sprite"]);
 
         for (const entity of validEntities) {
-            const position = entity.components.get("Position") as PositionComponent;
-            const velocity = entity.components.get("Velocity") as VelocityComponent;
-            const input = entity.components.get("Input") as InputComponent;
+            const positionComponent = entity.components.get("Position") as PositionComponent;
+            const velocityComponent = entity.components.get("Velocity") as VelocityComponent;
+            const inputComponent = entity.components.get("Input") as InputComponent;
             const spriteComponent = entity.components.get("Sprite") as SpriteComponent;
 
             const speed = 5;
             let isMoving = false;
 
-            if (input.keys.W.isDown && input.keys.A.isDown) {
-                this.handleMovementLeftUp(velocity, speed);
+            if (inputComponent.keys.W.isDown && inputComponent.keys.A.isDown) {
+                this.handleMovementLeftUp(velocityComponent, speed);
                 isMoving = true;
-            } else if (input.keys.W.isDown && input.keys.D.isDown) {
-                this.handleMovementRightUp(velocity, speed);
+            } else if (inputComponent.keys.W.isDown && inputComponent.keys.D.isDown) {
+                this.handleMovementRightUp(velocityComponent, speed);
                 isMoving = true;
-            } else if (input.keys.S.isDown && input.keys.A.isDown) {
-                this.handleMovementLeftDown(velocity, speed);
+            } else if (inputComponent.keys.S.isDown && inputComponent.keys.A.isDown) {
+                this.handleMovementLeftDown(velocityComponent, speed);
                 isMoving = true;
-            } else if (input.keys.S.isDown && input.keys.D.isDown) {
-                this.handleMovementRightDown(velocity, speed);
+            } else if (inputComponent.keys.S.isDown && inputComponent.keys.D.isDown) {
+                this.handleMovementRightDown(velocityComponent, speed);
                 isMoving = true;
             } else {
-                if (input.keys.A.isDown) {
-                    this.handleMovementLeft(velocity, speed);
+                if (inputComponent.keys.A.isDown) {
+                    this.handleMovementLeft(velocityComponent, speed);
                     isMoving = true;
-                } else if (input.keys.D.isDown) {
-                    this.handleMovementRight(velocity, speed);
+                } else if (inputComponent.keys.D.isDown) {
+                    this.handleMovementRight(velocityComponent, speed);
                     isMoving = true;
                 } else {
-                    velocity.velocityX = 0;
+                    velocityComponent.velocityX = 0;
                 }
 
-                if (input.keys.W.isDown) {
-                    this.handleMovementUp(velocity, speed);
+                if (inputComponent.keys.W.isDown) {
+                    this.handleMovementUp(velocityComponent, speed);
                     isMoving = true;
-                } else if (input.keys.S.isDown) {
-                    this.handleMovementDown(velocity, speed);
+                } else if (inputComponent.keys.S.isDown) {
+                    this.handleMovementDown(velocityComponent, speed);
                     isMoving = true;
                 } else {
-                    velocity.velocityY = 0;
+                    velocityComponent.velocityY = 0;
                 }
             }
 
@@ -76,10 +76,10 @@ export class PlayerMovementSystem {
             }
 
             const sprite = spriteComponent.sprite;
-            sprite.setVelocity(velocity.velocityX, velocity.velocityY);
+            sprite.setVelocity(velocityComponent.velocityX, velocityComponent.velocityY);
 
-            position.x += velocity.velocityX;
-            position.y += velocity.velocityY;
+            positionComponent.x += velocityComponent.velocityX;
+            positionComponent.y += velocityComponent.velocityY;
         }
     }
 

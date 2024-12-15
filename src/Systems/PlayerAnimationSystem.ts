@@ -27,10 +27,10 @@ export class PlayerAnimationSystem {
 
         validEntities.forEach((entity) => {
             const velocity = entity.components.get("Velocity") as VelocityComponent | undefined;
-            const sprite = entity.components.get("Sprite") as SpriteComponent | undefined;
+            const spriteComponent = entity.components.get("Sprite") as SpriteComponent | undefined;
 
-            if(velocity && sprite) {
-                this.updateAnimation(sprite, velocity)
+            if(velocity && spriteComponent) {
+                this.updateAnimation(spriteComponent, velocity)
             }
         });
     }
