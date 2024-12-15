@@ -6,7 +6,7 @@ import Key = Phaser.Input.Keyboard.Key;
  * Implements the `Component` interface.
  */
 export class InputComponent implements Component {
-    keys: { [key: string]: Key };
+    public keys: { [key: string]: Key };
 
     /**
      * Creates a new instance of the `InputComponent` with a set of keys.

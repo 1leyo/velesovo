@@ -6,7 +6,7 @@ import Sprite = Phaser.Physics.Matter.Sprite;
  * Implements the `Component` interface.
  */
 export class SpriteComponent implements Component {
-    sprite: Sprite;
+    public sprite: Sprite;
 
     /**
      * Creates a new instance of the `SpriteComponent`.

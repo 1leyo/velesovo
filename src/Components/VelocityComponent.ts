@@ -5,8 +5,8 @@ import { Component } from "./Component.ts";
  * Implements the `Component` interface.
  */
 export class VelocityComponent implements Component {
-    velocityX: number;
-    velocityY: number;
+    public velocityX: number;
+    public velocityY: number;
 
     /**
      * Creates a new instance of the `VelocityComponent`.

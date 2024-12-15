@@ -28,7 +28,7 @@ export class PlayerMovementSystem {
      * A valid entity must have 'Position', 'Velocity', 'Input', and 'Sprite' components.
      * The entity's velocity is updated based on input keys, and its position is updated accordingly.
      */
-    update(): void {
+    public update(): void {
         const validEntities = this.entityManager.getEntitiesWithComponents(["Position", "Velocity", "Input", "Sprite"]);
 
         for (const entity of validEntities) {

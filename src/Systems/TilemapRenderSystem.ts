@@ -30,7 +30,7 @@ export class TilemapRenderSystem {
      *
      * @throws {Error} If the `TilemapComponent` or `TilesetComponent` is not found in the entity.
      */
-    create(): void {
+    public create(): void {
         const mapEntity = this.entityManager.getEntitiesWithComponents(["Tilemap", "Tileset"])[0];
         const tilemapComponent = mapEntity.components.get("Tilemap") as TilemapComponent | undefined;
         const tilesetComponent = mapEntity.components.get("Tileset") as TilesetComponent | undefined;

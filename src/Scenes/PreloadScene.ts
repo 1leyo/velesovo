@@ -5,7 +5,7 @@ export class PreloadScene extends Phaser.Scene {
         super({ key: "PreloadScene" });
     }
 
-    preload(): void {
+    public preload(): void {
         this.make.text({
             text: "Preload"
         });
@@ -31,7 +31,7 @@ export class PreloadScene extends Phaser.Scene {
         });
     }
 
-    create(): void {
+    public create(): void {
         this.scene.start("LightWorldScene");
     }
 

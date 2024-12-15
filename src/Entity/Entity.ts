@@ -5,8 +5,8 @@ import { Component } from "../Components/Component.ts";
  * An entity is a container for a unique identifier and a collection of components.
  */
 export class Entity {
-    id: string;
-    components: Map<string, Component>;
+    readonly id: string;
+    public components: Map<string, Component>;
 
     /**
      * Creates a new instance of the `Entity` class.

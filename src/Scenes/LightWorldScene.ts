@@ -26,7 +26,7 @@ export class LightWorldScene extends Phaser.Scene {
         super({ key: "LightWorldScene" });
     }
 
-    create(): void {
+    public create(): void {
         this.entityManager = new EntityManager();
 
         this.mapEntity = this.entityManager.addEntity();
@@ -57,7 +57,7 @@ export class LightWorldScene extends Phaser.Scene {
         this.cameraSystem.create();
     }
 
-    update(): void {
+    public update(): void {
         this.playerMovementSystem.update();
         this.playerAnimationSystem.update();
     }

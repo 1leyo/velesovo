@@ -29,7 +29,7 @@ export class TilemapCollisionSystem {
      *
      * @throws {Error} If the `TilemapComponent` is not found in the entity.
      */
-    create(): void {
+    public create(): void {
         const mapEntity = this.entityManager.getEntitiesWithComponent("Tilemap")[0];
         const tilemapComponent = mapEntity.components.get("Tilemap") as TilemapComponent | undefined;
 
