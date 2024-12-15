@@ -28,31 +28,51 @@ export class PlayerMovementSystem {
     update(): void {
         const validEntities = this.entityManager.getEntitiesWithComponents(["Position", "Velocity", "Input", "Sprite"]);
 
-        for(const entity of validEntities) {
+        for (const entity of validEntities) {
             const position = entity.components.get("Position") as PositionComponent;
             const velocity = entity.components.get("Velocity") as VelocityComponent;
             const input = entity.components.get("Input") as InputComponent;
             const spriteComponent = entity.components.get("Sprite") as SpriteComponent;
 
-            const speed = 4;
+            const speed = 5;
+            let isMoving = false;
 
-            velocity.velocityX = 0;
-            velocity.velocityY = 0;
+            if (input.keys.W.isDown && input.keys.A.isDown) {
+                this.handleMovementLeftUp(velocity, speed);
+                isMoving = true;
+            } else if (input.keys.W.isDown && input.keys.D.isDown) {
+                this.handleMovementRightUp(velocity, speed);
+                isMoving = true;
+            } else if (input.keys.S.isDown && input.keys.A.isDown) {
+                this.handleMovementLeftDown(velocity, speed);
+                isMoving = true;
+            } else if (input.keys.S.isDown && input.keys.D.isDown) {
+                this.handleMovementRightDown(velocity, speed);
+                isMoving = true;
+            } else {
+                if (input.keys.A.isDown) {
+                    this.handleMovementLeft(velocity, speed);
+                    isMoving = true;
+                } else if (input.keys.D.isDown) {
+                    this.handleMovementRight(velocity, speed);
+                    isMoving = true;
+                } else {
+                    velocity.velocityX = 0;
+                }
 
-            if(input.keys.W.isDown) {
-                velocity.velocityY = -speed;
+                if (input.keys.W.isDown) {
+                    this.handleMovementUp(velocity, speed);
+                    isMoving = true;
+                } else if (input.keys.S.isDown) {
+                    this.handleMovementDown(velocity, speed);
+                    isMoving = true;
+                } else {
+                    velocity.velocityY = 0;
+                }
             }
 
-            if (input.keys.S.isDown) {
-                velocity.velocityY = speed;
-            }
-
-            if (input.keys.A.isDown) {
-                velocity.velocityX = -speed;
-            }
-
-            if (input.keys.D.isDown) {
-                velocity.velocityX = speed;
+            if (!isMoving) {
+                spriteComponent.sprite.anims.stop();
             }
 
             const sprite = spriteComponent.sprite;
@@ -61,5 +81,44 @@ export class PlayerMovementSystem {
             position.x += velocity.velocityX;
             position.y += velocity.velocityY;
         }
+    }
+
+    /**
+     * Helper methods for specific movement directions
+     */
+    private handleMovementLeftUp(velocity: VelocityComponent, speed: number): void {
+        velocity.velocityX = -speed;
+        velocity.velocityY = -speed * 0.5;
+    }
+
+    private handleMovementRightUp(velocity: VelocityComponent, speed: number): void {
+        velocity.velocityX = speed;
+        velocity.velocityY = -speed * 0.5;
+    }
+
+    private handleMovementLeftDown(velocity: VelocityComponent, speed: number): void {
+        velocity.velocityX = -speed ;
+        velocity.velocityY = speed * 0.5;
+    }
+
+    private handleMovementRightDown(velocity: VelocityComponent, speed: number): void {
+        velocity.velocityX = speed;
+        velocity.velocityY = speed * 0.5;
+    }
+
+    private handleMovementLeft(velocity: VelocityComponent, speed: number): void {
+        velocity.velocityX = -speed;
+    }
+
+    private handleMovementRight(velocity: VelocityComponent, speed: number): void {
+        velocity.velocityX = speed;
+    }
+
+    private handleMovementUp(velocity: VelocityComponent, speed: number): void {
+        velocity.velocityY = -speed;
+    }
+
+    private handleMovementDown(velocity: VelocityComponent, speed: number): void {
+        velocity.velocityY = speed;
     }
 }
