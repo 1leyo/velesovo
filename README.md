@@ -1,6 +1,8 @@
 # Software Engineering und Gamedesign
 ## Hinweis zum aktuellen Projektstand
-Das Projekt beinhaltet momentan den, für den Playtest relevanten, Prototypen unseres Spiels und ist noch nicht in einem Entwicklungsreifen Zustand. Der Code ist also teilweise wirr und einige Gameplay-Elemente "hard-coded".
+Das Projekt befindet sich in der Entwicklung. Der Prototyp ist nur noch im gleichnamigen Wiki auf OpenProject auffindbar.
+
+Informationen zum "Software Engineering"-Teil des Projekts werden hauptsächlich im **Wiki dieses GitLab Repositorys** bereitgestellt. _(Die GitLab-Wikis sind auch auf OpenProject in den jeweiligen Aufgaben verlinkt.)_
 
 ## Gruppe A - Mitglieder:
 - **Game Designerin:** Mariia Sologubova
