@@ -29,9 +29,10 @@ export class PlayerAnimationSystem {
             const velocity = entity.components.get("Velocity") as VelocityComponent | undefined;
             const spriteComponent = entity.components.get("Sprite") as SpriteComponent | undefined;
 
-            if(velocity && spriteComponent) {
-                this.updateAnimation(spriteComponent, velocity)
-            }
+            if(!velocity) { throw new Error("VelocityComponent not found."); }
+            if(!spriteComponent) { throw new Error("SpriteComponent not found."); }
+
+            this.updateAnimation(spriteComponent, velocity);
         });
     }
 

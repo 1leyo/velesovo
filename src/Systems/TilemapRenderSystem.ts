@@ -35,9 +35,8 @@ export class TilemapRenderSystem {
         const tilemapComponent = mapEntity.components.get("Tilemap") as TilemapComponent | undefined;
         const tilesetComponent = mapEntity.components.get("Tileset") as TilesetComponent | undefined;
 
-        if(!(tilesetComponent && tilemapComponent)) {
-            throw new Error("Tilemap or Tileset not working.");
-        }
+        if(!tilesetComponent) { throw new Error("TilesetComponent not found."); }
+        if(!tilemapComponent) { throw new Error("TilemapComponent not found."); }
 
         this.tilemap = tilemapComponent.tilemap;
         this.tileset = tilesetComponent.tileset;
@@ -54,10 +53,11 @@ export class TilemapRenderSystem {
      * @throws {Error} If the layer could not be created.
      */
     private addTilesetLayer(layerID: string): TilemapLayer {
-        return this.tilemap.createLayer(layerID, this.tileset) ??
-            (() => {
-                throw new Error("TilemapLayer could not be created.");
-            })();
+        const result = this.tilemap.createLayer(layerID, this.tileset);
+
+        if(!result) { throw new Error(`Layer ${layerID} could not be created.`); }
+
+        return result;
     }
 
     /**
