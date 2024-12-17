@@ -7,6 +7,7 @@ import { PlayerMovementSystem } from "../Systems/PlayerMovementSystem.ts";
 import { PlayerAnimationSystem } from "../Systems/PlayerAnimationSystem.ts";
 import { CameraSystem } from "../Systems/CameraSystem.ts";
 import { PlayerFactory } from "../Factories/PlayerFactory.ts";
+import { Constants } from "../Constants/Constants.ts";
 
 export class LightWorldScene extends Phaser.Scene {
     private entityManager: EntityManager;
@@ -47,7 +48,7 @@ export class LightWorldScene extends Phaser.Scene {
         this.tilemapCollisionSystem.create();
 
         this.playerFactory = new PlayerFactory(this.entityManager, this);
-        this.playerFactory.createPlayer(-2300, 4444);
+        this.playerFactory.createPlayer(Constants.SPAWN_COORDINATES.X, Constants.SPAWN_COORDINATES.Y);
 
         this.playerMovementSystem = new PlayerMovementSystem(this.entityManager);
 
