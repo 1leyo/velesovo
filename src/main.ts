@@ -1,6 +1,6 @@
 import { Game, Types } from "phaser";
-import { PreloadScene } from "./scenes/PreloadScene.ts";
-import { LightWorldScene } from "./scenes/LightWorldScene.ts";
+import { PreloadScene } from "./Scenes/PreloadScene.ts";
+import { LightWorldScene } from "./Scenes/LightWorldScene.ts";
 
 const config: Types.Core.GameConfig = {
     type: Phaser.AUTO,
