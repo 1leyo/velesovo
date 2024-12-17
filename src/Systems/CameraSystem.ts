@@ -1,6 +1,7 @@
 import { EntityManager } from "../Entity/EntityManager.ts";
 import Camera = Phaser.Cameras.Scene2D.Camera;
 import { SpriteComponent } from "../Components/SpriteComponent.ts";
+import { Constants } from "../Constants/Constants.ts";
 
 /**
  * A system that manages the camera behavior in the game.
@@ -27,7 +28,7 @@ export class CameraSystem {
      */
     public create(): void {
         this.followPlayer();
-        this.camera.setZoom(1.5);
+        this.camera.setZoom(Constants.CAMERA_ZOOM);
     }
 
     /**
