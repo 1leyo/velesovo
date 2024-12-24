@@ -13,4 +13,4 @@ Informationen zum "Software Engineering"-Teil des Projekts werden hauptsächlich
 - **Projektmanagerin:** Magdalena Costa  
 - **Architekt:** Leo Weimer 
 - **Entwicklerin:** Jennifer Alison Wieczorek
-- **Testerin:** Regina Berr
+- **Testerin:** Regina Alexandra Berr
