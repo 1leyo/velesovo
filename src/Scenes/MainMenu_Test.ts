@@ -28,7 +28,7 @@ export class MainMenu_Test extends Scene
             color: "#ffffff"
         }).setOrigin(0.15,0.15);
 
-        this.text = this.add.text(200, 900, "Start", {
+        this.text = this.add.text(200, 950, "Start", {
             fontFamily: "Gurmukhi",
             fontSize: "54px",
             color: "#ffffff"
