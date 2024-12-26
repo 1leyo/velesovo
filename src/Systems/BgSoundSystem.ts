@@ -59,7 +59,5 @@ export class BgSoundSystem {
      */
     private stopSound(): void {
         this.scene.sound.pauseAll();
-
-        // To do: adding destroy to delete the audio-element
     }
 }
