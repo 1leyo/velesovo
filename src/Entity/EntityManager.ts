@@ -1,5 +1,6 @@
 import { Entity } from "./Entity.ts";
 import { Component } from "../Components/Component.ts";
+import { ComponentID } from "../Constants/ComponentID.ts";
 
 /**
  * Manages the creation and organization of entities and their components in an Entity-Component-System (ECS).
@@ -34,7 +35,7 @@ export class EntityManager {
      * @param componentID - The unique ID of the specific component.
      * @param component - The component instance to add.
      */
-    public addComponent<T extends Component>(entityID: string, componentID: string, component: T): void {
+    public addComponent<T extends Component>(entityID: string, componentID: ComponentID, component: T): void {
         const entity = this.entities.get(entityID);
 
         if (entity) {
@@ -58,7 +59,7 @@ export class EntityManager {
      * @returns {T | undefined} - The component of type `T` if found, or `undefined` if the
      *                            entity or component does not exist.
      */
-    public getComponent<T extends Component>(entityID: string, componentID: string): T | undefined {
+    public getComponent<T extends Component>(entityID: string, componentID: ComponentID): T | undefined {
         const entity = this.entities.get(entityID);
 
         return entity?.components.get(componentID) as T;
@@ -80,7 +81,7 @@ export class EntityManager {
      * @param componentID - The ID of the component to search for.
      * @returns An array of entities containing the specified component.
      */
-    public getEntitiesWithComponent(componentID: string): Entity[] {
+    public getEntitiesWithComponent(componentID: ComponentID): Entity[] {
         const entitiesWithComponent: Entity[] = [];
 
         this.entities.forEach((entity) => {
@@ -98,7 +99,7 @@ export class EntityManager {
      * @param componentIDs - An array of component IDs to search for.
      * @returns An array of entities containing all specified components.
      */
-    public getEntitiesWithComponents(componentIDs: string[]): Entity[] {
+    public getEntitiesWithComponents(componentIDs: ComponentID[]): Entity[] {
         const entitiesWithComponents: Entity[] = [];
 
         this.entities.forEach((entity) => {

@@ -4,6 +4,7 @@ import { VelocityComponent } from "../Components/VelocityComponent.ts";
 import { InputComponent } from "../Components/InputComponent.ts";
 import { SpriteComponent } from "../Components/SpriteComponent.ts";
 import { Constants } from "../Constants/Constants.ts";
+import { ComponentID } from "../Constants/ComponentID.ts";
 
 /**
  * A system that handles player movement based on input and updates the entity's position and velocity.
@@ -27,13 +28,18 @@ export class PlayerMovementSystem {
      * The entity's velocity is updated based on input keys, and its position is updated accordingly.
      */
     public update(): void {
-        const validEntities = this.entityManager.getEntitiesWithComponents(["Position", "Velocity", "Input", "Sprite"]);
+        const validEntities = this.entityManager.getEntitiesWithComponents([
+            ComponentID.POSITION,
+            ComponentID.VELOCITY,
+            ComponentID.INPUT,
+            ComponentID.SPRITE
+        ]);
 
         for (const entity of validEntities) {
-            const positionComponent = entity.components.get("Position") as PositionComponent;
-            const velocityComponent = entity.components.get("Velocity") as VelocityComponent;
-            const inputComponent = entity.components.get("Input") as InputComponent;
-            const spriteComponent = entity.components.get("Sprite") as SpriteComponent;
+            const positionComponent = entity.components.get(ComponentID.POSITION) as PositionComponent;
+            const velocityComponent = entity.components.get(ComponentID.VELOCITY) as VelocityComponent;
+            const inputComponent = entity.components.get(ComponentID.INPUT) as InputComponent;
+            const spriteComponent = entity.components.get(ComponentID.SPRITE) as SpriteComponent;
 
             let isMoving = false;
 

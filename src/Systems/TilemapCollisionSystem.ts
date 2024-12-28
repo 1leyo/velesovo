@@ -1,6 +1,7 @@
 import { EntityManager } from "../Entity/EntityManager.ts";
 import { TilemapComponent } from "../Components/TilemapComponent.ts";
 import { Scene } from "phaser";
+import { ComponentID } from "../Constants/ComponentID.ts";
 import Tilemap = Phaser.Tilemaps.Tilemap;
 import Tile = Phaser.Tilemaps.Tile;
 
@@ -30,8 +31,8 @@ export class TilemapCollisionSystem {
      * @throws {Error} If the `TilemapComponent` is not found in the entity.
      */
     public create(): void {
-        const mapEntity = this.entityManager.getEntitiesWithComponent("Tilemap")[0];
-        const tilemapComponent = mapEntity.components.get("Tilemap") as TilemapComponent | undefined;
+        const mapEntity = this.entityManager.getEntitiesWithComponent(ComponentID.TILEMAP)[0];
+        const tilemapComponent = mapEntity.components.get(ComponentID.TILEMAP) as TilemapComponent | undefined;
 
         if(!tilemapComponent) { throw new Error("TilemapComponent not found."); }
 

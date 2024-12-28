@@ -1,6 +1,7 @@
 import { EntityManager } from "../Entity/EntityManager.ts";
 import { TilemapComponent } from "../Components/TilemapComponent.ts";
 import { TilesetComponent } from "../Components/TilesetComponent.ts";
+import { ComponentID } from "../Constants/ComponentID.ts";
 import Tilemap = Phaser.Tilemaps.Tilemap;
 import Tileset = Phaser.Tilemaps.Tileset;
 import TilemapLayer = Phaser.Tilemaps.TilemapLayer;
@@ -31,9 +32,13 @@ export class TilemapRenderSystem {
      * @throws {Error} If the `TilemapComponent` or `TilesetComponent` is not found in the entity.
      */
     public create(): void {
-        const mapEntity = this.entityManager.getEntitiesWithComponents(["Tilemap", "Tileset"])[0];
-        const tilemapComponent = mapEntity.components.get("Tilemap") as TilemapComponent | undefined;
-        const tilesetComponent = mapEntity.components.get("Tileset") as TilesetComponent | undefined;
+        const mapEntity = this.entityManager.getEntitiesWithComponents([
+            ComponentID.TILEMAP,
+            ComponentID.TILESET
+        ])[0];
+
+        const tilemapComponent = mapEntity.components.get(ComponentID.TILEMAP) as TilemapComponent | undefined;
+        const tilesetComponent = mapEntity.components.get(ComponentID.TILESET) as TilesetComponent | undefined;
 
         if(!tilesetComponent) { throw new Error("TilesetComponent not found."); }
         if(!tilemapComponent) { throw new Error("TilemapComponent not found."); }
