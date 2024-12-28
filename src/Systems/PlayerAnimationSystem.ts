@@ -1,6 +1,7 @@
 import { EntityManager } from "../Entity/EntityManager.ts";
 import { VelocityComponent } from "../Components/VelocityComponent.ts";
 import { SpriteComponent } from "../Components/SpriteComponent.ts";
+import { ComponentID } from "../Constants/ComponentID.ts";
 
 /**
  * System that handles player animations based on their velocity.
@@ -23,11 +24,15 @@ export class PlayerAnimationSystem {
      * A valid entity must have 'Position', 'Velocity', and 'Sprite' components.
      */
     public update(): void {
-        const validEntities = this.entityManager.getEntitiesWithComponents(["Position", "Velocity", "Sprite"]);
+        const validEntities = this.entityManager.getEntitiesWithComponents([
+            ComponentID.POSITION,
+            ComponentID.VELOCITY,
+            ComponentID.SPRITE
+        ]);
 
         validEntities.forEach((entity) => {
-            const velocity = entity.components.get("Velocity") as VelocityComponent | undefined;
-            const spriteComponent = entity.components.get("Sprite") as SpriteComponent | undefined;
+            const velocity = entity.components.get(ComponentID.VELOCITY) as VelocityComponent | undefined;
+            const spriteComponent = entity.components.get(ComponentID.SPRITE) as SpriteComponent | undefined;
 
             if(!velocity) { throw new Error("VelocityComponent not found."); }
             if(!spriteComponent) { throw new Error("SpriteComponent not found."); }

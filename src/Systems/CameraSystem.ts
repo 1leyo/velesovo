@@ -1,7 +1,8 @@
 import { EntityManager } from "../Entity/EntityManager.ts";
-import Camera = Phaser.Cameras.Scene2D.Camera;
 import { SpriteComponent } from "../Components/SpriteComponent.ts";
 import { Constants } from "../Constants/Constants.ts";
+import { ComponentID } from "../Constants/ComponentID.ts";
+import Camera = Phaser.Cameras.Scene2D.Camera;
 
 /**
  * A system that manages the camera behavior in the game.
@@ -38,8 +39,12 @@ export class CameraSystem {
      * @throws {Error} If the 'Sprite' component is not found for the player entity.
      */
     private followPlayer(): void {
-        const playerEntity = this.entityManager.getEntitiesWithComponents(["Sprite", "Input"])[0];
-        const spriteComponent = playerEntity.components.get("Sprite") as SpriteComponent | undefined;
+        const playerEntity = this.entityManager.getEntitiesWithComponents([
+            ComponentID.SPRITE,
+            ComponentID.INPUT
+        ])[0];
+
+        const spriteComponent = playerEntity.components.get(ComponentID.SPRITE) as SpriteComponent | undefined;
 
         if(!spriteComponent) { throw new Error("SpriteComponent not found."); }
 
