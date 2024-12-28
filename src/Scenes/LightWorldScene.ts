@@ -8,6 +8,7 @@ import { PlayerAnimationSystem } from "../Systems/PlayerAnimationSystem.ts";
 import { CameraSystem } from "../Systems/CameraSystem.ts";
 import { PlayerFactory } from "../Factories/PlayerFactory.ts";
 import { Constants } from "../Constants/Constants.ts";
+import { ComponentID } from "../Constants/ComponentID.ts";
 
 export class LightWorldScene extends Phaser.Scene {
     private entityManager: EntityManager;
@@ -35,10 +36,10 @@ export class LightWorldScene extends Phaser.Scene {
         const tilemap = this.make.tilemap({ key: "map" });
         const tileset = tilemap.addTilesetImage("tiles", "tiles");
 
-        this.entityManager.addComponent(this.mapEntity, "Tilemap", new TilemapComponent(tilemap));
+        this.entityManager.addComponent(this.mapEntity, ComponentID.TILEMAP, new TilemapComponent(tilemap));
 
         if(tileset) {
-            this.entityManager.addComponent(this.mapEntity, "Tileset", new TilesetComponent(tileset));
+            this.entityManager.addComponent(this.mapEntity, ComponentID.TILESET, new TilesetComponent(tileset));
         }
 
         this.tilemapRenderSystem = new TilemapRenderSystem(this.entityManager);
