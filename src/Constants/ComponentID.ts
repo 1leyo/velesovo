@@ -1,3 +1,21 @@
+/**
+ * Enum representing the unique identifiers for components in the Entity-Component-System (ECS).
+ *
+ * This enum is used to guarantee type safety when managing components in entities.
+ * By using these unique and predefined component IDs, developers can avoid issues
+ * related to hardcoded strings, ensuring that only valid component types are referenced.
+ *
+ * The enum helps to consistently manage and access components attached to entities.
+ * It ensures that components such as `Input`, `Position`, `Sprite`, and others are
+ * correctly assigned and retrieved within the ECS architecture.
+ *
+ * It is essential when adding, retrieving, or checking components on entities, ensuring
+ * that operations are performed on the correct components.
+ *
+ * The values of the enum are the string IDs used to store and retrieve the components
+ * associated with entities. The enum values ensure that operations are consistent
+ * and type-safe across the application.
+ */
 export enum ComponentID {
     INPUT = "Input",
     POSITION = "Position",
