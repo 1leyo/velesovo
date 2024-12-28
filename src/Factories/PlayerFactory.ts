@@ -4,6 +4,7 @@ import { PositionComponent } from "../Components/PositionComponent.ts";
 import { VelocityComponent } from "../Components/VelocityComponent.ts";
 import { SpriteComponent } from "../Components/SpriteComponent.ts";
 import { InputComponent } from "../Components/InputComponent.ts";
+import { ComponentID } from "../Constants/ComponentID.ts";
 import Key = Phaser.Input.Keyboard.Key;
 
 /**
@@ -45,12 +46,12 @@ export class PlayerFactory {
 
         this.scene.matter.world.add(sprite);
 
-        this.entityManager.addComponent(playerEntity, "Position", new PositionComponent(sprite.x, sprite.y));
-        this.entityManager.addComponent(playerEntity, "Velocity", new VelocityComponent(0, 0));
-        this.entityManager.addComponent(playerEntity, "Sprite", new SpriteComponent(sprite));
+        this.entityManager.addComponent(playerEntity, ComponentID.POSITION, new PositionComponent(sprite.x, sprite.y));
+        this.entityManager.addComponent(playerEntity, ComponentID.VELOCITY, new VelocityComponent(0, 0));
+        this.entityManager.addComponent(playerEntity, ComponentID.SPRITE, new SpriteComponent(sprite));
 
         const keys = this.scene.input.keyboard?.addKeys("W,A,S,D,E") as { [key: string]: Key };
-        this.entityManager.addComponent(playerEntity, "Input", new InputComponent(keys));
+        this.entityManager.addComponent(playerEntity, ComponentID.INPUT, new InputComponent(keys));
 
         return playerEntity;
     }
