@@ -10,6 +10,7 @@ import { PlayerFactory } from "../Factories/PlayerFactory.ts";
 import { Constants } from "../Constants/Constants.ts";
 import { ComponentID } from "../Constants/ComponentID.ts";
 import { CollectibleFactory } from "../Factories/CollectibleFactory.ts";
+import { CollectibleSystem } from "../Systems/CollectibleSystem.ts";
 
 export class LightWorldScene extends Phaser.Scene {
     private entityManager: EntityManager;
@@ -23,6 +24,8 @@ export class LightWorldScene extends Phaser.Scene {
 
     private playerFactory: PlayerFactory;
     private collectibleFactory: CollectibleFactory;
+
+    private collectibleSystem: CollectibleSystem;
 
     private mapEntity: string;
 
@@ -59,6 +62,9 @@ export class LightWorldScene extends Phaser.Scene {
 
         this.cameraSystem = new CameraSystem(this.entityManager, this.cameras.main);
         this.cameraSystem.create();
+
+        this.collectibleSystem = new CollectibleSystem(this.entityManager, this);
+        this.collectibleSystem.create();
 
         this.collectibleFactory = new CollectibleFactory(this.entityManager, this);
         this.collectibleFactory.makeCollectibles();
