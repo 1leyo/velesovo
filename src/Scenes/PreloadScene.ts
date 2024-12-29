@@ -14,6 +14,10 @@ export class PreloadScene extends Phaser.Scene {
         this.load.tilemapTiledJSON("map", "map/map.json");
         this.load.image("tiles", "map/spritesheetv6.png");
 
+        this.load.image("npc_witch", "npc/npc_witch.png");
+        this.load.image("npc_fisher", "npc/npc_fisher.png");
+        this.load.image("npc_villager", "npc/npc_villager.png");
+
         this.load.spritesheet("mila_back", "mila_walkcycle_back.png",
             { frameWidth: 2048, frameHeight: 2048 }
         );
