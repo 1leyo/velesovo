@@ -2,6 +2,7 @@ import { EntityManager } from "../Entity/EntityManager.ts";
 import { ComponentID } from "../Constants/ComponentID.ts";
 import { SpriteComponent } from "../Components/SpriteComponent.ts";
 import { Entity } from "../Entity/Entity.ts";
+import { CollectibleComponent } from "../Components/CollectibleComponent.ts";
 
 export class CollectibleSystem {
     private entityManager: EntityManager;
@@ -22,13 +23,22 @@ export class CollectibleSystem {
         pairs.forEach((pair) => {
             const { bodyA, bodyB } = pair;
 
-            const isCollectible = this.findCollectibleBody(bodyA) || this.findCollectibleBody(bodyB);
+            const collectibleEntity = this.findCollectibleBody(bodyA) || this.findCollectibleBody(bodyB);
             const isPlayer = this.isPlayerBody(bodyA) || this.isPlayerBody(bodyB);
 
-            if(isCollectible && isPlayer) {
+            if(collectibleEntity && isPlayer) {
                 console.log("Collectible successfully");
+                this.handleCollectibleEntity(collectibleEntity);
             }
         });
+    }
+
+    private handleCollectibleEntity(entity: Entity): void {
+        const collectibleComponent = entity.components.get(ComponentID.COLLECTIBLE) as CollectibleComponent;
+        collectibleComponent.isPickedUp = true;
+
+        const spriteComponent = entity.components.get(ComponentID.SPRITE) as SpriteComponent;
+        spriteComponent.sprite.setVisible(false);
     }
 
     private findCollectibleBody(body: MatterJS.BodyType): Entity | null {
