@@ -3,7 +3,6 @@ import { Scene } from "phaser";
 import { PositionComponent } from "../Components/PositionComponent.ts";
 import { ComponentID } from "../Constants/ComponentID.ts";
 import { SpriteComponent } from "../Components/SpriteComponent.ts";
-// InteractionComponent
 
 export class NPCFactory {
     private entityManager: EntityManager;
@@ -30,8 +29,6 @@ export class NPCFactory {
 
         this.entityManager.addComponent(npcEntity, ComponentID.POSITION, new PositionComponent(sprite.x, sprite.y));
         this.entityManager.addComponent(npcEntity, ComponentID.SPRITE, new SpriteComponent(sprite));
-
-        //Erstellen der InteractionComponent
 
         return npcEntity;
     }
