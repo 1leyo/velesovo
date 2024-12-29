@@ -27,7 +27,6 @@ export class CollectibleSystem {
             const isPlayer = this.isPlayerBody(bodyA) || this.isPlayerBody(bodyB);
 
             if(collectibleEntity && isPlayer) {
-                console.log("Collectible successfully");
                 this.handleCollectibleEntity(collectibleEntity);
             }
         });
