@@ -3,7 +3,6 @@ import { Scene } from "phaser";
 import { PositionComponent } from "../Components/PositionComponent.ts";
 import { ComponentID } from "../Constants/ComponentID.ts";
 import { SpriteComponent } from "../Components/SpriteComponent.ts";
-import { Constants } from "../Constants/Constants.ts";
 // InteractionComponent
 
 export class NPCFactory {
@@ -16,9 +15,9 @@ export class NPCFactory {
     }
 
     public create(): void {
-        this.createNPC(Constants.SPAWN_COORDINATES.X, Constants.SPAWN_COORDINATES.Y, "npc_witch");
-        this.createNPC(-2400, 4600, "npc_fisher");
-        this.createNPC(-2500, 4444, "npc_villager");
+        this.createNPC(2700, 4100, "npc_witch");
+        this.createNPC(620, 2100, "npc_fisher");
+        this.createNPC(-650, 4700, "npc_villager");
     }
 
     private createNPC(x: number, y: number, assetKey: string): string {
