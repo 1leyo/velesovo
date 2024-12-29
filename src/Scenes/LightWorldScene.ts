@@ -9,6 +9,7 @@ import { CameraSystem } from "../Systems/CameraSystem.ts";
 import { PlayerFactory } from "../Factories/PlayerFactory.ts";
 import { Constants } from "../Constants/Constants.ts";
 import { ComponentID } from "../Constants/ComponentID.ts";
+import { NPCFactory } from "../Factories/NPCFactory.ts";
 
 export class LightWorldScene extends Phaser.Scene {
     private entityManager: EntityManager;
@@ -21,6 +22,7 @@ export class LightWorldScene extends Phaser.Scene {
     private cameraSystem: CameraSystem;
 
     private playerFactory: PlayerFactory;
+    private npcFactory: NPCFactory;
 
     private mapEntity: string;
 
@@ -57,6 +59,9 @@ export class LightWorldScene extends Phaser.Scene {
 
         this.cameraSystem = new CameraSystem(this.entityManager, this.cameras.main);
         this.cameraSystem.create();
+
+        this.npcFactory = new NPCFactory(this.entityManager, this);
+        this.npcFactory.create();
     }
 
     public update(): void {
