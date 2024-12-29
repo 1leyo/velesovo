@@ -16,7 +16,7 @@ export class CollectibleFactory {
     public makeCollectibles(): void {
         this.makeSingleCollectible(
             Constants.SPAWN_COORDINATES.X,
-            Constants.SPAWN_COORDINATES.Y,
+            Constants.SPAWN_COORDINATES.Y - 150,
             "placeholder_collectible"
         );
     }
