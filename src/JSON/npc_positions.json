@@ -1,0 +1,19 @@
+{
+  "npcs": [
+    {
+      "x": 2700,
+      "y": 4100,
+      "type": "npc_witch"
+    },
+    {
+      "x": 620,
+      "y": 2100,
+      "type": "npc_fisher"
+    },
+    {
+      "x": -650,
+      "y": 4700,
+      "type": "npc_villager"
+    }
+  ]
+}

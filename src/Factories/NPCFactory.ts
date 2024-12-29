@@ -3,6 +3,7 @@ import { Scene } from "phaser";
 import { PositionComponent } from "../Components/PositionComponent.ts";
 import { ComponentID } from "../Constants/ComponentID.ts";
 import { SpriteComponent } from "../Components/SpriteComponent.ts";
+import npcPositions from "../JSON/npc_positions.json";
 
 export class NPCFactory {
     private entityManager: EntityManager;
@@ -14,9 +15,9 @@ export class NPCFactory {
     }
 
     public create(): void {
-        this.createNPC(2700, 4100, "npc_witch");
-        this.createNPC(620, 2100, "npc_fisher");
-        this.createNPC(-650, 4700, "npc_villager");
+        npcPositions.npcs.forEach(npc => {
+            this.createNPC(npc.x, npc.y, npc.type);
+        })
     }
 
     private createNPC(x: number, y: number, assetKey: string): string {
