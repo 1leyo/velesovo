@@ -32,7 +32,7 @@ export class PreloadScene extends Phaser.Scene {
     }
 
     public create(): void {
-        this.scene.start("LightWorldScene");
+        this.scene.start("MainMenu");
     }
 
     private makeAnimations(): void {
