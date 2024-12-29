@@ -44,8 +44,6 @@ export class PlayerFactory {
         sprite.setScale(0.08, 0.08);
         sprite.setFixedRotation();
 
-        this.scene.matter.world.add(sprite);
-
         this.entityManager.addComponent(playerEntity, ComponentID.POSITION, new PositionComponent(sprite.x, sprite.y));
         this.entityManager.addComponent(playerEntity, ComponentID.VELOCITY, new VelocityComponent(0, 0));
         this.entityManager.addComponent(playerEntity, ComponentID.SPRITE, new SpriteComponent(sprite));
