@@ -27,8 +27,6 @@ export class CollectibleFactory {
 
         sprite.setScale(0.1);
 
-        this.scene.matter.world.add(sprite);
-
         this.entityManager.addComponent(entityID, ComponentID.SPRITE, new SpriteComponent(sprite));
         this.entityManager.addComponent(entityID, ComponentID.COLLECTIBLE, new CollectibleComponent(false));
     }
