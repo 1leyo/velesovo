@@ -63,8 +63,7 @@ export class LightWorldScene extends Phaser.Scene {
         this.cameraSystem = new CameraSystem(this.entityManager, this.cameras.main);
         this.cameraSystem.create();
 
-        this.collectibleSystem = new CollectibleSystem(this.entityManager, this);
-        this.collectibleSystem.create();
+        this.collectibleSystem = new CollectibleSystem(this.entityManager);
 
         this.collectibleFactory = new CollectibleFactory(this.entityManager, this);
         this.collectibleFactory.makeCollectibles();
@@ -73,5 +72,6 @@ export class LightWorldScene extends Phaser.Scene {
     public update(): void {
         this.playerMovementSystem.update();
         this.playerAnimationSystem.update();
+        this.collectibleSystem.update();
     }
 }

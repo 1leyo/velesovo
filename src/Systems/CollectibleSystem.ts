@@ -1,70 +1,78 @@
 import { EntityManager } from "../Entity/EntityManager.ts";
 import { ComponentID } from "../Constants/ComponentID.ts";
+import { InputComponent } from "../Components/InputComponent.ts";
 import { SpriteComponent } from "../Components/SpriteComponent.ts";
 import { Entity } from "../Entity/Entity.ts";
 import { CollectibleComponent } from "../Components/CollectibleComponent.ts";
+import { Constants } from "../Constants/Constants.ts";
 
 export class CollectibleSystem {
     private entityManager: EntityManager;
-    private scene: Phaser.Scene;
 
-    constructor(entityManager: EntityManager, scene: Phaser.Scene) {
+    constructor(entityManager: EntityManager) {
         this.entityManager = entityManager;
-        this.scene = scene;
     }
 
-    public create(): void {
-        this.scene.matter.world.on("collisionstart", this.handleCollision.bind(this));
+    public create() {
+        console.log("This is a placeholder so there is no errors. This will be removed soon!")
     }
 
-    private handleCollision(event: Phaser.Physics.Matter.Events.CollisionStartEvent): void {
-        const pairs = event.pairs;
+    public update(): void {
+        const playerEntities = this.entityManager.getEntitiesWithComponent(ComponentID.INPUT);
+        const collectibleEntities = this.entityManager.getEntitiesWithComponent(ComponentID.COLLECTIBLE);
 
-        pairs.forEach((pair) => {
-            const { bodyA, bodyB } = pair;
+        if(playerEntities.length !== 1) {
+            throw new Error("Player entities either too many or not found at all.");
+        }
 
-            const collectibleEntity = this.findCollectibleBody(bodyA) || this.findCollectibleBody(bodyB);
-            const isPlayer = this.isPlayerBody(bodyA) || this.isPlayerBody(bodyB);
+        const playerEntity = playerEntities[0];
 
-            if(collectibleEntity && isPlayer) {
-                this.handleCollectibleEntity(collectibleEntity);
+        const inputComponent = playerEntity.components.get(ComponentID.INPUT) as InputComponent | undefined;
+        const spriteComponent = playerEntity.components.get(ComponentID.SPRITE) as SpriteComponent | undefined;
+
+        if(!inputComponent) { throw new Error("Input component does not exist."); }
+        if(!spriteComponent) { throw new Error("Sprite component does not exist."); }
+
+        const playerSprite = spriteComponent.sprite;
+        if(!playerSprite) { throw new Error("Player sprite does not exist."); }
+
+        const eKey = inputComponent.keys["E"];
+        if(!eKey) { throw new Error("Input key does not exist or is not properly initialized."); }
+        if(!Phaser.Input.Keyboard.JustDown(eKey)) { return; }
+
+        collectibleEntities.forEach((entity: Entity) => {
+            const spriteComponent = entity.components.get(ComponentID.SPRITE) as SpriteComponent | undefined;
+            const collectibleComponent = entity.components.get(ComponentID.COLLECTIBLE) as CollectibleComponent | undefined;
+
+            if(!spriteComponent) { throw new Error("Sprite component does not exist."); }
+            if(!collectibleComponent) { throw new Error("Collectible component does not exist."); }
+
+            const collectibleSprite = spriteComponent.sprite;
+
+            if(!collectibleSprite) { throw new Error("Collectible sprite does not exist."); }
+
+            const distance = Phaser.Math.Distance.Between(
+                playerSprite.x,
+                playerSprite.y,
+                collectibleSprite.x,
+                collectibleSprite.y
+            );
+
+            if(distance < Constants.COLLECTIBLE_DISTANCE) {
+                this.handleCollectibleEntity(entity);
             }
         });
     }
 
     private handleCollectibleEntity(entity: Entity): void {
-        const collectibleComponent = entity.components.get(ComponentID.COLLECTIBLE) as CollectibleComponent;
+        const collectibleComponent = entity.components.get(ComponentID.COLLECTIBLE) as CollectibleComponent | undefined;
+        if(!collectibleComponent) { throw new Error("Collectible component does not exist."); }
+
         collectibleComponent.isPickedUp = true;
 
-        const spriteComponent = entity.components.get(ComponentID.SPRITE) as SpriteComponent;
+        const spriteComponent = entity.components.get(ComponentID.SPRITE) as SpriteComponent | undefined;
+        if(!spriteComponent) { throw new Error("Sprite component does not exist."); }
+
         spriteComponent.sprite.setVisible(false);
-    }
-
-    private findCollectibleBody(body: MatterJS.BodyType): Entity | null {
-        const collectibleEntities = this.entityManager.getEntitiesWithComponent(ComponentID.COLLECTIBLE);
-
-        for(const entity of collectibleEntities) {
-            const spriteComponent = entity.components.get(ComponentID.SPRITE) as SpriteComponent | undefined;
-
-            if(spriteComponent?.sprite.body === body) {
-                return entity;
-            }
-        }
-
-        return null;
-    }
-
-    private isPlayerBody(body: MatterJS.BodyType): boolean {
-        const playerEntities = this.entityManager.getEntitiesWithComponent(ComponentID.INPUT);
-
-        for(const entity of playerEntities) {
-            const spriteComponent = entity.components.get(ComponentID.SPRITE) as SpriteComponent | undefined;
-
-            if(spriteComponent?.sprite.body === body) {
-                return true;
-            }
-        }
-
-        return false;
     }
 }
