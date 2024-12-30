@@ -5,12 +5,15 @@ import { SpriteComponent } from "../Components/SpriteComponent.ts";
 import { Entity } from "../Entity/Entity.ts";
 import { CollectibleComponent } from "../Components/CollectibleComponent.ts";
 import { Constants } from "../Constants/Constants.ts";
+import { InventoryComponent } from "../Components/InventoryComponent.ts";
 
 export class CollectibleSystem {
     private entityManager: EntityManager;
+    private scene: Phaser.Scene;
 
-    constructor(entityManager: EntityManager) {
+    constructor(entityManager: EntityManager, scene: Phaser.Scene) {
         this.entityManager = entityManager;
+        this.scene = scene;
     }
 
     public create() {
@@ -59,6 +62,7 @@ export class CollectibleSystem {
             );
 
             if(distance < Constants.INTERACTION_DISTANCE) {
+                this.moveToInventory(entity, playerEntity);
                 this.handleCollectibleEntity(entity);
             }
         });
@@ -74,5 +78,15 @@ export class CollectibleSystem {
         if(!spriteComponent) { throw new Error("Sprite component does not exist."); }
 
         spriteComponent.sprite.setVisible(false);
+
+        this.scene.matter.world.remove(spriteComponent.sprite);
+    }
+
+    private moveToInventory(collectibleEntity: Entity, playerEntity: Entity): void {
+        const inventoryComponent = playerEntity.components.get(ComponentID.INVENTORY) as InventoryComponent | undefined;
+
+        if(!inventoryComponent) { throw new Error("InventoryComponent does not exist."); }
+
+        inventoryComponent.inventory.set(collectibleEntity.id, collectibleEntity);
     }
 }
