@@ -2,6 +2,7 @@ import { Scene, GameObjects } from "phaser";
 import { EntityManager } from "../Entity/EntityManager.ts";
 import { BgSoundComponent } from "../Components/BgSoundComponent.ts";
 import { BgSoundSystem } from "../Systems/BgSoundSystem.ts";
+import {ComponentID} from "../Constants/ComponentID.ts";
 
 export class MainMenu_Test extends Scene
 {
@@ -39,7 +40,7 @@ export class MainMenu_Test extends Scene
         this.entityManager = new EntityManager();
 
         this.BgSoundEntity = this.entityManager.addEntity();
-        this.entityManager.addComponent(this.BgSoundEntity, "BgSound", new BgSoundComponent("snd_StartMenu", 1));
+        this.entityManager.addComponent(this.BgSoundEntity, ComponentID.BGSOUND, new BgSoundComponent("snd_StartMenu"));
         this.bgSoundSystem = new BgSoundSystem(this.entityManager, this);
         this.bgSoundSystem.create();
 
