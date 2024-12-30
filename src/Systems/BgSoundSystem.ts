@@ -1,5 +1,6 @@
 import { EntityManager } from "../Entity/EntityManager.ts";
 import { BgSoundComponent } from "../Components/BgSoundComponent.ts";
+import {ComponentID} from "../Constants/ComponentID.ts";
 
 /**
  * A system that manages the background music played in the scene.
@@ -24,8 +25,8 @@ export class BgSoundSystem {
      * The background music is determined by the first entity with a 'BgSound' component.
      */
     public create(): void {
-        const bgSoundEntity = this.entityManager.getEntitiesWithComponents(["BgSound"])[0];
-        const bgSoundComponent = bgSoundEntity.components.get("BgSound") as BgSoundComponent | undefined;
+        const bgSoundEntity = this.entityManager.getEntitiesWithComponents([ComponentID.BGSOUND])[0];
+        const bgSoundComponent = bgSoundEntity.components.get(ComponentID.BGSOUND) as BgSoundComponent | undefined;
 
         if (!bgSoundComponent) {
             throw new Error("BgSoundComponent not found.");
