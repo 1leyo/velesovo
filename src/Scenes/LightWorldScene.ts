@@ -10,6 +10,7 @@ import { PlayerFactory } from "../Factories/PlayerFactory.ts";
 import { Constants } from "../Constants/Constants.ts";
 import { ComponentID } from "../Constants/ComponentID.ts";
 import { NPCFactory } from "../Factories/NPCFactory.ts";
+import { DialogueInteractionSystem } from "../Systems/DialogueInteractionSystem.ts";
 
 export class LightWorldScene extends Phaser.Scene {
     private entityManager: EntityManager;
@@ -20,6 +21,8 @@ export class LightWorldScene extends Phaser.Scene {
     private playerMovementSystem: PlayerMovementSystem;
     private playerAnimationSystem: PlayerAnimationSystem;
     private cameraSystem: CameraSystem;
+
+    private dialogueInteractionSystem: DialogueInteractionSystem;
 
     private playerFactory: PlayerFactory;
     private npcFactory: NPCFactory;
@@ -62,10 +65,13 @@ export class LightWorldScene extends Phaser.Scene {
 
         this.npcFactory = new NPCFactory(this.entityManager, this);
         this.npcFactory.create();
+
+        this.dialogueInteractionSystem = new DialogueInteractionSystem(this.entityManager);
     }
 
     public update(): void {
         this.playerMovementSystem.update();
         this.playerAnimationSystem.update();
+        this.dialogueInteractionSystem.update();
     }
 }

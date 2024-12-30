@@ -4,6 +4,8 @@ import { PositionComponent } from "../Components/PositionComponent.ts";
 import { ComponentID } from "../Constants/ComponentID.ts";
 import { SpriteComponent } from "../Components/SpriteComponent.ts";
 import npcPositions from "../JSON/npc_positions.json";
+import { DialogueInteractionComponent } from "../Components/DialogueInteractionComponent.ts";
+import { DialogueInteraction } from "../Data/DialogueInteraction.ts";
 
 /**
  * Factory class for creating NPC entities in the game.
@@ -45,6 +47,7 @@ export class NPCFactory {
     private createNPC(x: number, y: number, assetKey: string): string {
         const npcEntity = this.entityManager.addEntity();
         const sprite = this.scene.matter.add.sprite(x, y, assetKey);
+        const interactions: DialogueInteraction[] = this.makeInteractions();
 
         sprite.setScale(0.05, 0.05);
         sprite.setFixedRotation();
@@ -52,7 +55,13 @@ export class NPCFactory {
 
         this.entityManager.addComponent(npcEntity, ComponentID.POSITION, new PositionComponent(sprite.x, sprite.y));
         this.entityManager.addComponent(npcEntity, ComponentID.SPRITE, new SpriteComponent(sprite));
+        this.entityManager.addComponent(npcEntity, ComponentID.DIALOGUE, new DialogueInteractionComponent(interactions))
 
         return npcEntity;
+    }
+
+    private makeInteractions(): DialogueInteraction[] {
+        //TODO: Interaktionen befüllen?
+        return [];
     }
 }
