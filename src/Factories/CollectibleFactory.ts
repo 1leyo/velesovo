@@ -24,6 +24,7 @@ export class CollectibleFactory {
         const sprite = this.scene.matter.add.sprite(x, y, assetKey);
 
         sprite.setScale(scale);
+        sprite.setOrigin(0.5, 0.5);
         sprite.setStatic(true);
 
         this.entityManager.addComponent(entityID, ComponentID.SPRITE, new SpriteComponent(sprite));
