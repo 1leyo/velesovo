@@ -4,4 +4,5 @@ export class Constants {
     static readonly CAMERA_ZOOM: number = 1.5;
     static readonly MOVEMENT_SPEED: number = 4;
     static readonly DIAGONAL_SLOWDOWN: number = 0.5;
+    static readonly INTERACTION_DISTANCE: number = 150;
 }
