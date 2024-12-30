@@ -1,10 +1,70 @@
 {
   "collectibles": [
     {
-      "x": -2300,
-      "y": 4294,
+      "x": 1805,
+      "y": 4590,
       "scale": 0.08,
       "assetKey": "collectible_skull"
+    },
+    {
+      "x": 1884,
+      "y": 4996,
+      "scale": 0.1,
+      "assetKey": "collectible_branches"
+    },
+    {
+      "x": 1704,
+      "y": 5152,
+      "scale": 0.1,
+      "assetKey": "collectible_branches"
+    },
+    {
+      "x": 1796,
+      "y": 5366,
+      "scale": 0.1,
+      "assetKey": "collectible_branches"
+    },
+    {
+      "x": 2088,
+      "y": 5176,
+      "scale": 0.1,
+      "assetKey": "collectible_branches"
+    },
+    {
+      "x": 2992,
+      "y": 4430,
+      "scale": 0.1,
+      "assetKey": "collectible_branches"
+    },
+    {
+      "x": 2396,
+      "y": 5042,
+      "scale": 0.1,
+      "assetKey": "collectible_branches"
+    },
+    {
+      "x": 2436,
+      "y": 5138,
+      "scale": 0.1,
+      "assetKey": "collectible_branches"
+    },
+    {
+      "x": 2620,
+      "y": 4754,
+      "scale": 0.1,
+      "assetKey": "collectible_branches"
+    },
+    {
+      "x": 2676,
+      "y": 4588,
+      "scale": 0.1,
+      "assetKey": "collectible_branches"
+    },
+    {
+      "x": 3564,
+      "y": 4576,
+      "scale": 0.1,
+      "assetKey": "collectible_branches"
     }
   ]
 }
