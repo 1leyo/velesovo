@@ -22,6 +22,5 @@ export enum ComponentID {
     SPRITE = "Sprite",
     TILEMAP = "Tilemap",
     TILESET = "Tileset",
-    VELOCITY = "Velocity",
-    COLLECTIBLE = "Collectible"
+    VELOCITY = "Velocity"
 }
