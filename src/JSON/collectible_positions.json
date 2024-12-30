@@ -65,6 +65,30 @@
       "y": 4576,
       "scale": 0.1,
       "assetKey": "collectible_branches"
+    },
+    {
+      "x": -2405,
+      "y": 3094,
+      "scale": 0.1,
+      "assetKey": "collectible_worms"
+    },
+    {
+      "x": -1730,
+      "y": 3079,
+      "scale": 0.1,
+      "assetKey": "collectible_worms"
+    },
+    {
+      "x": -1610,
+      "y": 2666,
+      "scale": 0.1,
+      "assetKey": "collectible_worms"
+    },
+    {
+      "x": -1085,
+      "y": 2554,
+      "scale": 0.1,
+      "assetKey": "collectible_worms"
     }
   ]
 }
