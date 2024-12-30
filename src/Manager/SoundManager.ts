@@ -12,11 +12,20 @@ export class SoundManager {
         this.scene = scene;
         this.eventComponent = eventComponent;
 
-        // listen for change selection events
         this.eventComponent.on(Events.CHANGE_SELECTION, () => {
             this.scene.sound.play("snd_Selection", {
                 volume: 1
             });
+        });
+
+        this.eventComponent.on(Events.STEPS, () => {
+            this.scene.sound.play("snd_Steps", {
+                volume: 1
+            });
+        });
+
+        this.eventComponent.on(Events.STOP, () => {
+            this.scene.sound.pauseAll();
         });
     }
 }
