@@ -10,6 +10,13 @@ export class PreloadScene extends Phaser.Scene {
             text: "Preload"
         });
 
+        this.load.image("background", "assets/bg_StartMenu.png");
+
+        this.load.font("Cardinal", "assets/fonts/Cardinal.ttf");
+        this.load.font("Gurmukhi", "assets/fonts/Gurmukhi.ttc");
+
+        this.load.audio("snd_StartMenu", "assets/audios/bgSnd_StartMenu.mp3");
+
         this.load.setPath(Constants.ASSET_PATH);
         this.load.tilemapTiledJSON("map", "map/map.json");
         this.load.image("tiles", "map/spritesheetv6.png");
@@ -32,7 +39,7 @@ export class PreloadScene extends Phaser.Scene {
     }
 
     public create(): void {
-        this.scene.start("LightWorldScene");
+        this.scene.start("MainMenu_Test");
     }
 
     private makeAnimations(): void {
