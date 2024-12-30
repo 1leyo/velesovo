@@ -58,7 +58,7 @@ export class CollectibleSystem {
                 collectibleSprite.y
             );
 
-            if(distance < Constants.COLLECTIBLE_DISTANCE) {
+            if(distance < Constants.INTERACTION_DISTANCE) {
                 this.handleCollectibleEntity(entity);
             }
         });
