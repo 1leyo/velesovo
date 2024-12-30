@@ -69,9 +69,6 @@ export class PreloadScene extends Phaser.Scene {
     }
 
     private loadCollectibles(): void {
-        //TODO: Remove Placeholder
-        this.load.image("placeholder_collectible", "placeholder_collectible.png");
-
         this.load.setPath(Constants.COLLECTIBLE_PATH);
         this.load.image("collectible_branches", "branches.png");
         this.load.image("collectible_mushroom", "mushroom.png");
