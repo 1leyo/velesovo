@@ -1,0 +1,10 @@
+{
+  "collectibles": [
+    {
+      "x": -2300,
+      "y": 4294,
+      "scale": 0.08,
+      "assetKey": "collectible_skull"
+    }
+  ]
+}

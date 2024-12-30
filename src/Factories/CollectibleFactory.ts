@@ -1,8 +1,8 @@
 import { EntityManager } from "../Entity/EntityManager.ts";
-import { Constants } from "../Constants/Constants.ts";
 import { ComponentID } from "../Constants/ComponentID.ts";
 import { SpriteComponent } from "../Components/SpriteComponent.ts";
 import { CollectibleComponent } from "../Components/CollectibleComponent.ts";
+import collectiblePositions from "../JSON/collectible_positions.json";
 
 export class CollectibleFactory {
     private entityManager: EntityManager;
@@ -14,12 +14,9 @@ export class CollectibleFactory {
     }
 
     public makeCollectibles(): void {
-        this.makeSingleCollectible(
-            Constants.SPAWN_COORDINATES.X,
-            Constants.SPAWN_COORDINATES.Y - 150,
-            "collectible_skull",
-            0.1
-        );
+        collectiblePositions.collectibles.forEach((collectible) => {
+            this.makeSingleCollectible(collectible.x, collectible.y, collectible.assetKey, collectible.scale);
+        });
     }
 
     private makeSingleCollectible(x: number, y: number, assetKey: string, scale: number): void {
