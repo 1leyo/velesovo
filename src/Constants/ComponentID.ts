@@ -23,5 +23,6 @@ export enum ComponentID {
     TILEMAP = "Tilemap",
     TILESET = "Tileset",
     VELOCITY = "Velocity",
+    BGSOUND = "BgSound",
     TEXT = "Text"
 }
