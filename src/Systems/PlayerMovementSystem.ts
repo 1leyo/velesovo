@@ -93,7 +93,7 @@ export class PlayerMovementSystem {
                 eventComponent.emit(Events.STEPS, eventComponent);
             } else if (!isMoving && this.isStepSoundPlaying) {
                 this.isStepSoundPlaying = false;
-                eventComponent.emit(Events.STOP, eventComponent);
+                eventComponent.emit(Events.STEPSSTOP, eventComponent);
             }
 
             const sprite = spriteComponent.sprite;

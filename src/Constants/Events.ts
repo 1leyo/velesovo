@@ -5,6 +5,5 @@
 export enum Events {
     CHANGE_SELECTION = "changeSelection",
     STEPS = "steps",
-    STOP = "stop"
+    STEPSSTOP = "stepsStop"
 }
-
