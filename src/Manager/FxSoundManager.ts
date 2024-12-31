@@ -18,15 +18,18 @@ export class FxSoundManager {
             });
         });
 
-        this.eventComponent.on(Events.STEPS, () => {
-            this.scene.sound.play("snd_Steps", {
-                volume: 1,
-                loop: true
-            });
+        const stepsSound: Phaser.Sound.BaseSound = this.scene.sound.add("snd_Steps", {
+            volume: 1,
+            loop: true,
+            rate: 1.5
         });
 
-        this.eventComponent.on(Events.STOP, () => {
-            this.scene.sound.pauseAll();
+        this.eventComponent.on(Events.STEPS, () => {
+            stepsSound.play()
+        });
+
+        this.eventComponent.on(Events.STEPSSTOP, () => {
+            stepsSound.stop();
         });
     }
 }
