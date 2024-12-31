@@ -10,10 +10,12 @@ export class PreloadScene extends Phaser.Scene {
             text: "Preload"
         });
 
-        this.load.image("background", "assets/bg_StartMenu.png");
+        this.load.image("background", "assets/backgrounds/main-menu.png");
 
         this.load.font("Cardinal", "assets/fonts/Cardinal.ttf");
         this.load.font("Gurmukhi", "assets/fonts/Gurmukhi.ttc");
+
+        this.load.image("selector", "assets/icons/ornament_wt.png");
 
         this.load.audio("snd_StartMenu", "assets/audios/bgSnd_StartMenu.mp3");
 
@@ -39,7 +41,7 @@ export class PreloadScene extends Phaser.Scene {
     }
 
     public create(): void {
-        this.scene.start("MainMenu");
+        this.scene.start("MainMenuScene");
     }
 
     private makeAnimations(): void {

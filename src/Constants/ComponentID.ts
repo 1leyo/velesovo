@@ -24,5 +24,7 @@ export enum ComponentID {
     TILESET = "Tileset",
     VELOCITY = "Velocity",
     BGSOUND = "BgSound",
-    TEXT = "Text"
+    MENUITEM = "MenuItem",
+    BGIMAGE = "BgImage",
+    ICON = "Icon"
 }
