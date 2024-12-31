@@ -3,10 +3,9 @@ import { EntityManager } from "../Entity/EntityManager.ts";
 import { BgSoundComponent } from "../Components/BgSoundComponent.ts";
 import { BgSoundSystem } from "../Systems/BgSoundSystem.ts";
 import { ComponentID } from "../Constants/ComponentID.ts";
-// For Tests in Scene, later in components that emits FxSound
 import { EventComponent } from "../Components/EventComponent.ts";
 import { Events } from "../Constants/Events.ts";
-import { SoundManager } from "../Manager/SoundManager.ts"
+import { FxSoundManager } from "../Manager/FxSoundManager.ts"
 
 export class MainMenu_Test extends Scene
 {
@@ -21,13 +20,13 @@ export class MainMenu_Test extends Scene
 
     private EventEntity: string;
     private eventComponent: EventComponent;
-    private soundManager: SoundManager;
+    private fxSoundManager: FxSoundManager;
 
     constructor () {
-        super("MainMenu_Test");
+        super({ key: "MainMenu_Test" });
     }
 
-    create () {
+    public create (): void {
         this.background = this.add.image(0, 0, "background").setOrigin(0, 0);
         this.background.setDisplaySize(1920, 1080);
 
@@ -57,13 +56,13 @@ export class MainMenu_Test extends Scene
             this.scene.start("LightWorldScene");
         });
 
-        // Test to emit sound
+        // Test to emit selection sound on keypress E
         this.EventEntity = this.entityManager.addEntity();
         this.entityManager.addComponent(this.EventEntity, ComponentID.EVENT, new EventComponent());
         const eventEntity = this.entityManager.getEntitiesWithComponents([ComponentID.EVENT])[0];
         this.eventComponent = eventEntity.components.get(ComponentID.EVENT) as EventComponent;
 
-        this.soundManager = new SoundManager(this, this.eventComponent)
+        this.fxSoundManager = new FxSoundManager(this, this.eventComponent)
 
         this.input.keyboard.on('keydown-E', () => this.eventComponent.emit(Events.CHANGE_SELECTION, this.eventComponent));
     }

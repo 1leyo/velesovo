@@ -4,7 +4,7 @@ import { Events } from "../Constants/Events.ts";
 /**
  * A Manager that manages at what event which sound is played.
  */
-export class SoundManager {
+export class FxSoundManager {
     private scene: Phaser.Scene;
     private eventComponent: EventComponent;
 
@@ -20,7 +20,8 @@ export class SoundManager {
 
         this.eventComponent.on(Events.STEPS, () => {
             this.scene.sound.play("snd_Steps", {
-                volume: 1
+                volume: 1,
+                loop: true
             });
         });
 

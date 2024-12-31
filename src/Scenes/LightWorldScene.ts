@@ -9,7 +9,7 @@ import { CameraSystem } from "../Systems/CameraSystem.ts";
 import { PlayerFactory } from "../Factories/PlayerFactory.ts";
 import { Constants } from "../Constants/Constants.ts";
 import { ComponentID } from "../Constants/ComponentID.ts";
-import { SoundManager } from "../Manager/SoundManager.ts";
+import { FxSoundManager } from "../Manager/FxSoundManager.ts";
 import { EventComponent } from "../Components/EventComponent.ts";
 
 export class LightWorldScene extends Phaser.Scene {
@@ -29,7 +29,7 @@ export class LightWorldScene extends Phaser.Scene {
     private EventEntity: string;
     private eventComponent: EventComponent;
 
-    private soundManager: SoundManager;
+    private fxSoundManager: FxSoundManager;
 
     constructor() {
         super({ key: "LightWorldScene" });
@@ -70,7 +70,7 @@ export class LightWorldScene extends Phaser.Scene {
         const eventEntity = this.entityManager.getEntitiesWithComponents([ComponentID.EVENT])[0];
         this.eventComponent = eventEntity.components.get(ComponentID.EVENT) as EventComponent;
 
-        this.soundManager = new SoundManager(this, this.eventComponent)
+        this.fxSoundManager = new FxSoundManager(this, this.eventComponent)
     }
 
     public update(): void {
