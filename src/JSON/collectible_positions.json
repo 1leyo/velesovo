@@ -5,105 +5,136 @@
       "y": 4590,
       "scale": 0.08,
       "assetKey": "collectible_skull",
-      "type": "NPC_QUEST"
+      "type": "NPC_QUEST",
+      "isVisible": true
     },
     {
       "x": 1884,
       "y": 4996,
       "scale": 0.1,
       "assetKey": "collectible_branches",
-      "type": "NPC_QUEST"
+      "type": "NPC_QUEST",
+      "isVisible": true
     },
     {
       "x": 1704,
       "y": 5152,
       "scale": 0.1,
       "assetKey": "collectible_branches",
-      "type": "NPC_QUEST"
+      "type": "NPC_QUEST",
+      "isVisible": true
     },
     {
       "x": 1796,
       "y": 5366,
       "scale": 0.1,
       "assetKey": "collectible_branches",
-      "type": "NPC_QUEST"
+      "type": "NPC_QUEST",
+      "isVisible": true
     },
     {
       "x": 2088,
       "y": 5176,
       "scale": 0.1,
       "assetKey": "collectible_branches",
-      "type": "NPC_QUEST"
+      "type": "NPC_QUEST",
+      "isVisible": true
     },
     {
       "x": 2992,
       "y": 4430,
       "scale": 0.1,
       "assetKey": "collectible_branches",
-      "type": "NPC_QUEST"
+      "type": "NPC_QUEST",
+      "isVisible": true
     },
     {
       "x": 2396,
       "y": 5042,
       "scale": 0.1,
       "assetKey": "collectible_branches",
-      "type": "NPC_QUEST"
+      "type": "NPC_QUEST",
+      "isVisible": true
     },
     {
       "x": 2436,
       "y": 5138,
       "scale": 0.1,
       "assetKey": "collectible_branches",
-      "type": "NPC_QUEST"
+      "type": "NPC_QUEST",
+      "isVisible": true
     },
     {
       "x": 2620,
       "y": 4754,
       "scale": 0.1,
       "assetKey": "collectible_branches",
-      "type": "NPC_QUEST"
+      "type": "NPC_QUEST",
+      "isVisible": true
     },
     {
       "x": 2676,
       "y": 4588,
       "scale": 0.1,
       "assetKey": "collectible_branches",
-      "type": "NPC_QUEST"
+      "type": "NPC_QUEST",
+      "isVisible": true
     },
     {
       "x": 3564,
       "y": 4576,
       "scale": 0.1,
       "assetKey": "collectible_branches",
-      "type": "NPC_QUEST"
+      "type": "NPC_QUEST",
+      "isVisible": true
     },
     {
       "x": -2405,
       "y": 3094,
       "scale": 0.1,
       "assetKey": "collectible_worms",
-      "type": "NPC_QUEST"
+      "type": "NPC_QUEST",
+      "isVisible": true
     },
     {
       "x": -1730,
       "y": 3079,
       "scale": 0.1,
       "assetKey": "collectible_worms",
-      "type": "NPC_QUEST"
+      "type": "NPC_QUEST",
+      "isVisible": true
     },
     {
       "x": -1610,
       "y": 2666,
       "scale": 0.1,
       "assetKey": "collectible_worms",
-      "type": "NPC_QUEST"
+      "type": "NPC_QUEST",
+      "isVisible": true
     },
     {
       "x": -1085,
       "y": 2554,
       "scale": 0.1,
       "assetKey": "collectible_worms",
-      "type": "NPC_QUEST"
+      "type": "NPC_QUEST",
+      "isVisible": true
+    },
+    {
+      "x": -2400,
+      "y": 4480,
+      "scale": 0.08,
+      "assetKey": "collectible_waterbucket",
+      "type": "NPC_QUEST",
+      "isVisible": false
+    },
+    {
+      "x": -3600,
+      "y": 4520,
+      "scale": 0.1,
+      "assetKey": "collectible_wool",
+      "type": "NPC_QUEST",
+      "isVisible": false
     }
   ]
 }
