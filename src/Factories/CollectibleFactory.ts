@@ -3,6 +3,8 @@ import { ComponentID } from "../Constants/ComponentID.ts";
 import { SpriteComponent } from "../Components/SpriteComponent.ts";
 import { CollectibleComponent } from "../Components/CollectibleComponent.ts";
 import collectiblePositions from "../JSON/collectible_positions.json";
+import { CollectibleType } from "../Constants/CollectibleType.ts";
+import { CollectibleTypeComponent } from "../Components/CollectibleTypeComponent.ts";
 
 export class CollectibleFactory {
     private entityManager: EntityManager;
@@ -15,11 +17,17 @@ export class CollectibleFactory {
 
     public makeCollectibles(): void {
         collectiblePositions.collectibles.forEach((collectible) => {
-            this.makeSingleCollectible(collectible.x, collectible.y, collectible.assetKey, collectible.scale);
+            this.makeSingleCollectible(
+                collectible.x,
+                collectible.y,
+                collectible.assetKey,
+                collectible.scale,
+                collectible.type
+            );
         });
     }
 
-    private makeSingleCollectible(x: number, y: number, assetKey: string, scale: number): void {
+    private makeSingleCollectible(x: number, y: number, assetKey: string, scale: number, type: string): void {
         const entityID = this.entityManager.addEntity();
         const sprite = this.scene.matter.add.sprite(x, y, assetKey);
 
@@ -27,7 +35,24 @@ export class CollectibleFactory {
         sprite.setOrigin(0.5, 0.5);
         sprite.setStatic(true);
 
+        const typeComponent = this.makeTypeComponent(type);
+
+        if(!typeComponent) { throw new Error("Collectible could not be created due to invalid type."); }
+
+        this.entityManager.addComponent(entityID, ComponentID.COLLECTIBLE_TYPE, typeComponent);
         this.entityManager.addComponent(entityID, ComponentID.SPRITE, new SpriteComponent(sprite));
         this.entityManager.addComponent(entityID, ComponentID.COLLECTIBLE, new CollectibleComponent(false));
+    }
+
+    private makeTypeComponent(type: string): CollectibleTypeComponent | undefined{
+        let newType: CollectibleType;
+
+        if(Object.values(CollectibleType).includes(type as CollectibleType)) {
+            newType = type as CollectibleType;
+        } else {
+            return undefined;
+        }
+
+        return new CollectibleTypeComponent(newType);
     }
 }
