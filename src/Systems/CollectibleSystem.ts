@@ -6,6 +6,7 @@ import { Entity } from "../Entity/Entity.ts";
 import { CollectibleComponent } from "../Components/CollectibleComponent.ts";
 import { Constants } from "../Constants/Constants.ts";
 import { InventoryComponent } from "../Components/InventoryComponent.ts";
+import { VisibilityComponent } from "../Components/VisibilityComponent.ts";
 
 export class CollectibleSystem {
     private entityManager: EntityManager;
@@ -78,6 +79,11 @@ export class CollectibleSystem {
         if(!spriteComponent) { throw new Error("Sprite component does not exist."); }
 
         spriteComponent.sprite.setVisible(false);
+
+        const visibilityComponent = entity.components.get(ComponentID.VISIBILITY) as VisibilityComponent | undefined;
+        if(!visibilityComponent) { throw new Error("Visibility component does not exist."); }
+
+        visibilityComponent.isVisible = false;
 
         this.scene.matter.world.remove(spriteComponent.sprite);
     }
