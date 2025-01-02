@@ -3,9 +3,10 @@ import { Scene } from "phaser";
 import { PositionComponent } from "../Components/PositionComponent.ts";
 import { ComponentID } from "../Constants/ComponentID.ts";
 import { SpriteComponent } from "../Components/SpriteComponent.ts";
-import npcPositions from "../JSON/npc_positions.json";
 import { DialogueInteractionComponent } from "../Components/DialogueInteractionComponent.ts";
 import { DialogueInteraction } from "../Data/DialogueInteraction.ts";
+import npcPositions from "../JSON/npc_positions.json";
+import npcDialogueInteractions from "../JSON/npc_DialogueInteractions.json";
 
 /**
  * Factory class for creating NPC entities in the game.
@@ -32,7 +33,7 @@ export class NPCFactory {
      */
     public create(): void {
         npcPositions.npcs.forEach(npc => {
-            this.createNPC(npc.x, npc.y, npc.type);
+            this.makeNPC(npc.x, npc.y, npc.type);
         });
     }
 
@@ -44,24 +45,35 @@ export class NPCFactory {
      * @param {string} assetKey - The key of the sprite asset for the NPC.
      * @returns {string} - The unique ID of the created NPC entity.
      */
-    private createNPC(x: number, y: number, assetKey: string): string {
-        const npcEntity = this.entityManager.addEntity();
+    private makeNPC(x: number, y: number, assetKey: string): string {
+        const npcEntityID = this.entityManager.addEntity();
         const sprite = this.scene.matter.add.sprite(x, y, assetKey);
-        const interactions: DialogueInteraction[] = this.makeInteractions();
+        const interactions: DialogueInteraction[] = this.makeInteractions(assetKey);
 
         sprite.setScale(0.05, 0.05);
         sprite.setFixedRotation();
         sprite.setStatic(true);
 
-        this.entityManager.addComponent(npcEntity, ComponentID.POSITION, new PositionComponent(sprite.x, sprite.y));
-        this.entityManager.addComponent(npcEntity, ComponentID.SPRITE, new SpriteComponent(sprite));
-        this.entityManager.addComponent(npcEntity, ComponentID.DIALOGUE, new DialogueInteractionComponent(interactions))
+        this.entityManager.addComponent(npcEntityID, ComponentID.POSITION, new PositionComponent(sprite.x, sprite.y));
+        this.entityManager.addComponent(npcEntityID, ComponentID.SPRITE, new SpriteComponent(sprite));
+        this.entityManager.addComponent(npcEntityID, ComponentID.DIALOGUE, new DialogueInteractionComponent(interactions))
 
-        return npcEntity;
+        return npcEntityID;
     }
 
-    private makeInteractions(): DialogueInteraction[] {
-        //TODO: Interaktionen befüllen?
-        return [];
+    private makeInteractions(assetKey: string): DialogueInteraction[] {
+        const interactions: DialogueInteraction[] = [];
+
+        npcDialogueInteractions.npcs.forEach((npc) => {
+            if(npc.type === assetKey) {
+                npc.interactions.forEach((interaction) => {
+                    const newInteraction = new DialogueInteraction(interaction.content, interaction.isCompleted);
+
+                    interactions.push(newInteraction);
+                });
+            }
+        });
+
+        return interactions;
     }
 }
