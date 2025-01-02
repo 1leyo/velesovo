@@ -43,7 +43,6 @@ export class MainMenu_Test extends Scene {
         this.text.setOrigin(0.15, 0.15);
 
 
-        // Bug: BgSound starts only when a key gets pressed
         this.entityManager = new EntityManager();
 
         this.BgSoundEntity = this.entityManager.addEntity();
@@ -56,7 +55,6 @@ export class MainMenu_Test extends Scene {
             this.scene.start("LightWorldScene");
         });
 
-        // Test to emit selection sound on keypress E
         this.EventEntity = this.entityManager.addEntity();
         this.entityManager.addComponent(this.EventEntity, ComponentID.EVENT, new EventComponent());
         const eventEntity = this.entityManager.getEntitiesWithComponents([ComponentID.EVENT])[0];
