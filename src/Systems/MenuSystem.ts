@@ -53,7 +53,7 @@ export class MenuSystem {
     }
 
     /**
-     * Positions all text elements in the menu and differentiates static menu elements (e.g. title of the game) from 
+     * Positions all text elements in the menu and differentiates static menu elements (e.g. title of the game) from
      * functional menu elements, which are moved to an attribute for easier access when the specific functionality is added later on.
      */
     private configureTextLayout(): void {
@@ -62,19 +62,19 @@ export class MenuSystem {
         textEntities.forEach(entity => {
             const textComponent = this.entityManager.getComponent<MenuItemComponent>(entity.id, ComponentID.MENUITEM);
 
-            if (!textComponent) { throw new Error("MenuItemComponent not found."); }
+            if(!textComponent) { throw new Error("MenuItemComponent not found."); }
 
             const text = this.scene.add.text(
                 textComponent.originX,
                 textComponent.originY,
                 textComponent.content, {
-                fontSize: textComponent.fontSize,
-                fontFamily: textComponent.fontFamily,
-                color: textComponent.color
-            }
+                    fontSize: textComponent.fontSize,
+                    fontFamily: textComponent.fontFamily,
+                    color: textComponent.color
+                }
             ).setOrigin(0, 0);
 
-            if (textComponent.isSelectable) {
+            if(textComponent.isSelectable) {
                 this.options.push({ text, component: textComponent });
             }
         });
@@ -88,12 +88,12 @@ export class MenuSystem {
 
         iconEntities.forEach(entity => {
             const iconComponent = this.entityManager.getComponent<IconComponent>(entity.id, ComponentID.ICON);
-            if (!iconComponent) {
+            if(!iconComponent) {
                 throw new Error("IconComponent not found.");
             }
 
             const positionComponent = this.entityManager.getComponent<PositionComponent>(entity.id, ComponentID.POSITION);
-            if (!positionComponent) {
+            if(!positionComponent) {
                 throw new Error("PositionComponent not found.");
             }
 
@@ -101,7 +101,7 @@ export class MenuSystem {
             icon.setDisplaySize(iconComponent.width, iconComponent.height);
             icon.setOrigin(0, 0);
 
-            if (iconComponent.isASelector) {
+            if(iconComponent.isASelector) {
                 this.selectors.push({ icon, component: iconComponent });
             }
         });
@@ -155,7 +155,7 @@ export class MenuSystem {
      */
     private selectOption(): void {
         const selectedOption = this.options[this.selectedMenuIndex].component.content;
-        switch (selectedOption) {
+        switch(selectedOption) {
             case "Level":
                 // Levelübersicht noch zu implementieren
                 break;
