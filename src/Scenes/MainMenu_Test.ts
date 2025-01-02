@@ -19,7 +19,6 @@ export class MainMenu_Test extends Scene {
 
     private EventEntity: string;
     private eventComponent: EventComponent;
-    private fxSoundManager: FxSoundManager;
 
     constructor() {
         super({ key: "MainMenu_Test" });
@@ -34,12 +33,14 @@ export class MainMenu_Test extends Scene {
             fontSize: "210px",
             color: "#ffffff"
         }).setOrigin(0.15, 0.15);
+        this.title.setOrigin(0.15, 0.15);
 
         this.text = this.add.text(200, 950, "Start", {
             fontFamily: "Gurmukhi",
             fontSize: "54px",
             color: "#ffffff"
-        }).setOrigin(0.15, 0.15);
+        })
+        this.text.setOrigin(0.15, 0.15);
 
 
         // Bug: BgSound starts only when a key gets pressed
@@ -61,7 +62,7 @@ export class MainMenu_Test extends Scene {
         const eventEntity = this.entityManager.getEntitiesWithComponents([ComponentID.EVENT])[0];
         this.eventComponent = eventEntity.components.get(ComponentID.EVENT) as EventComponent;
 
-        this.fxSoundManager = new FxSoundManager(this, this.eventComponent);
+        new FxSoundManager(this, this.eventComponent);
 
         if(!this.input.keyboard) { throw new Error("KeyboardPlugin not found or not properly initialized."); }
 
