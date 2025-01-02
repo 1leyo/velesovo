@@ -27,5 +27,9 @@ export enum ComponentID {
     COLLECTIBLE = "Collectible",
     INVENTORY = "Inventory",
     COLLECTIBLE_TYPE = "CollectibleType",
-    VISIBILITY = "Visibility"
+    VISIBILITY = "Visibility",
+    MENUITEM = "MenuItem",
+    BGIMAGE = "BgImage",
+    ICON = "Icon",
+    EVENT = "Event"
 }
