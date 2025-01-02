@@ -11,8 +11,8 @@ import { Constants } from "../Constants/Constants.ts";
 import { ComponentID } from "../Constants/ComponentID.ts";
 import { CollectibleFactory } from "../Factories/CollectibleFactory.ts";
 import { CollectibleSystem } from "../Systems/CollectibleSystem.ts";
-import {BgSoundComponent} from "../Components/BgSoundComponent.ts";
-import {BgSoundSystem} from "../Systems/BgSoundSystem.ts";
+import { BgSoundComponent } from "../Components/BgSoundComponent.ts";
+import { BgSoundSystem } from "../Systems/BgSoundSystem.ts";
 import { FxSoundManager } from "../Manager/FxSoundManager.ts";
 import { EventComponent } from "../Components/EventComponent.ts";
 
@@ -90,7 +90,7 @@ export class LightWorldScene extends Phaser.Scene {
         const eventEntity = this.entityManager.getEntitiesWithComponents([ComponentID.EVENT])[0];
         this.eventComponent = eventEntity.components.get(ComponentID.EVENT) as EventComponent;
 
-        this.fxSoundManager = new FxSoundManager(this, this.eventComponent)
+        this.fxSoundManager = new FxSoundManager(this, this.eventComponent);
     }
 
     public update(): void {
