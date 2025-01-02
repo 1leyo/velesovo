@@ -33,10 +33,10 @@ export class LightWorldScene extends Phaser.Scene {
 
     private mapEntity: string;
 
-    private BgSoundEntity: string;
+    private bgSoundEntity: string;
     private bgSoundSystem: BgSoundSystem;
 
-    private EventEntity: string;
+    private eventEntity: string;
     private eventComponent: EventComponent;
 
     private fxSoundManager: FxSoundManager;
@@ -80,13 +80,13 @@ export class LightWorldScene extends Phaser.Scene {
         this.collectibleFactory = new CollectibleFactory(this.entityManager, this);
         this.collectibleFactory.makeCollectibles();
 
-        this.BgSoundEntity = this.entityManager.addEntity();
-        this.entityManager.addComponent(this.BgSoundEntity, ComponentID.BGSOUND, new BgSoundComponent("snd_LightWorld"));
+        this.bgSoundEntity = this.entityManager.addEntity();
+        this.entityManager.addComponent(this.bgSoundEntity, ComponentID.BGSOUND, new BgSoundComponent("snd_LightWorld"));
         this.bgSoundSystem = new BgSoundSystem(this.entityManager, this);
         this.bgSoundSystem.create();
 
-        this.EventEntity = this.entityManager.addEntity();
-        this.entityManager.addComponent(this.EventEntity, ComponentID.EVENT, new EventComponent());
+        this.eventEntity = this.entityManager.addEntity();
+        this.entityManager.addComponent(this.eventEntity, ComponentID.EVENT, new EventComponent());
         const eventEntity = this.entityManager.getEntitiesWithComponents([ComponentID.EVENT])[0];
         this.eventComponent = eventEntity.components.get(ComponentID.EVENT) as EventComponent;
 
