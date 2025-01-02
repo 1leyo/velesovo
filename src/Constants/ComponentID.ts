@@ -25,5 +25,6 @@ export enum ComponentID {
     VELOCITY = "Velocity",
     BGSOUND = "BgSound",
     COLLECTIBLE = "Collectible",
-    INVENTORY = "Inventory"
+    INVENTORY = "Inventory",
+    COLLECTIBLE_TYPE = "CollectibleType"
 }
