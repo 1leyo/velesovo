@@ -26,5 +26,6 @@ export enum ComponentID {
     BGSOUND = "BgSound",
     MENUITEM = "MenuItem",
     BGIMAGE = "BgImage",
-    ICON = "Icon"
+    ICON = "Icon",
+    EVENT = "Event"
 }

@@ -18,6 +18,9 @@ export class PreloadScene extends Phaser.Scene {
         this.load.image("selector", "assets/icons/ornament_wt.png");
 
         this.load.audio("snd_StartMenu", "assets/audios/bgSnd_StartMenu.mp3");
+        this.load.audio("snd_LightWorld", "assets/audios/bgSnd_LightWorld.mp3");
+        this.load.audio("snd_Selection", "assets/audios/fxSnd_selection.wav");
+        this.load.audio("snd_Steps", "assets/audios/fxSnd_steps.wav");
 
         this.load.setPath(Constants.ASSET_PATH);
         this.load.tilemapTiledJSON("map", "map/map.json");
