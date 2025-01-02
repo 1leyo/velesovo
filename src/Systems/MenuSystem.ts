@@ -13,8 +13,8 @@ import { MenuItemColorScheme } from "../Data/MenuItemColorScheme.ts";
 export class MenuSystem {
     private entityManager: EntityManager;
     private scene: Scene;
-    private selectedMenuIndex: number = 0; // darf es Attribute geben? -> Problem: Attribut lässt sich in keine Komponente auslagern, auch die Deklaration in einer eigenen Methode nicht möglich, da Wert von mehreren Methoden benötigt wird (ansonsten Redundanz)
-    private options: { text: Phaser.GameObjects.Text; component: MenuItemComponent }[] = []; // Phaser.GameObjects.Text wird nur benötigt, um Darstellung des Texts ändern zu können
+    private selectedMenuIndex: number = 0;
+    private options: { text: Phaser.GameObjects.Text; component: MenuItemComponent }[] = [];
     private selectors: { icon: Phaser.GameObjects.Image; component: IconComponent }[] = [];
     private colors: MenuItemColorScheme;
 
@@ -47,9 +47,9 @@ export class MenuSystem {
      * all menus only consist of a single image.
      */
     private setBackground(): void {
-        const backgroundEntity = this.entityManager.getEntitiesWithComponent(ComponentID.BGIMAGE)[0]; // braucht man die 0 überhaupt? Im MainMenu wird sowieso immer nur ein Image als Background instanziert
+        const backgroundEntity = this.entityManager.getEntitiesWithComponent(ComponentID.BGIMAGE)[0];
         const backgroundComponent = backgroundEntity.components.get(ComponentID.BGIMAGE) as BgImageComponent;
-        this.scene.add.image(this.scene.scale.width / 2, this.scene.scale.height / 2, backgroundComponent.imageKey); // das kann hart gecodet werden, weil es für jedes Hintergrundbild gleich ist, evtl. für "this.scene.scale..." eine Konstante anlegen
+        this.scene.add.image(this.scene.scale.width / 2, this.scene.scale.height / 2, backgroundComponent.imageKey);
     }
 
     /**
@@ -62,9 +62,7 @@ export class MenuSystem {
         textEntities.forEach(entity => {
             const textComponent = this.entityManager.getComponent<MenuItemComponent>(entity.id, ComponentID.MENUITEM);
 
-            if (!textComponent) {
-                throw new Error("MenuItemComponent not found.");
-            }
+            if (!textComponent) { throw new Error("MenuItemComponent not found."); }
 
             const text = this.scene.add.text(
                 textComponent.originX,
@@ -99,7 +97,7 @@ export class MenuSystem {
                 throw new Error("PositionComponent not found.");
             }
 
-            const icon = this.scene.add.image(positionComponent.x, positionComponent.y, iconComponent.iconKey); // hier weiß ich noch nicht ob const oder nur let, alt: const (wg. Ändern der Position Ornament bei ändern Menüoption)
+            const icon = this.scene.add.image(positionComponent.x, positionComponent.y, iconComponent.iconKey);
             icon.setDisplaySize(iconComponent.width, iconComponent.height);
             icon.setOrigin(0, 0);
 
