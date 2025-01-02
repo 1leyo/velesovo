@@ -6,7 +6,16 @@ import Sprite = Phaser.Physics.Matter.Sprite;
  * Implements the `Component` interface.
  */
 export class SpriteComponent implements Component {
+    /**
+     * The `Sprite` object associated with the entity.
+     * This sprite represents the visual representation of the entity in the game world.
+     */
     public sprite: Sprite;
+
+    /**
+     * The key of the sprite texture used by the `Sprite` object.
+     * This key identifies the texture used for rendering the sprite.
+     */
     public readonly spriteKey: string;
 
     /**
