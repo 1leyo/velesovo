@@ -7,6 +7,7 @@ import Sprite = Phaser.Physics.Matter.Sprite;
  */
 export class SpriteComponent implements Component {
     public sprite: Sprite;
+    public readonly spriteKey: string;
 
     /**
      * Creates a new instance of the `SpriteComponent`.
@@ -15,5 +16,6 @@ export class SpriteComponent implements Component {
      */
     constructor(sprite: Sprite) {
         this.sprite = sprite;
+        this.spriteKey = sprite.texture.key;
     }
 }
