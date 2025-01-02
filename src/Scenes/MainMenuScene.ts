@@ -15,28 +15,32 @@ export class MainMenuScene extends Phaser.Scene {
         super({ key: "MainMenuScene" });
     }
 
-    // evtl. noch anpassen, Bezeichnungen dafür, was die einzelnen geaddeten Components sind (z. B. Title, Subtitle, Icon, usw.)
+    // versuchen etwas wie solche Zeilen "this.entityManager.addComponent(background, ComponentID.BGIMAGE, new BgImageComponent("background"));" auf Hilfsfunktionen auszulagern funktioniert nicht, bisher keine zufriedenstellende Lösung gefunden
     public create(): void {
         this.entityManager = new EntityManager();
 
-        this.entityManager.addComponent(this.entityManager.addEntity(), ComponentID.BGIMAGE, new BgImageComponent("background"));
+        const background = this.entityManager.addEntity();
+        this.entityManager.addComponent(background, ComponentID.BGIMAGE, new BgImageComponent("background"));
 
-        this.entityManager.addComponent(this.entityManager.addEntity(), ComponentID.MENUITEM, new MenuItemComponent("Velesovo", 225, "Cardinal", "#ffffff", 125, 158, false));
-        this.entityManager.addComponent(this.entityManager.addEntity(), ComponentID.MENUITEM, new MenuItemComponent("Level", 51, "Gurmukhi", "#ffffff", 227, 672, true));
-        this.entityManager.addComponent(this.entityManager.addEntity(), ComponentID.MENUITEM, new MenuItemComponent("Spiel fortsetzen", 51, "Gurmukhi", "#ffffff", 227, 778, true));
-        this.entityManager.addComponent(this.entityManager.addEntity(), ComponentID.MENUITEM, new MenuItemComponent("Einstellungen", 54, "Gurmukhi", "#ffffff", 227, 884, true));
+        const menuTitle = this.entityManager.addEntity();
+        this.entityManager.addComponent(menuTitle, ComponentID.MENUITEM, new MenuItemComponent("Velesovo", 225, "Cardinal", "#ffffff", 125, 158, false));
 
-        const idMenuItemSelector1 = this.entityManager.addEntity();
-        const idMenuItemSelector2 = this.entityManager.addEntity();
-        this.entityManager.addComponent(idMenuItemSelector1, ComponentID.ICON, new IconComponent("selector", 70, 58));
-        this.entityManager.addComponent(idMenuItemSelector1, ComponentID.POSITION, new PositionComponent(135, 670));
-        this.entityManager.addComponent(idMenuItemSelector2, ComponentID.ICON, new IconComponent("selector", 70, 58));
-        this.entityManager.addComponent(idMenuItemSelector2, ComponentID.POSITION, new PositionComponent(375, 670));
+        const selectMenuOpt1 = this.entityManager.addEntity();
+        const selectMenuOpt2 = this.entityManager.addEntity();
+        const selectMenuOpt3 = this.entityManager.addEntity();
+        this.entityManager.addComponent(selectMenuOpt1, ComponentID.MENUITEM, new MenuItemComponent("Level", 51, "Gurmukhi", "#ffffff", 227, 672, true));
+        this.entityManager.addComponent(selectMenuOpt2, ComponentID.MENUITEM, new MenuItemComponent("Spiel fortsetzen", 51, "Gurmukhi", "#ffffff", 227, 778, true));
+        this.entityManager.addComponent(selectMenuOpt3, ComponentID.MENUITEM, new MenuItemComponent("Einstellungen", 51, "Gurmukhi", "#ffffff", 227, 884, true));
+
+        const leftMenuItemSelector = this.entityManager.addEntity();
+        this.entityManager.addComponent(leftMenuItemSelector, ComponentID.ICON, new IconComponent("selector", 70, 58, true));
+        this.entityManager.addComponent(leftMenuItemSelector, ComponentID.POSITION, new PositionComponent(135, 670));
+
+        const rightMenuItemSelector = this.entityManager.addEntity();
+        this.entityManager.addComponent(rightMenuItemSelector, ComponentID.ICON, new IconComponent("selector", 70, 58, true));
+        this.entityManager.addComponent(rightMenuItemSelector, ComponentID.POSITION, new PositionComponent(375, 670));
 
         this.menuSystem = new MenuSystem(this.entityManager, this, "MainMenuScene");
         this.menuSystem.create();
-    }
-
-    public update(): void {
     }
 }
