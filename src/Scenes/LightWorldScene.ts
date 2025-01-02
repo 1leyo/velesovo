@@ -39,8 +39,6 @@ export class LightWorldScene extends Phaser.Scene {
     private eventEntity: string;
     private eventComponent: EventComponent;
 
-    private fxSoundManager: FxSoundManager;
-
     constructor() {
         super({ key: "LightWorldScene" });
     }
@@ -90,7 +88,7 @@ export class LightWorldScene extends Phaser.Scene {
         const eventEntity = this.entityManager.getEntitiesWithComponents([ComponentID.EVENT])[0];
         this.eventComponent = eventEntity.components.get(ComponentID.EVENT) as EventComponent;
 
-        this.fxSoundManager = new FxSoundManager(this, this.eventComponent);
+        new FxSoundManager(this, this.eventComponent);
     }
 
     public update(): void {
