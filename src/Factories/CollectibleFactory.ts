@@ -7,15 +7,36 @@ import { CollectibleType } from "../Constants/CollectibleType.ts";
 import { CollectibleTypeComponent } from "../Components/CollectibleTypeComponent.ts";
 import { VisibilityComponent } from "../Components/VisibilityComponent.ts";
 
+/**
+ * Factory class for creating collectible entities in the game.
+ * This class handles the creation of collectible entities with various components, such as sprite, type, visibility, and collectible status.
+ */
 export class CollectibleFactory {
+    /**
+     * The entity manager responsible for managing entities in the game.
+     */
     private entityManager: EntityManager;
+
+    /**
+     * The Phaser scene where the collectibles will be placed.
+     */
     private scene: Phaser.Scene;
 
+    /**
+     * Creates an instance of the `CollectibleFactory`.
+     *
+     * @param {EntityManager} entityManager - The entity manager for managing entities.
+     * @param {Phaser.Scene} scene - The Phaser scene where the collectibles will be added.
+     */
     constructor(entityManager: EntityManager, scene: Phaser.Scene) {
         this.entityManager = entityManager;
         this.scene = scene;
     }
 
+    /**
+     * Creates multiple collectibles based on pre-defined positions and properties from the `collectiblePositions` data.
+     * This method iterates over the positions and creates individual collectibles using the `makeSingleCollectible` method.
+     */
     public makeCollectibles(): void {
         collectiblePositions.collectibles.forEach((collectible) => {
             this.makeSingleCollectible(
@@ -29,6 +50,19 @@ export class CollectibleFactory {
         });
     }
 
+    /**
+     * Creates a single collectible entity with specified properties.
+     * This method adds the necessary components to the entity, such as sprite, type, visibility, and collectible status.
+     *
+     * @param {number} x - The x-coordinate of the collectible.
+     * @param {number} y - The y-coordinate of the collectible.
+     * @param {string} assetKey - The key for the asset to be used for the collectible's sprite.
+     * @param {number} scale - The scale of the collectible sprite.
+     * @param {string} type - The type of the collectible (e.g., "STORY", "NPC_QUEST").
+     * @param {boolean} isVisible - Whether the collectible should be visible or not.
+     *
+     * @throws {Error} Throws an error if the collectible type is invalid.
+     */
     private makeSingleCollectible(x: number, y: number, assetKey: string, scale: number, type: string, isVisible: boolean): void {
         const entityID = this.entityManager.addEntity();
         const sprite = this.scene.matter.add.sprite(x, y, assetKey);
@@ -48,6 +82,13 @@ export class CollectibleFactory {
         this.entityManager.addComponent(entityID, ComponentID.COLLECTIBLE, new CollectibleComponent(false));
     }
 
+    /**
+     * Creates a `CollectibleTypeComponent` based on the provided collectible type.
+     *
+     * @param {string} type - The type of the collectible (e.g., "STORY", "NPC_QUEST").
+     *
+     * @returns {CollectibleTypeComponent | undefined} - Returns the `CollectibleTypeComponent` if the type is valid, or `undefined` if the type is invalid.
+     */
     private makeTypeComponent(type: string): CollectibleTypeComponent | undefined {
         let newType: CollectibleType;
 
