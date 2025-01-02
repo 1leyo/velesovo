@@ -7,8 +7,7 @@ import { EventComponent } from "../Components/EventComponent.ts";
 import { Events } from "../Constants/Events.ts";
 import { FxSoundManager } from "../Manager/FxSoundManager.ts"
 
-export class MainMenu_Test extends Scene
-{
+export class MainMenu_Test extends Scene {
     private background: GameObjects.Image;
 
     private title: GameObjects.Text;
@@ -22,11 +21,11 @@ export class MainMenu_Test extends Scene
     private eventComponent: EventComponent;
     private fxSoundManager: FxSoundManager;
 
-    constructor () {
+    constructor() {
         super({ key: "MainMenu_Test" });
     }
 
-    public create (): void {
+    public create(): void {
         this.background = this.add.image(0, 0, "background").setOrigin(0, 0);
         this.background.setDisplaySize(1920, 1080);
 
@@ -34,13 +33,13 @@ export class MainMenu_Test extends Scene
             fontFamily: "Cardinal",
             fontSize: "210px",
             color: "#ffffff"
-        }).setOrigin(0.15,0.15);
+        }).setOrigin(0.15, 0.15);
 
         this.text = this.add.text(200, 950, "Start", {
             fontFamily: "Gurmukhi",
             fontSize: "54px",
             color: "#ffffff"
-        }).setOrigin(0.15,0.15);
+        }).setOrigin(0.15, 0.15);
 
 
         // Bug: BgSound starts only when a key gets pressed
@@ -62,7 +61,7 @@ export class MainMenu_Test extends Scene
         const eventEntity = this.entityManager.getEntitiesWithComponents([ComponentID.EVENT])[0];
         this.eventComponent = eventEntity.components.get(ComponentID.EVENT) as EventComponent;
 
-        this.fxSoundManager = new FxSoundManager(this, this.eventComponent)
+        this.fxSoundManager = new FxSoundManager(this, this.eventComponent);
 
         if(!this.input.keyboard) { throw new Error("KeyboardPlugin not found or not properly initialized."); }
 
