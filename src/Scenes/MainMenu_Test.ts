@@ -64,6 +64,8 @@ export class MainMenu_Test extends Scene
 
         this.fxSoundManager = new FxSoundManager(this, this.eventComponent)
 
+        if(!this.input.keyboard) { throw new Error("KeyboardPlugin not found or not properly initialized."); }
+
         this.input.keyboard.on('keydown-E', () => this.eventComponent.emit(Events.CHANGE_SELECTION, this.eventComponent));
     }
 }
