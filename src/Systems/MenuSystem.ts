@@ -12,7 +12,7 @@ const MenuItemColors = {
 };
 
 /**
- * A system that manages displaying all the menus available in the game (e. g. main menu, pause menu, ...)
+ * A system that manages displaying all the menus available in the game (e.g. main menu, pause menu, ...)
  */
 export class MenuSystem {
     private entityManager: EntityManager;
@@ -80,7 +80,7 @@ export class MenuSystem {
             }
             ).setOrigin(0, 0);
 
-            if (textComponent.isSelectable === true) {
+            if (textComponent.isSelectable) {
                 this.options.push({ text, component: textComponent });
             }
         });
@@ -107,7 +107,7 @@ export class MenuSystem {
             icon.setDisplaySize(iconComponent.width, iconComponent.height);
             icon.setOrigin(0, 0);
 
-            if (iconComponent.isASelector === true) {
+            if (iconComponent.isASelector) {
                 this.selectors.push({ icon, component: iconComponent })
             }
         });
@@ -115,7 +115,7 @@ export class MenuSystem {
 
     // Bug: Input-Event (keyboard.on) funktioniert nur, wenn es in der Methode als "keyboard?" bezeichnet wird -> entweder die Verbindung zwischen MenuSystem und der jeweiligen Szene ist fehlerhaft oder die übergebene Szene (Konstruktor) ist falsch initialisiert/es gibt Konflikte bzgl. der Phaser-internen Struktur für den Ablauf von Szenen
     /**
-     * Renders a select menu by by converting the previously positioned text elements into “buttons”.
+     * Renders a select menu by converting the previously positioned text elements into “buttons”.
      * Allows the user to switch between options within a selection menu using the keyboard.
      */
     private renderSelectMenu(): void {
