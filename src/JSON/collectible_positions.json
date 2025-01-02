@@ -135,6 +135,70 @@
       "assetKey": "collectible_wool",
       "type": "NPC_QUEST",
       "isVisible": false
+    },
+    {
+      "x": -1077,
+      "y": 5675,
+      "scale": 0.04,
+      "assetKey": "collectible_mushroom",
+      "type": "NPC_QUEST",
+      "isVisible": true
+    },
+    {
+      "x": -490,
+      "y": 5680,
+      "scale": 0.04,
+      "assetKey": "collectible_mushroom",
+      "type": "NPC_QUEST",
+      "isVisible": true
+    },
+    {
+      "x": -1080,
+      "y": 6274,
+      "scale": 0.04,
+      "assetKey": "collectible_mushroom",
+      "type": "NPC_QUEST",
+      "isVisible": true
+    },
+    {
+      "x": -1985,
+      "y": 6125,
+      "scale": 0.04,
+      "assetKey": "collectible_mushroom",
+      "type": "NPC_QUEST",
+      "isVisible": true
+    },
+    {
+      "x": -2300,
+      "y": 6295,
+      "scale": 0.04,
+      "assetKey": "collectible_mushroom",
+      "type": "NPC_QUEST",
+      "isVisible": true
+    },
+    {
+      "x": 430,
+      "y": 5844,
+      "scale": 0.04,
+      "assetKey": "collectible_mushroom",
+      "type": "NPC_QUEST",
+      "isVisible": true
+    },
+    {
+      "x": 750,
+      "y": 5974,
+      "scale": 0.04,
+      "assetKey": "collectible_mushroom",
+      "type": "NPC_QUEST",
+      "isVisible": true
+    },
+    {
+      "x": 1310,
+      "y": 5674,
+      "scale": 0.04,
+      "assetKey": "collectible_mushroom",
+      "type": "NPC_QUEST",
+      "isVisible": true
     }
   ]
 }
