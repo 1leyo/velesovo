@@ -4,12 +4,15 @@ import { SpriteComponent } from "../Components/SpriteComponent.ts";
 import { InputComponent } from "../Components/InputComponent.ts";
 import { DialogueInteractionComponent } from "../Components/DialogueInteractionComponent.ts";
 import { Constants } from "../Constants/Constants.ts";
+import { DialogueInteraction } from "../Data/DialogueInteraction.ts";
 
 export class DialogueInteractionSystem {
     private entityManager: EntityManager;
+    private isDialogueInteractionActive: boolean;
 
     constructor(entityManager: EntityManager) {
         this.entityManager = entityManager;
+        this.isDialogueInteractionActive = false;
     }
 
     public update(): void {
@@ -44,8 +47,17 @@ export class DialogueInteractionSystem {
             if(!spriteComponent) { throw new Error("Sprite component not found"); }
             if(!dialogueComponent) { throw new Error("Dialogue component not found"); }
 
-            if(this.isClose(spriteComponent, playerSpriteComponent)) {
-                console.log("Interacted with Entity", entity);
+            if(this.isClose(spriteComponent, playerSpriteComponent) && !this.isDialogueInteractionActive) {
+                //TODO: Interaktion behandeln
+
+                this.showDialogueContent(dialogueComponent.dialogueInteractions);
+            } else if(this.isClose(spriteComponent, playerSpriteComponent) && this.isDialogueInteractionActive) {
+                //TODO: Interface weiterschalten
+                console.log("TODO...")
+
+                this.isDialogueInteractionCompleted(dialogueComponent.dialogueInteractions);
+
+                this.isDialogueInteractionActive = false;
             }
         }
     }
@@ -54,6 +66,26 @@ export class DialogueInteractionSystem {
         const distance = Phaser.Math.Distance.Between(sprite1.sprite.x, sprite1.sprite.y, sprite2.sprite.x, sprite2.sprite.y);
 
         return distance < Constants.INTERACTION_DISTANCE;
+    }
+
+    private isDialogueInteractionCompleted(dialogueInteractions: DialogueInteraction[]): void {
+        for(const dialogue of dialogueInteractions) {
+            if(!dialogue.isCompleted) {
+                dialogue.isCompleted = true;
+                return;
+            }
+        }
+    }
+
+    private showDialogueContent(dialogueInteractions: DialogueInteraction[]): void {
+        for(const dialogue of dialogueInteractions) {
+            if(!dialogue.isCompleted) {
+                console.log("Dialogue start...");
+                console.log(dialogue.content);
+                this.isDialogueInteractionActive = true;
+                return;
+            }
+        }
     }
 }
 
