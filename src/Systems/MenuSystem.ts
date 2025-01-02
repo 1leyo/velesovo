@@ -5,11 +5,7 @@ import { IconComponent } from "../Components/IconComponent.ts";
 import { PositionComponent } from "../Components/PositionComponent.ts";
 import { ComponentID } from "../Constants/ComponentID.ts";
 import { Scene } from "phaser";
-
-// evtl. in separate Datei auslagern, ähnlich zu Constants
-const MenuItemColors = {
-    MainMenuScene: { default: "#FFFFFF", whenSelected: "#FFFFFF" } // hier können die Farben für die zukünftigen selectMenus weiterer MenüSzenen hinzugefügt werden
-};
+import { MenuItemColorScheme } from "../Data/MenuItemColorScheme.ts";
 
 /**
  * A system that manages displaying all the menus available in the game (e.g. main menu, pause menu, ...)
@@ -20,19 +16,19 @@ export class MenuSystem {
     private selectedMenuIndex: number = 0; // darf es Attribute geben? -> Problem: Attribut lässt sich in keine Komponente auslagern, auch die Deklaration in einer eigenen Methode nicht möglich, da Wert von mehreren Methoden benötigt wird (ansonsten Redundanz)
     private options: { text: Phaser.GameObjects.Text; component: MenuItemComponent }[] = []; // Phaser.GameObjects.Text wird nur benötigt, um Darstellung des Texts ändern zu können
     private selectors: { icon: Phaser.GameObjects.Image; component: IconComponent }[] = [];
-    private colors: { default: string; whenSelected: string };
+    private colors: MenuItemColorScheme;
 
     /**
      * Creates an instance of the "Menu System".
      *
      * @param {EntityManager} entityManager - The entity manager that manages game entities and their components.
      * @param {Scene} scene - The corresponding scene in which the menu is to be displayed.
-     * @param { } colors - The color scheme to be used for selection menus depending on the scene.
+     * @param {MenuItemColorScheme} colorScheme - The color scheme to be used.
      */
-    constructor(entityManager: EntityManager, scene: Scene, sceneName: keyof typeof MenuItemColors) {
+    constructor(entityManager: EntityManager, scene: Scene, colorScheme: MenuItemColorScheme) {
         this.entityManager = entityManager;
         this.scene = scene;
-        this.colors = MenuItemColors[sceneName];
+        this.colors = colorScheme;
     }
 
     /**
