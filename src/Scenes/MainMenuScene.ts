@@ -5,6 +5,7 @@ import { IconComponent } from "../Components/IconComponent.ts";
 import { PositionComponent } from "../Components/PositionComponent.ts";
 import { MenuSystem } from "../Systems/MenuSystem.ts";
 import { ComponentID } from "../Constants/ComponentID.ts";
+import { MenuItemColors } from "../Constants/MenuItemColors.ts";
 
 export class MainMenuScene extends Phaser.Scene {
     private entityManager: EntityManager;
@@ -40,7 +41,7 @@ export class MainMenuScene extends Phaser.Scene {
         this.entityManager.addComponent(rightMenuItemSelector, ComponentID.ICON, new IconComponent("selector", 70, 58, true));
         this.entityManager.addComponent(rightMenuItemSelector, ComponentID.POSITION, new PositionComponent(375, 670));
 
-        this.menuSystem = new MenuSystem(this.entityManager, this, "MainMenuScene");
+        this.menuSystem = new MenuSystem(this.entityManager, this, MenuItemColors.MAIN_MENU_SCENE);
         this.menuSystem.create();
     }
 }
