@@ -102,7 +102,7 @@ export class MenuSystem {
             icon.setOrigin(0, 0);
 
             if (iconComponent.isASelector) {
-                this.selectors.push({ icon, component: iconComponent })
+                this.selectors.push({ icon, component: iconComponent });
             }
         });
     }
@@ -117,9 +117,9 @@ export class MenuSystem {
 
         if(!this.scene.input.keyboard) { throw new Error("Keyboard input not found or not properly initialized."); }
 
-        this.scene.input.keyboard.on('keydown-UP', () => this.changeMenuSelection(-1));
-        this.scene.input.keyboard.on('keydown-DOWN', () => this.changeMenuSelection(1));
-        this.scene.input.keyboard.on('keydown-ENTER', () => this.selectOption());
+        this.scene.input.keyboard.on("keydown-UP", () => this.changeMenuSelection(-1));
+        this.scene.input.keyboard.on("keydown-DOWN", () => this.changeMenuSelection(1));
+        this.scene.input.keyboard.on("keydown-ENTER", () => this.selectOption());
     }
 
     /**
