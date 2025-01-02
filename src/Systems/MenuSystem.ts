@@ -125,7 +125,6 @@ export class MenuSystem {
     /**
      * Selects the correct selection menu option according to the user input and highlights the current selection in color.
      */
-    // ändert den aktuellen Index des selectMenu, Wrap dient dazu, dass nach Ende der Liste wieder das 1. ausgewählt wird (Nutzer kann unendlich zwischen den MenüOptionen switchen)
     private changeMenuSelection(changeDirection: number): void {
         const previousOption = this.options[this.selectedMenuIndex];
         previousOption.text.setColor(this.colors.default);
