@@ -107,7 +107,6 @@ export class MenuSystem {
         });
     }
 
-    // Bug: Input-Event (keyboard.on) funktioniert nur, wenn es in der Methode als "keyboard?" bezeichnet wird -> entweder die Verbindung zwischen MenuSystem und der jeweiligen Szene ist fehlerhaft oder die übergebene Szene (Konstruktor) ist falsch initialisiert/es gibt Konflikte bzgl. der Phaser-internen Struktur für den Ablauf von Szenen
     /**
      * Renders a select menu by converting the previously positioned text elements into “buttons”.
      * Allows the user to switch between options within a selection menu using the keyboard.
@@ -116,9 +115,11 @@ export class MenuSystem {
         const initialOption = this.options[0];
         initialOption.text.setColor(this.colors.whenSelected);
 
-        this.scene.input.keyboard?.on('keydown-UP', () => this.changeMenuSelection(-1));
-        this.scene.input.keyboard?.on('keydown-DOWN', () => this.changeMenuSelection(1));
-        this.scene.input.keyboard?.on('keydown-ENTER', () => this.selectOption());
+        if(!this.scene.input.keyboard) { throw new Error("Keyboard input not found or not properly initialized."); }
+
+        this.scene.input.keyboard.on('keydown-UP', () => this.changeMenuSelection(-1));
+        this.scene.input.keyboard.on('keydown-DOWN', () => this.changeMenuSelection(1));
+        this.scene.input.keyboard.on('keydown-ENTER', () => this.selectOption());
     }
 
     /**
