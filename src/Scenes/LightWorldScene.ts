@@ -9,6 +9,8 @@ import { CameraSystem } from "../Systems/CameraSystem.ts";
 import { PlayerFactory } from "../Factories/PlayerFactory.ts";
 import { Constants } from "../Constants/Constants.ts";
 import { ComponentID } from "../Constants/ComponentID.ts";
+import { CollectibleFactory } from "../Factories/CollectibleFactory.ts";
+import { CollectibleSystem } from "../Systems/CollectibleSystem.ts";
 import {BgSoundComponent} from "../Components/BgSoundComponent.ts";
 import {BgSoundSystem} from "../Systems/BgSoundSystem.ts";
 import { FxSoundManager } from "../Manager/FxSoundManager.ts";
@@ -25,6 +27,9 @@ export class LightWorldScene extends Phaser.Scene {
     private cameraSystem: CameraSystem;
 
     private playerFactory: PlayerFactory;
+    private collectibleFactory: CollectibleFactory;
+
+    private collectibleSystem: CollectibleSystem;
 
     private mapEntity: string;
 
@@ -70,6 +75,11 @@ export class LightWorldScene extends Phaser.Scene {
         this.cameraSystem = new CameraSystem(this.entityManager, this.cameras.main);
         this.cameraSystem.create();
 
+        this.collectibleSystem = new CollectibleSystem(this.entityManager, this);
+
+        this.collectibleFactory = new CollectibleFactory(this.entityManager, this);
+        this.collectibleFactory.makeCollectibles();
+
         this.BgSoundEntity = this.entityManager.addEntity();
         this.entityManager.addComponent(this.BgSoundEntity, ComponentID.BGSOUND, new BgSoundComponent("snd_LightWorld"));
         this.bgSoundSystem = new BgSoundSystem(this.entityManager, this);
@@ -86,5 +96,6 @@ export class LightWorldScene extends Phaser.Scene {
     public update(): void {
         this.playerMovementSystem.update();
         this.playerAnimationSystem.update();
+        this.collectibleSystem.update();
     }
 }

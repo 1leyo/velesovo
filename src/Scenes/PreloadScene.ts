@@ -26,6 +26,9 @@ export class PreloadScene extends Phaser.Scene {
         this.load.tilemapTiledJSON("map", "map/map.json");
         this.load.image("tiles", "map/spritesheetv6.png");
 
+        this.loadCollectibles();
+
+        this.load.setPath(Constants.ASSET_PATH);
         this.load.spritesheet("mila_back", "mila_walkcycle_back.png",
             { frameWidth: 2048, frameHeight: 2048 }
         );
@@ -68,5 +71,19 @@ export class PreloadScene extends Phaser.Scene {
             frameRate: 10,
             repeat: -1
         });
+    }
+
+    private loadCollectibles(): void {
+        this.load.setPath(Constants.COLLECTIBLE_PATH);
+        this.load.image("collectible_branches", "branches.png");
+        this.load.image("collectible_mushroom", "mushroom.png");
+        this.load.image("collectible_potion_attack", "potion_attack.png");
+        this.load.image("collectible_potion_defense", "potion_defense.png");
+        this.load.image("collectible_potion_health", "potion_health.png");
+        this.load.image("collectible_scroll", "scroll.png");
+        this.load.image("collectible_skull", "skull.png");
+        this.load.image("collectible_waterbucket", "waterbucket.png");
+        this.load.image("collectible_wool", "wool.png");
+        this.load.image("collectible_worms", "worms.png");
     }
 }
