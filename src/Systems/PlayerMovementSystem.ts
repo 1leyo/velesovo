@@ -5,6 +5,8 @@ import { InputComponent } from "../Components/InputComponent.ts";
 import { SpriteComponent } from "../Components/SpriteComponent.ts";
 import { Constants } from "../Constants/Constants.ts";
 import { ComponentID } from "../Constants/ComponentID.ts";
+import { EventComponent } from "../Components/EventComponent.ts";
+import { Events } from "../Constants/Events.ts";
 
 /**
  * A system that handles player movement based on input and updates the entity's position and velocity.
@@ -12,6 +14,8 @@ import { ComponentID } from "../Constants/ComponentID.ts";
  */
 export class PlayerMovementSystem {
     private entityManager: EntityManager;
+    private isStepSoundPlaying: boolean = false;
+
 
     /**
      * Creates an instance of the `PlayerMovementSystem`.
@@ -79,6 +83,17 @@ export class PlayerMovementSystem {
 
             if (!isMoving) {
                 spriteComponent.sprite.anims.stop();
+            }
+
+            const eventEntity = this.entityManager.getEntitiesWithComponents([ComponentID.EVENT])[0];
+            const eventComponent = eventEntity.components.get(ComponentID.EVENT) as EventComponent;
+
+            if (isMoving && !this.isStepSoundPlaying) {
+                this.isStepSoundPlaying = true;
+                eventComponent.emit(Events.STEPS, eventComponent);
+            } else if (!isMoving && this.isStepSoundPlaying) {
+                this.isStepSoundPlaying = false;
+                eventComponent.emit(Events.STEPSSTOP, eventComponent);
             }
 
             const sprite = spriteComponent.sprite;

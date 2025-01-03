@@ -1,6 +1,8 @@
 import { Game, Types } from "phaser";
 import { PreloadScene } from "./Scenes/PreloadScene.ts";
 import { LightWorldScene } from "./Scenes/LightWorldScene.ts";
+import {MainMenu_Test} from "./Scenes/MainMenu_Test.ts";
+import { MainMenuScene } from "./Scenes/MainMenuScene.ts"
 
 const config: Types.Core.GameConfig = {
     type: Phaser.AUTO,
@@ -14,7 +16,9 @@ const config: Types.Core.GameConfig = {
     },
     scene: [
         PreloadScene,
-        LightWorldScene
+        MainMenu_Test,
+        LightWorldScene,
+        MainMenuScene
     ],
     physics: {
         default: "matter",
