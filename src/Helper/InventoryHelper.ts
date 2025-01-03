@@ -62,12 +62,19 @@ export class InventoryHelper {
      * Removes one instance of the specified collectible from the inventory.
      *
      * @param {string} assetKey - The key of the collectible to remove.
-     * @returns {boolean} True if a collectible was removed, false otherwise.
+     * @returns {boolean} - True if a collectible was removed, false otherwise.
      */
     public removeOneOfType(assetKey: string): boolean {
         return this.removeEntitiesOfType(assetKey, 1);
     }
 
+    /**
+     * Removes given amount of instances of the specified collectible from the inventory.
+     *
+     * @param {string} assetKey - The key of the collectible to remove.
+     * @param {number} amount - Amount of instances to be removed.
+     * @returns {boolean} - True if collectibles were removed, false otherwise.
+     */
     public removeEntitiesOfType(assetKey: string, amount: number): boolean {
         const amountInInventory = this.getCollectibleCountByKey(assetKey);
         let itemsDeleted = 0;
