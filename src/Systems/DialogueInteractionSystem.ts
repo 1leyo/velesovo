@@ -41,12 +41,12 @@ export class DialogueInteractionSystem {
             if(this.isClose(spriteComponent, playerSpriteComponent) && !this.isDialogueInteractionActive) {
                 //TODO: Interaktion behandeln
 
-                this.showDialogueContent(dialogueComponent.dialogueInteractions);
+                this.showDialogue(dialogueComponent.dialogueInteractions);
             } else if(this.isClose(spriteComponent, playerSpriteComponent) && this.isDialogueInteractionActive) {
                 //TODO: Interface wegschalten
                 console.log("TODO...")
 
-                this.isDialogueInteractionCompleted(dialogueComponent.dialogueInteractions);
+                this.setDialogueInteractionCompleted (dialogueComponent.dialogueInteractions);
 
                 this.isDialogueInteractionActive = false;
             }
@@ -75,7 +75,7 @@ export class DialogueInteractionSystem {
         return distance < Constants.INTERACTION_DISTANCE;
     }
 
-    private isDialogueInteractionCompleted(dialogueInteractions: DialogueInteraction[]): void {
+    private setDialogueInteractionCompleted (dialogueInteractions: DialogueInteraction[]): void {
         for(const dialogue of dialogueInteractions) {
             if(!dialogue.isCompleted) {
                 dialogue.isCompleted = true;
@@ -84,7 +84,7 @@ export class DialogueInteractionSystem {
         }
     }
 
-    private showDialogueContent(dialogueInteractions: DialogueInteraction[]): void {
+    private showDialogue(dialogueInteractions: DialogueInteraction[]): void {
         for(const dialogue of dialogueInteractions) {
             if(!dialogue.isCompleted) {
                 console.log("Dialogue start...");
