@@ -11,7 +11,6 @@ export class SpriteComponent implements Component {
      * This sprite represents the visual representation of the entity in the game world.
      */
     public sprite: Sprite;
-    public readonly spriteKey: string;
 
     /**
      * The key of the sprite texture used by the `Sprite` object.
