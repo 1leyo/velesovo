@@ -13,6 +13,10 @@ import { NPCFactory } from "../Factories/NPCFactory.ts";
 import { DialogueInteractionSystem } from "../Systems/DialogueInteractionSystem.ts";
 import {BgSoundComponent} from "../Components/BgSoundComponent.ts";
 import {BgSoundSystem} from "../Systems/BgSoundSystem.ts";
+import { CollectibleFactory } from "../Factories/CollectibleFactory.ts";
+import { CollectibleSystem } from "../Systems/CollectibleSystem.ts";
+import { BgSoundComponent } from "../Components/BgSoundComponent.ts";
+import { BgSoundSystem } from "../Systems/BgSoundSystem.ts";
 import { FxSoundManager } from "../Manager/FxSoundManager.ts";
 import { EventComponent } from "../Components/EventComponent.ts";
 
@@ -30,16 +34,17 @@ export class LightWorldScene extends Phaser.Scene {
 
     private playerFactory: PlayerFactory;
     private npcFactory: NPCFactory;
+    private collectibleFactory: CollectibleFactory;
+
+    private collectibleSystem: CollectibleSystem;
 
     private mapEntity: string;
 
-    private BgSoundEntity: string;
+    private bgSoundEntity: string;
     private bgSoundSystem: BgSoundSystem;
 
-    private EventEntity: string;
+    private eventEntity: string;
     private eventComponent: EventComponent;
-
-    private fxSoundManager: FxSoundManager;
 
     constructor() {
         super({ key: "LightWorldScene" });
@@ -82,20 +87,28 @@ export class LightWorldScene extends Phaser.Scene {
 
         this.BgSoundEntity = this.entityManager.addEntity();
         this.entityManager.addComponent(this.BgSoundEntity, ComponentID.BGSOUND, new BgSoundComponent("snd_LightWorld"));
+        this.collectibleSystem = new CollectibleSystem(this.entityManager, this);
+
+        this.collectibleFactory = new CollectibleFactory(this.entityManager, this);
+        this.collectibleFactory.makeCollectibles();
+
+        this.bgSoundEntity = this.entityManager.addEntity();
+        this.entityManager.addComponent(this.bgSoundEntity, ComponentID.BGSOUND, new BgSoundComponent("snd_LightWorld"));
         this.bgSoundSystem = new BgSoundSystem(this.entityManager, this);
         this.bgSoundSystem.create();
 
-        this.EventEntity = this.entityManager.addEntity();
-        this.entityManager.addComponent(this.EventEntity, ComponentID.EVENT, new EventComponent());
+        this.eventEntity = this.entityManager.addEntity();
+        this.entityManager.addComponent(this.eventEntity, ComponentID.EVENT, new EventComponent());
         const eventEntity = this.entityManager.getEntitiesWithComponents([ComponentID.EVENT])[0];
         this.eventComponent = eventEntity.components.get(ComponentID.EVENT) as EventComponent;
 
-        this.fxSoundManager = new FxSoundManager(this, this.eventComponent)
+        new FxSoundManager(this, this.eventComponent);
     }
 
     public update(): void {
         this.playerMovementSystem.update();
         this.playerAnimationSystem.update();
         this.dialogueInteractionSystem.update();
+        this.collectibleSystem.update();
     }
 }

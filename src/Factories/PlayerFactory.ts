@@ -6,6 +6,7 @@ import { SpriteComponent } from "../Components/SpriteComponent.ts";
 import { InputComponent } from "../Components/InputComponent.ts";
 import { ComponentID } from "../Constants/ComponentID.ts";
 import Key = Phaser.Input.Keyboard.Key;
+import { InventoryComponent } from "../Components/InventoryComponent.ts";
 
 /**
  * Factory class for creating player entities in the game.
@@ -44,11 +45,10 @@ export class PlayerFactory {
         sprite.setScale(0.08, 0.08);
         sprite.setFixedRotation();
 
-        this.scene.matter.world.add(sprite);
-
         this.entityManager.addComponent(playerEntity, ComponentID.POSITION, new PositionComponent(sprite.x, sprite.y));
         this.entityManager.addComponent(playerEntity, ComponentID.VELOCITY, new VelocityComponent(0, 0));
         this.entityManager.addComponent(playerEntity, ComponentID.SPRITE, new SpriteComponent(sprite));
+        this.entityManager.addComponent(playerEntity, ComponentID.INVENTORY, new InventoryComponent());
 
         const keys = this.scene.input.keyboard?.addKeys("W,A,S,D,E") as { [key: string]: Key };
         this.entityManager.addComponent(playerEntity, ComponentID.INPUT, new InputComponent(keys));
