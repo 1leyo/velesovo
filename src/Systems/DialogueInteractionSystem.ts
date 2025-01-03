@@ -52,7 +52,7 @@ export class DialogueInteractionSystem {
 
                 this.showDialogueContent(dialogueComponent.dialogueInteractions);
             } else if(this.isClose(spriteComponent, playerSpriteComponent) && this.isDialogueInteractionActive) {
-                //TODO: Interface weiterschalten
+                //TODO: Interface wegschalten
                 console.log("TODO...")
 
                 this.isDialogueInteractionCompleted(dialogueComponent.dialogueInteractions);

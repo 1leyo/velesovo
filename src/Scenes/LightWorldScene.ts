@@ -11,8 +11,6 @@ import { Constants } from "../Constants/Constants.ts";
 import { ComponentID } from "../Constants/ComponentID.ts";
 import { NPCFactory } from "../Factories/NPCFactory.ts";
 import { DialogueInteractionSystem } from "../Systems/DialogueInteractionSystem.ts";
-import {BgSoundComponent} from "../Components/BgSoundComponent.ts";
-import {BgSoundSystem} from "../Systems/BgSoundSystem.ts";
 import { CollectibleFactory } from "../Factories/CollectibleFactory.ts";
 import { CollectibleSystem } from "../Systems/CollectibleSystem.ts";
 import { BgSoundComponent } from "../Components/BgSoundComponent.ts";
@@ -85,8 +83,8 @@ export class LightWorldScene extends Phaser.Scene {
 
         this.dialogueInteractionSystem = new DialogueInteractionSystem(this.entityManager);
 
-        this.BgSoundEntity = this.entityManager.addEntity();
-        this.entityManager.addComponent(this.BgSoundEntity, ComponentID.BGSOUND, new BgSoundComponent("snd_LightWorld"));
+        this.bgSoundEntity = this.entityManager.addEntity();
+        this.entityManager.addComponent(this.bgSoundEntity, ComponentID.BGSOUND, new BgSoundComponent("snd_LightWorld"));
         this.collectibleSystem = new CollectibleSystem(this.entityManager, this);
 
         this.collectibleFactory = new CollectibleFactory(this.entityManager, this);
