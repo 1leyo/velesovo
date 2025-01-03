@@ -7,6 +7,8 @@ import { DialogueInteractionComponent } from "../Components/DialogueInteractionC
 import { DialogueInteraction } from "../Data/DialogueInteraction.ts";
 import npcPositions from "../JSON/npc_positions.json";
 import npcDialogueInteractions from "../JSON/npc_DialogueInteractions.json";
+import { DialogueInteractionCondition } from "../Data/DialogueInteractionCondition.ts";
+import { DialogueInteractionReward } from "../Data/DialogueInteractionReward.ts";
 
 /**
  * Factory class for creating NPC entities in the game.
@@ -67,7 +69,36 @@ export class NPCFactory {
         npcDialogueInteractions.npcs.forEach((npc) => {
             if(npc.type === assetKey) {
                 npc.interactions.forEach((interaction) => {
-                    const newInteraction = new DialogueInteraction(interaction.content, interaction.isCompleted);
+                    const interactionContent = interaction.content;
+                    const interactionIsCompleted = interaction.isCompleted;
+                    let interactionCondition: DialogueInteractionCondition | null;
+                    let interactionReward: DialogueInteractionReward | null;
+
+                    if(interaction.condition) {
+                        const key = interaction.condition.collectibleKey;
+                        const amount = interaction.condition.amountNeeded;
+                        const rejectionMessage = interaction.condition.rejectionMessage;
+
+                        interactionCondition = new DialogueInteractionCondition(key, amount, rejectionMessage);
+                    } else {
+                        interactionCondition = null;
+                    }
+
+                    if(interaction.reward) {
+                        const key = interaction.reward.rewardKey;
+                        const amount = interaction.reward.amount;
+
+                        interactionReward = new DialogueInteractionReward(key, amount);
+                    } else {
+                        interactionReward = null;
+                    }
+
+                    const newInteraction = new DialogueInteraction(
+                        interactionContent,
+                        interactionIsCompleted,
+                        interactionCondition,
+                        interactionReward
+                    );
 
                     interactions.push(newInteraction);
                 });
