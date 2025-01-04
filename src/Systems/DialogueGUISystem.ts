@@ -6,6 +6,8 @@ import { PositionComponent } from "../Components/PositionComponent.ts";
 import { GUITextComponent } from "../Components/GUITextComponent.ts";
 import { VisibilityComponent } from "../Components/VisibilityComponent.ts";
 import { GUIEvents } from "../Constants/GUIEvents.ts";
+import Text = Phaser.GameObjects.Text;
+import TextStyle = Phaser.Types.GameObjects.Text.TextStyle;
 
 export class DialogueGUISystem {
     private entityManager: EntityManager;
@@ -39,8 +41,7 @@ export class DialogueGUISystem {
     private initializeTextEntity(): void {
         const textEntityID = this.entityManager.addEntity();
 
-        const content = "Empty Starter Text";
-        const text = this.scene.add.text(Constants.SPAWN_COORDINATES.X, Constants.SPAWN_COORDINATES.Y, content);
+        const text = this.makeText();
         const guiTextComponent = new GUITextComponent(text);
 
         const positionComponent = new PositionComponent(text.x, text.y);
@@ -57,6 +58,17 @@ export class DialogueGUISystem {
         if(!tempEntity) { throw new Error("Error when creating GUITextEntity."); }
 
         this.textEntity = tempEntity;
+    }
+
+    private makeText(): Text {
+        const content = "Empty Starter Text";
+        const x = Constants.SPAWN_COORDINATES.X;
+        const y = Constants.SPAWN_COORDINATES.Y;
+        const style: TextStyle = {
+            color: "#409023"
+        }
+
+        return this.scene.add.text(x, y, content, style);
     }
 
     private initializePlayerEntity(): void {
