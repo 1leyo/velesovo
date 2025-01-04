@@ -3,17 +3,20 @@
     {
       "x": 2700,
       "y": 4100,
-      "type": "npc_witch"
+      "type": "npc_witch",
+      "closeup": "npc_witch_closeup"
     },
     {
       "x": 620,
       "y": 2100,
-      "type": "npc_fisher"
+      "type": "npc_fisher",
+      "closeup": "npc_fisher_closeup"
     },
     {
       "x": -650,
       "y": 4700,
-      "type": "npc_villager"
+      "type": "npc_villager",
+      "closeup": "npc_villager_closeup"
     }
   ]
 }

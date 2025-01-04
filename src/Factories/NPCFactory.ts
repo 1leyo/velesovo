@@ -9,6 +9,9 @@ import npcPositions from "../JSON/npc_positions.json";
 import npcDialogueInteractions from "../JSON/npc_DialogueInteractions.json";
 import { DialogueInteractionCondition } from "../Data/DialogueInteractionCondition.ts";
 import { DialogueInteractionReward } from "../Data/DialogueInteractionReward.ts";
+import { ImageComponent } from "../Components/ImageComponent.ts";
+import { Constants } from "../Constants/Constants.ts";
+import Image = Phaser.GameObjects.Image;
 
 /**
  * Factory class for creating NPC entities in the game.
@@ -35,7 +38,7 @@ export class NPCFactory {
      */
     public create(): void {
         npcPositions.npcs.forEach(npc => {
-            this.makeNPC(npc.x, npc.y, npc.type);
+            this.makeNPC(npc.x, npc.y, npc.type, npc.closeup);
         });
     }
 
@@ -45,12 +48,14 @@ export class NPCFactory {
      * @param {number} x - The x-coordinate of the NPC.
      * @param {number} y - The y-coordinate of the NPC.
      * @param {string} assetKey - The key of the sprite asset for the NPC.
+     * @param {string} closeUpAssetKey - The key of the closeup image used when interacting.
      * @returns {string} - The unique ID of the created NPC entity.
      */
-    private makeNPC(x: number, y: number, assetKey: string): string {
+    private makeNPC(x: number, y: number, assetKey: string, closeUpAssetKey: string): string {
         const npcEntityID = this.entityManager.addEntity();
         const sprite = this.scene.matter.add.sprite(x, y, assetKey);
         const interactions: DialogueInteraction[] = this.makeInteractions(assetKey);
+        const image = this.makeCloseUpImage(closeUpAssetKey);
 
         sprite.setScale(0.05, 0.05);
         sprite.setFixedRotation();
@@ -58,7 +63,8 @@ export class NPCFactory {
 
         this.entityManager.addComponent(npcEntityID, ComponentID.POSITION, new PositionComponent(sprite.x, sprite.y));
         this.entityManager.addComponent(npcEntityID, ComponentID.SPRITE, new SpriteComponent(sprite));
-        this.entityManager.addComponent(npcEntityID, ComponentID.DIALOGUE, new DialogueInteractionComponent(interactions))
+        this.entityManager.addComponent(npcEntityID, ComponentID.DIALOGUE, new DialogueInteractionComponent(interactions));
+        this.entityManager.addComponent(npcEntityID, ComponentID.IMAGE, new ImageComponent(image));
 
         return npcEntityID;
     }
@@ -106,5 +112,14 @@ export class NPCFactory {
         });
 
         return interactions;
+    }
+
+    private makeCloseUpImage(closeUpAssetKey: string): Image {
+        const image = this.scene.add.image(Constants.SPAWN_COORDINATES.X, Constants.SPAWN_COORDINATES.Y, closeUpAssetKey);
+
+        image.setVisible(false);
+        image.setOrigin(0.5, 0.5);
+
+        return image;
     }
 }
