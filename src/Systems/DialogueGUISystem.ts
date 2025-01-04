@@ -2,32 +2,61 @@ import { EntityManager } from "../Entity/EntityManager.ts";
 import { Constants } from "../Constants/Constants.ts";
 import { Entity } from "../Entity/Entity.ts";
 import { ComponentID } from "../Constants/ComponentID.ts";
-import Text = Phaser.GameObjects.Text;
 import { PositionComponent } from "../Components/PositionComponent.ts";
+import { GUITextComponent } from "../Components/GUITextComponent.ts";
+import { VisibilityComponent } from "../Components/VisibilityComponent.ts";
+import { GUIEvents } from "../Constants/GUIEvents.ts";
 
 export class DialogueGUISystem {
     private entityManager: EntityManager;
     private scene: Phaser.Scene;
     private playerEntity: Entity;
-    private text: Text;
+    private textEntity: Entity;
 
     constructor(entityManager: EntityManager, scene: Phaser.Scene) {
         this.entityManager = entityManager;
         this.scene = scene;
         this.initializePlayerEntity();
-    }
-
-    public create(): void {
-        this.makeTextBox();
+        this.initializeTextEntity();
     }
 
     public update(): void {
         this.updateTextPosition();
+
+        this.scene.events.on(GUIEvents.SHOW_TEXT, () => {
+            this.setTextVisibility(true);
+        });
+
+        this.scene.events.on(GUIEvents.DISPLAY_TEXT, (content: string) => {
+            this.updateTextContent(content);
+        });
+
+        this.scene.events.on(GUIEvents.HIDE_TEXT, () => {
+            this.setTextVisibility(false);
+        });
     }
 
-    private makeTextBox(): void {
-        const content = "Hello. Example Text LOL";
-        this.text = this.scene.add.text(Constants.SPAWN_COORDINATES.X, Constants.SPAWN_COORDINATES.Y, content);
+    private initializeTextEntity(): void {
+        const textEntityID = this.entityManager.addEntity();
+
+        const content = "Empty Starter Text";
+        const text = this.scene.add.text(Constants.SPAWN_COORDINATES.X, Constants.SPAWN_COORDINATES.Y, content);
+        const guiTextComponent = new GUITextComponent(text);
+
+        const positionComponent = new PositionComponent(text.x, text.y);
+
+        //TODO: GGF mit FALSE starten
+        const visibilityComponent = new VisibilityComponent(false);
+        text.visible = visibilityComponent.isVisible;
+
+        this.entityManager.addComponent(textEntityID, ComponentID.GUI_TEXT, guiTextComponent);
+        this.entityManager.addComponent(textEntityID, ComponentID.POSITION, positionComponent);
+        this.entityManager.addComponent(textEntityID, ComponentID.VISIBILITY, visibilityComponent);
+
+        const tempEntity = this.entityManager.getEntity(textEntityID);
+        if(!tempEntity) { throw new Error("Error when creating GUITextEntity."); }
+
+        this.textEntity = tempEntity;
     }
 
     private initializePlayerEntity(): void {
@@ -45,6 +74,40 @@ export class DialogueGUISystem {
         const playerPositionComponent = this.playerEntity.components.get(ComponentID.POSITION) as PositionComponent | undefined;
         if(!playerPositionComponent) { throw new Error("PositionComponent cannot be found."); }
 
-        this.text.setPosition(playerPositionComponent.x, playerPositionComponent.y);
+        const textPositionComponent = this.textEntity.components.get(ComponentID.POSITION) as PositionComponent | undefined;
+        if(!textPositionComponent) { throw new Error("TextPositionComponent cannot be found."); }
+
+        const guiTextComponent = this.getGUITextComponentFromTextEntity();
+
+        guiTextComponent.text.x = playerPositionComponent.x;
+        guiTextComponent.text.y = playerPositionComponent.y;
+        textPositionComponent.x = guiTextComponent.text.x;
+        textPositionComponent.y = guiTextComponent.text.y;
+    }
+
+    private updateTextContent(content: string): void {
+        const guiTextComponent = this.getGUITextComponentFromTextEntity();
+
+        guiTextComponent.text.text = content;
+    }
+
+    private setTextVisibility(visibile: boolean): void {
+        const visibilityComponent = this.getVisibilityComponentFromTextEntity();
+        const guiTextComponent = this.getGUITextComponentFromTextEntity();
+
+        visibilityComponent.isVisible = visibile;
+        guiTextComponent.text.visible = visibilityComponent.isVisible;
+    }
+
+    private getGUITextComponentFromTextEntity(): GUITextComponent {
+        const component = this.textEntity.components.get(ComponentID.GUI_TEXT) as GUITextComponent | undefined;
+        if(!component) { throw new Error("GUITextComponent cannot be found."); }
+        return component;
+    }
+
+    private getVisibilityComponentFromTextEntity(): VisibilityComponent {
+        const component = this.textEntity.components.get(ComponentID.VISIBILITY) as VisibilityComponent | undefined;
+        if(!component) { throw new Error("VisibilityComponent cannot be found."); }
+        return component;
     }
 }
