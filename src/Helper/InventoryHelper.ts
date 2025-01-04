@@ -62,22 +62,36 @@ export class InventoryHelper {
      * Removes one instance of the specified collectible from the inventory.
      *
      * @param {string} assetKey - The key of the collectible to remove.
-     * @returns {boolean} True if a collectible was removed, false otherwise.
+     * @returns {boolean} - True if a collectible was removed, false otherwise.
      */
     public removeOneOfType(assetKey: string): boolean {
-        const count = this.getCollectibleCountByKey(assetKey);
+        return this.removeEntitiesOfType(assetKey, 1);
+    }
 
-        if(count < 1) { return false; }
+    /**
+     * Removes given amount of instances of the specified collectible from the inventory.
+     *
+     * @param {string} assetKey - The key of the collectible to remove.
+     * @param {number} amount - Amount of instances to be removed.
+     * @returns {boolean} - True if collectibles were removed, false otherwise.
+     */
+    public removeEntitiesOfType(assetKey: string, amount: number): boolean {
+        const amountInInventory = this.getCollectibleCountByKey(assetKey);
+        let itemsDeleted = 0;
+
+        if(amountInInventory < amount) {
+            throw new Error(`Inventory contains ${amountInInventory} of type ${assetKey}. Tried to remove ${amount}`);
+        }
 
         for (const [id, entity] of this.inventoryComponent.inventory) {
+            if(itemsDeleted == amount) { return true; }
+
             const spriteComponent = entity.components.get(ComponentID.SPRITE) as SpriteComponent | undefined;
-            if (!spriteComponent) {
-                throw new Error("SpriteComponent not found.");
-            }
+            if (!spriteComponent) { throw new Error("SpriteComponent not found."); }
 
             if (spriteComponent.spriteKey === assetKey) {
                 this.inventoryComponent.inventory.delete(id);
-                return true;
+                itemsDeleted++;
             }
         }
 

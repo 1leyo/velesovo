@@ -9,6 +9,8 @@ import { CameraSystem } from "../Systems/CameraSystem.ts";
 import { PlayerFactory } from "../Factories/PlayerFactory.ts";
 import { Constants } from "../Constants/Constants.ts";
 import { ComponentID } from "../Constants/ComponentID.ts";
+import { NPCFactory } from "../Factories/NPCFactory.ts";
+import { DialogueInteractionSystem } from "../Systems/DialogueInteractionSystem.ts";
 import { CollectibleFactory } from "../Factories/CollectibleFactory.ts";
 import { CollectibleSystem } from "../Systems/CollectibleSystem.ts";
 import { BgSoundComponent } from "../Components/BgSoundComponent.ts";
@@ -26,7 +28,10 @@ export class LightWorldScene extends Phaser.Scene {
     private playerAnimationSystem: PlayerAnimationSystem;
     private cameraSystem: CameraSystem;
 
+    private dialogueInteractionSystem: DialogueInteractionSystem;
+
     private playerFactory: PlayerFactory;
+    private npcFactory: NPCFactory;
     private collectibleFactory: CollectibleFactory;
 
     private collectibleSystem: CollectibleSystem;
@@ -73,6 +78,13 @@ export class LightWorldScene extends Phaser.Scene {
         this.cameraSystem = new CameraSystem(this.entityManager, this.cameras.main);
         this.cameraSystem.create();
 
+        this.npcFactory = new NPCFactory(this.entityManager, this);
+        this.npcFactory.create();
+
+        this.dialogueInteractionSystem = new DialogueInteractionSystem(this.entityManager, this);
+
+        this.bgSoundEntity = this.entityManager.addEntity();
+        this.entityManager.addComponent(this.bgSoundEntity, ComponentID.BGSOUND, new BgSoundComponent("snd_LightWorld"));
         this.collectibleSystem = new CollectibleSystem(this.entityManager, this);
 
         this.collectibleFactory = new CollectibleFactory(this.entityManager, this);
@@ -94,6 +106,11 @@ export class LightWorldScene extends Phaser.Scene {
     public update(): void {
         this.playerMovementSystem.update();
         this.playerAnimationSystem.update();
+
+        if(this.dialogueInteractionSystem.npcNearby()) {
+            this.dialogueInteractionSystem.update();
+        }
+
         this.collectibleSystem.update();
     }
 }

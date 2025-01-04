@@ -31,5 +31,6 @@ export enum ComponentID {
     MENUITEM = "MenuItem",
     BGIMAGE = "BgImage",
     ICON = "Icon",
-    EVENT = "Event"
+    EVENT = "Event",
+    DIALOGUE = "Dialogue"
 }

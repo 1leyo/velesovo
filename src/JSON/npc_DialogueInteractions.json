@@ -1,0 +1,97 @@
+{
+  "npcs": [
+    {
+      "type": "npc_villager",
+      "interactions": [
+        {
+          "content": "Das Dach ist völlig marode, und der kalte Wind zieht durch jede Ritze. Wenn der Winter kommt, wird es hier drinnen kaum auszuhalten sein. Aber ein wenig Wolle könnte helfen, das Ganze zu flicken und die Kälte draußen zu halten",
+          "isCompleted": false,
+          "condition": null,
+          "reward": null
+        },
+        {
+          "content": "Ah, da bist du ja! Vielen Dank für deine Hilfe! Jetzt muss ich im Winter nicht frieren! Hier ein kleines Dankeschön.",
+          "isCompleted": false,
+          "condition": {
+            "collectibleKey": "collectible_wool",
+            "amountNeeded": 1,
+            "rejectionMessage": "Ah, da bist du ja! Aber die Wolle hast du noch nicht… Langsam wird es wirklich kalt. Neben deinem Haus sind doch so viele Schafe, oder nicht?"
+          },
+          "reward": {
+            "rewardKey": "collectible_potion_health",
+            "amount": 1
+          }
+        }
+      ]
+    },
+    {
+      "type": "npc_fisher",
+      "interactions": [
+        {
+          "content": "Mein Netz ist am Ende. Es ist so trocken und brüchig vom rauen Meerwasser, dass es bald reißt, wenn ich es nicht in frischem Wasser einweiche. Und dann auch noch diese Fische… Die sind wählerischer als meine alte Angelrute! Die besten Würmer gibt’s in feuchten Böden – aber mein Rücken macht das nicht mehr mit. Für ein paar kräftige Würmer springt vielleicht auch ein dicker Fisch für dich raus, sobald ich mit meinem Netz wieder Fischen kann!",
+          "isCompleted": false,
+          "condition": null,
+          "reward": null
+        },
+        {
+          "content": "BEDANKEN FÜRS WASSER. DIALOG SCHREIBEN!",
+          "isCompleted": false,
+          "condition": {
+            "collectibleKey": "collectible_waterbucket",
+            "amountNeeded": 1,
+            "rejectionMessage": "Du weißt doch, wo der Dorfbrunnen ist, oder nicht? Der liegt doch nur einen Katzensprung von deinem Haus entfernt. Los, ein kleiner Spaziergang dorthin wird dir gut tun!"
+          },
+          "reward": null
+        },
+        {
+          "content": "BEDANKEN FÜR DIE WÜRMER UND DEN WASSEREIMER. DIALOG SCHREIBEN!",
+          "isCompleted": false,
+          "condition": {
+            "collectibleKey": "collectible_worms",
+            "amountNeeded": 4,
+            "rejectionMessage": "KEINE WÜRMER. DIALOG SCHREIBEN!"
+          },
+          "reward": {
+            "rewardKey": "collectible_potion_defense",
+            "amount": 1
+          }
+        }
+      ]
+
+    },
+    {
+      "type": "npc_witch",
+      "interactions": [
+        {
+          "content": "Es schmerzt mich, zu wissen, was dir noch bevorsteht… Doch lass´ mich dir helfen. Dafür fehlt mir aber noch eine entscheidende Zutat: das Knochenmehl des ältesten Schädels aus den Tiefen der Erde. Ach ja, und ein paar gute Äste für das Feuer. Bring mir beides und der Trank ist dein, Mila.",
+          "isCompleted": false,
+          "condition": null,
+          "reward": null
+        },
+        {
+          "content": "BEDANKEN SCHÄDEL -- DIALOG SCHREIBEN",
+          "isCompleted": false,
+          "condition": {
+            "collectibleKey": "collectible_skull",
+            "amountNeeded": 1,
+            "rejectionMessage": "Der Schädel ruht im ältesten Grab, ganz tief im Dunkeln. Es tut mir wirklich leid, dir das zuzumuten, doch anders kann ich dir den Trank leider nicht zubereiten."
+          },
+          "reward": null
+        },
+        {
+          "content": "BEDANKEN ÄSTE -- DIALOG SCHREIBEN",
+          "isCompleted": false,
+          "condition": {
+            "collectibleKey": "collectible_branches",
+            "amountNeeded": 10,
+            "rejectionMessage": "Und die Äste für das Feuer? In dem kleinen Wäldchen hier bei meiner Hütte solltest du fündig werden, Kleines."
+          },
+          "reward": {
+            "rewardKey": "collectible_potion_attack",
+            "amount": 1
+          }
+        }
+      ]
+    }
+  ]
+}
