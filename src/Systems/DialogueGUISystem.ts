@@ -7,10 +7,10 @@ import { GUITextComponent } from "../Components/GUITextComponent.ts";
 import { VisibilityComponent } from "../Components/VisibilityComponent.ts";
 import { GUIEvents } from "../Constants/GUIEvents.ts";
 import { BgImageComponent } from "../Components/BgImageComponent.ts";
+import { GUIConstants } from "../Constants/GUIConstants.ts";
 import Text = Phaser.GameObjects.Text;
 import TextStyle = Phaser.Types.GameObjects.Text.TextStyle;
 import Image = Phaser.GameObjects.Image;
-import { GUIConstants } from "../Constants/GUIConstants.ts";
 
 export class DialogueGUISystem {
     private entityManager: EntityManager;
