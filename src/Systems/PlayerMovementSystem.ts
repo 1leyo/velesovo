@@ -99,8 +99,8 @@ export class PlayerMovementSystem {
             const sprite = spriteComponent.sprite;
             sprite.setVelocity(velocityComponent.velocityX, velocityComponent.velocityY);
 
-            positionComponent.x += velocityComponent.velocityX;
-            positionComponent.y += velocityComponent.velocityY;
+            positionComponent.x = sprite.x;
+            positionComponent.y = sprite.y;
         }
     }
 
