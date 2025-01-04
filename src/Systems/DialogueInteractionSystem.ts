@@ -63,7 +63,6 @@ export class DialogueInteractionSystem {
                 if(!currentDialogueInteraction) { throw new Error("No interaction found."); }
 
                 const metCondition = this.checkCondition(currentDialogueInteraction.condition);
-                console.log(metCondition);
 
                 if(metCondition && currentDialogueInteraction.reward == null) {
                     this.setDialogueInteractionCompleted(dialogueComponent.dialogueInteractions);
@@ -80,8 +79,6 @@ export class DialogueInteractionSystem {
 
                 this.isDialogueInteractionActive = false;
 
-                //TODO: Interface wegschalten
-                console.log("Stop...");
                 this.scene.events.emit(GUIEvents.HIDE_TEXT);
             }
         }
@@ -171,17 +168,14 @@ export class DialogueInteractionSystem {
     private showDialogue(dialogueInteractions: DialogueInteraction[], closeUpImage: Image): void {
         for(const interaction of dialogueInteractions) {
             if(!interaction.isCompleted) {
-                console.log("Dialogue start...");
                 this.scene.events.emit(GUIEvents.SHOW_TEXT);
                 this.scene.events.emit(GUIEvents.UPDATE_CLOSEUP, closeUpImage);
 
                 const metCondition = this.checkCondition(interaction.condition);
 
                 if(metCondition) {
-                    console.log(interaction.content);
                     this.scene.events.emit(GUIEvents.DISPLAY_TEXT, interaction.content);
                 } else {
-                    console.log(interaction.condition?.rejectionMessage);
                     this.scene.events.emit(GUIEvents.DISPLAY_TEXT, interaction.condition?.rejectionMessage);
                 }
 
