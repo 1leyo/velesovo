@@ -17,6 +17,7 @@ import { BgSoundComponent } from "../Components/BgSoundComponent.ts";
 import { BgSoundSystem } from "../Systems/BgSoundSystem.ts";
 import { FxSoundManager } from "../Manager/FxSoundManager.ts";
 import { EventComponent } from "../Components/EventComponent.ts";
+import { DialogueGUISystem } from "../Systems/DialogueGUISystem.ts";
 
 export class LightWorldScene extends Phaser.Scene {
     private entityManager: EntityManager;
@@ -43,6 +44,8 @@ export class LightWorldScene extends Phaser.Scene {
 
     private eventEntity: string;
     private eventComponent: EventComponent;
+
+    private dialogueGUISystem: DialogueGUISystem;
 
     constructor() {
         super({ key: "LightWorldScene" });
@@ -101,6 +104,9 @@ export class LightWorldScene extends Phaser.Scene {
         this.eventComponent = eventEntity.components.get(ComponentID.EVENT) as EventComponent;
 
         new FxSoundManager(this, this.eventComponent);
+
+        this.dialogueGUISystem = new DialogueGUISystem(this.entityManager, this);
+        this.dialogueGUISystem.create();
     }
 
     public update(): void {
@@ -112,5 +118,6 @@ export class LightWorldScene extends Phaser.Scene {
         }
 
         this.collectibleSystem.update();
+        this.dialogueGUISystem.update();
     }
 }
