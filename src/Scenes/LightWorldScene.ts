@@ -81,7 +81,7 @@ export class LightWorldScene extends Phaser.Scene {
         this.npcFactory = new NPCFactory(this.entityManager, this);
         this.npcFactory.create();
 
-        this.dialogueInteractionSystem = new DialogueInteractionSystem(this.entityManager);
+        this.dialogueInteractionSystem = new DialogueInteractionSystem(this.entityManager, this);
 
         this.bgSoundEntity = this.entityManager.addEntity();
         this.entityManager.addComponent(this.bgSoundEntity, ComponentID.BGSOUND, new BgSoundComponent("snd_LightWorld"));
