@@ -14,6 +14,7 @@ import { CollectibleComponent } from "../Components/CollectibleComponent.ts";
 import { VisibilityComponent } from "../Components/VisibilityComponent.ts";
 import { CollectibleTypeComponent } from "../Components/CollectibleTypeComponent.ts";
 import { CollectibleType } from "../Constants/CollectibleType.ts";
+import { GUIEvents } from "../Constants/GUIEvents.ts";
 
 export class DialogueInteractionSystem {
     private entityManager: EntityManager;
@@ -76,7 +77,8 @@ export class DialogueInteractionSystem {
                 this.isDialogueInteractionActive = false;
 
                 //TODO: Interface wegschalten
-                console.log("TODO...");
+                console.log("Stop...");
+                this.scene.events.emit(GUIEvents.HIDE_TEXT);
             }
         }
     }
@@ -166,13 +168,16 @@ export class DialogueInteractionSystem {
         for(const interaction of dialogueInteractions) {
             if(!interaction.isCompleted) {
                 console.log("Dialogue start...");
+                this.scene.events.emit(GUIEvents.SHOW_TEXT);
 
                 const metCondition = this.checkCondition(interaction.condition);
 
                 if(metCondition) {
                     console.log(interaction.content);
+                    this.scene.events.emit(GUIEvents.DISPLAY_TEXT, interaction.content);
                 } else {
                     console.log(interaction.condition?.rejectionMessage);
+                    this.scene.events.emit(GUIEvents.DISPLAY_TEXT, interaction.condition?.rejectionMessage);
                 }
 
                 this.isDialogueInteractionActive = true;
