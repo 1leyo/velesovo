@@ -6,20 +6,24 @@ import { PositionComponent } from "../Components/PositionComponent.ts";
 import { GUITextComponent } from "../Components/GUITextComponent.ts";
 import { VisibilityComponent } from "../Components/VisibilityComponent.ts";
 import { GUIEvents } from "../Constants/GUIEvents.ts";
+import { BgImageComponent } from "../Components/BgImageComponent.ts";
 import Text = Phaser.GameObjects.Text;
 import TextStyle = Phaser.Types.GameObjects.Text.TextStyle;
+import Image = Phaser.GameObjects.Image;
 
 export class DialogueGUISystem {
     private entityManager: EntityManager;
     private scene: Phaser.Scene;
     private playerEntity: Entity;
     private textEntity: Entity;
+    private backgroundImage: Image
 
     constructor(entityManager: EntityManager, scene: Phaser.Scene) {
         this.entityManager = entityManager;
         this.scene = scene;
         this.initializePlayerEntity();
         this.initializeTextEntity();
+        this.initializeBackgroundImage();
     }
 
     public update(): void {
@@ -46,6 +50,8 @@ export class DialogueGUISystem {
 
         const positionComponent = new PositionComponent(text.x, text.y);
 
+        const bgImageComponent = new BgImageComponent("dialogue_background_light");
+
         //TODO: GGF mit FALSE starten
         const visibilityComponent = new VisibilityComponent(false);
         text.visible = visibilityComponent.isVisible;
@@ -53,6 +59,7 @@ export class DialogueGUISystem {
         this.entityManager.addComponent(textEntityID, ComponentID.GUI_TEXT, guiTextComponent);
         this.entityManager.addComponent(textEntityID, ComponentID.POSITION, positionComponent);
         this.entityManager.addComponent(textEntityID, ComponentID.VISIBILITY, visibilityComponent);
+        this.entityManager.addComponent(textEntityID, ComponentID.BGIMAGE, bgImageComponent);
 
         const tempEntity = this.entityManager.getEntity(textEntityID);
         if(!tempEntity) { throw new Error("Error when creating GUITextEntity."); }
@@ -69,6 +76,23 @@ export class DialogueGUISystem {
         }
 
         return this.scene.add.text(x, y, content, style);
+    }
+
+    private initializeBackgroundImage(): void {
+        const positionComponent = this.textEntity.components.get(ComponentID.POSITION) as PositionComponent | undefined;
+        if(!positionComponent) { throw new Error("PositionComponent not found"); }
+
+        const bgImageComponent = this.textEntity.components.get(ComponentID.BGIMAGE) as BgImageComponent | undefined;
+        if(!bgImageComponent) { throw new Error("BgImageComponent not found"); }
+
+        const visibilityComponent = this.getVisibilityComponentFromTextEntity();
+
+        const x = positionComponent.x;
+        const y = positionComponent.y;
+        const key = bgImageComponent.imageKey;
+
+        this.backgroundImage = this.scene.add.image(x, y, key);
+        this.backgroundImage.setVisible(visibilityComponent.isVisible);
     }
 
     private initializePlayerEntity(): void {
