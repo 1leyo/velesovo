@@ -91,11 +91,11 @@ export class DialogueGUISystem {
         guiTextComponent.text.text = content;
     }
 
-    private setTextVisibility(visibile: boolean): void {
+    private setTextVisibility(visible: boolean): void {
         const visibilityComponent = this.getVisibilityComponentFromTextEntity();
         const guiTextComponent = this.getGUITextComponentFromTextEntity();
 
-        visibilityComponent.isVisible = visibile;
+        visibilityComponent.isVisible = visible;
         guiTextComponent.text.visible = visibilityComponent.isVisible;
     }
 
