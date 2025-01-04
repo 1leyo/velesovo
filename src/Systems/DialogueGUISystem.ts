@@ -17,7 +17,8 @@ export class DialogueGUISystem {
     private scene: Phaser.Scene;
     private playerEntity: Entity;
     private textEntity: Entity;
-    private backgroundImage: Image
+    private backgroundImage: Image;
+    private closeUpImage: Image | undefined;
 
     constructor(entityManager: EntityManager, scene: Phaser.Scene) {
         this.entityManager = entityManager;
@@ -34,12 +35,17 @@ export class DialogueGUISystem {
             this.setTextVisibility(true);
         });
 
+        this.scene.events.on(GUIEvents.UPDATE_CLOSEUP, (image: Image) => {
+            this.updateCloseUpImage(image);
+        });
+
         this.scene.events.on(GUIEvents.DISPLAY_TEXT, (content: string) => {
             this.updateTextContent(content);
         });
 
         this.scene.events.on(GUIEvents.HIDE_TEXT, () => {
             this.setTextVisibility(false);
+            this.closeUpImage = undefined;
         });
     }
 
@@ -53,7 +59,6 @@ export class DialogueGUISystem {
 
         const bgImageComponent = new BgImageComponent("dialogue_background_light");
 
-        //TODO: GGF mit FALSE starten
         const visibilityComponent = new VisibilityComponent(false);
         text.visible = visibilityComponent.isVisible;
 
@@ -132,6 +137,10 @@ export class DialogueGUISystem {
         guiTextComponent.text.y = textPositionComponent.y + GUIConstants.DIALOGUE_INTERNAL_TEXT_OFFSET_Y;
 
         this.updateBackgroundPosition();
+
+        if(this.closeUpImage) {
+            this.updateCloseUpPosition();
+        }
     }
 
     private updateBackgroundPosition(): void {
@@ -162,6 +171,7 @@ export class DialogueGUISystem {
         guiTextComponent.text.visible = visibilityComponent.isVisible;
 
         this.setBackgroundVisibility();
+        this.setCloseUpVisibility();
     }
 
     private getGUITextComponentFromTextEntity(): GUITextComponent {
@@ -179,5 +189,31 @@ export class DialogueGUISystem {
     private setBackgroundVisibility(): void {
         const visibilityComponent = this.getVisibilityComponentFromTextEntity();
         this.backgroundImage.visible = visibilityComponent.isVisible;
+    }
+
+    private setCloseUpVisibility(): void {
+        const visibilityComponent = this.getVisibilityComponentFromTextEntity();
+        if(this.closeUpImage) {
+            this.closeUpImage.visible = visibilityComponent.isVisible;
+        }
+    }
+
+    private updateCloseUpImage(image: Phaser.GameObjects.Image): void {
+        const visibilityComponent = this.getVisibilityComponentFromTextEntity();
+        this.closeUpImage = image;
+        this.closeUpImage.setScale(0.08);
+        this.closeUpImage.setDepth(GUIConstants.GUI_DEPTH);
+
+        this.closeUpImage.visible = visibilityComponent.isVisible;
+    }
+
+    private updateCloseUpPosition(): void {
+        const textPositionComponent = this.textEntity.components.get(ComponentID.POSITION) as PositionComponent | undefined;
+        if(!textPositionComponent) { throw new Error("TextPositionComponent cannot be found."); }
+
+        if(this.closeUpImage) {
+            this.closeUpImage.x = textPositionComponent.x + GUIConstants.CLOSEUP_IMAGE_OFFSET_X;
+            this.closeUpImage.y = textPositionComponent.y + GUIConstants.CLOSEUP_IMAGE_OFFSET_Y;
+        }
     }
 }
