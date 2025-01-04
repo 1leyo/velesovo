@@ -1,6 +1,7 @@
 export class Constants {
     static readonly ASSET_PATH: string = "assets";
     static readonly COLLECTIBLE_PATH: string = "assets/collectibles";
+    static readonly GUI_DIALOGUE_PATH: string = "assets/gui_dialogue";
     static readonly SPAWN_COORDINATES: { X: number, Y: number } = { X: -2300, Y: 4444 };
     static readonly CAMERA_ZOOM: number = 1.5;
     static readonly MOVEMENT_SPEED: number = 4;

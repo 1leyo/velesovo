@@ -31,6 +31,7 @@ export class PreloadScene extends Phaser.Scene {
         this.load.image("npc_villager", "npc/npc_villager.png");
 
         this.loadCollectibles();
+        this.loadDialogueGUI();
 
         this.load.setPath(Constants.ASSET_PATH);
         this.load.spritesheet("mila_back", "mila_walkcycle_back.png",
@@ -89,5 +90,11 @@ export class PreloadScene extends Phaser.Scene {
         this.load.image("collectible_waterbucket", "waterbucket.png");
         this.load.image("collectible_wool", "wool.png");
         this.load.image("collectible_worms", "worms.png");
+    }
+
+    private loadDialogueGUI(): void {
+        this.load.setPath(Constants.GUI_DIALOGUE_PATH);
+        this.load.image("dialogue_background_dark", "dialogue_background_dark.png");
+        this.load.image("dialogue_background_light", "dialogue_background_light.png");
     }
 }
