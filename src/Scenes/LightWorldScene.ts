@@ -106,7 +106,6 @@ export class LightWorldScene extends Phaser.Scene {
         new FxSoundManager(this, this.eventComponent);
 
         this.dialogueGUISystem = new DialogueGUISystem(this.entityManager, this);
-        this.dialogueGUISystem.create();
     }
 
     public update(): void {
