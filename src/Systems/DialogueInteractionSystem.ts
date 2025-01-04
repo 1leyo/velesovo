@@ -6,18 +6,31 @@ import { DialogueInteractionComponent } from "../Components/DialogueInteractionC
 import { Constants } from "../Constants/Constants.ts";
 import { DialogueInteraction } from "../Data/DialogueInteraction.ts";
 import { Entity } from "../Entity/Entity.ts";
+import { DialogueInteractionCondition } from "../Data/DialogueInteractionCondition.ts";
+import { InventoryHelper } from "../Helper/InventoryHelper.ts";
+import { InventoryComponent } from "../Components/InventoryComponent.ts";
+import { DialogueInteractionReward } from "../Data/DialogueInteractionReward.ts";
+import { CollectibleComponent } from "../Components/CollectibleComponent.ts";
+import { VisibilityComponent } from "../Components/VisibilityComponent.ts";
+import { CollectibleTypeComponent } from "../Components/CollectibleTypeComponent.ts";
+import { CollectibleType } from "../Constants/CollectibleType.ts";
 
 export class DialogueInteractionSystem {
     private entityManager: EntityManager;
+    private scene: Phaser.Scene;
     private isDialogueInteractionActive: boolean;
 
     private npcEntities: Entity[];
     private playerEntity: Entity;
 
-    constructor(entityManager: EntityManager) {
+    private inventoryHelper: InventoryHelper;
+
+    constructor(entityManager: EntityManager, scene: Phaser.Scene) {
         this.entityManager = entityManager;
         this.isDialogueInteractionActive = false;
+        this.scene = scene;
         this.initializeEntityReferences();
+        this.initializeInventoryHelper();
     }
 
     public update(): void {
@@ -39,17 +52,82 @@ export class DialogueInteractionSystem {
             if(!dialogueComponent) { throw new Error("Dialogue component not found"); }
 
             if(this.isClose(spriteComponent, playerSpriteComponent) && !this.isDialogueInteractionActive) {
-                //TODO: Interaktion behandeln
-
                 this.showDialogue(dialogueComponent.dialogueInteractions);
             } else if(this.isClose(spriteComponent, playerSpriteComponent) && this.isDialogueInteractionActive) {
-                //TODO: Interface wegschalten
-                console.log("TODO...")
+                const currentDialogueInteraction = this.getCurrentDialogueInteraction(dialogueComponent.dialogueInteractions);
+                if(!currentDialogueInteraction) { throw new Error("No interaction found."); }
 
-                this.setDialogueInteractionCompleted (dialogueComponent.dialogueInteractions);
+                const metCondition = this.checkCondition(currentDialogueInteraction.condition);
+                console.log(metCondition);
+
+                if(metCondition && currentDialogueInteraction.reward == null) {
+                    this.setDialogueInteractionCompleted(dialogueComponent.dialogueInteractions);
+                }
+
+                if(metCondition && currentDialogueInteraction.condition) {
+                    this.removeConditionItemsFromInventory(currentDialogueInteraction.condition);
+                }
+
+                if(metCondition && currentDialogueInteraction.reward) {
+                    this.moveRewardToInventory(currentDialogueInteraction.reward);
+                    this.setDialogueInteractionCompleted(dialogueComponent.dialogueInteractions);
+                }
 
                 this.isDialogueInteractionActive = false;
+
+                //TODO: Interface wegschalten
+                console.log("TODO...");
             }
+        }
+    }
+
+    private checkCondition(condition: DialogueInteractionCondition | null): boolean {
+        if(condition === null) { return true; }
+        const collectibleKey = condition.collectibleKey;
+        const amountNeeded = condition.amountNeeded;
+
+        const amountInInventory = this.inventoryHelper.getCollectibleCountByKey(collectibleKey);
+
+        return amountInInventory >= amountNeeded;
+    }
+
+    private initializeInventoryHelper(): void {
+        const inventoryComponent = this.playerEntity.components.get(ComponentID.INVENTORY) as InventoryComponent | undefined;
+        if(!inventoryComponent) { throw new Error("InventoryComponent not found"); }
+
+        this.inventoryHelper = new InventoryHelper(inventoryComponent);
+    }
+
+    private removeConditionItemsFromInventory(condition: DialogueInteractionCondition): void {
+        const amount = condition.amountNeeded;
+        const type = condition.collectibleKey;
+
+        this.inventoryHelper.removeEntitiesOfType(type, amount);
+    }
+
+    private moveRewardToInventory(reward: DialogueInteractionReward): void {
+        const inventoryComponent = this.playerEntity.components.get(ComponentID.INVENTORY) as InventoryComponent | undefined;
+        if(!inventoryComponent) { throw new Error("InventoryComponent not found"); }
+
+        for(let i = 0; i < reward.amount; i++) {
+            const rewardEntityID = this.entityManager.addEntity();
+            const entity = this.entityManager.getEntity(rewardEntityID)!;
+
+            const sprite = this.scene.matter.add.sprite(0, 0, reward.rewardKey);
+            const spriteComponent = new SpriteComponent(sprite);
+            this.scene.matter.world.remove(sprite);
+
+            const collectibleComponent = new CollectibleComponent(true);
+            const visibilityComponent = new VisibilityComponent(false);
+            const typeComponent = new CollectibleTypeComponent(CollectibleType.POTION);
+
+            this.entityManager.addComponent(rewardEntityID, ComponentID.COLLECTIBLE_TYPE, typeComponent);
+            this.entityManager.addComponent(rewardEntityID, ComponentID.COLLECTIBLE, collectibleComponent);
+            this.entityManager.addComponent(rewardEntityID, ComponentID.SPRITE, spriteComponent);
+            this.entityManager.addComponent(rewardEntityID, ComponentID.VISIBILITY, visibilityComponent);
+
+            inventoryComponent.inventory.set(rewardEntityID, entity);
+            console.log(inventoryComponent.inventory);
         }
     }
 
@@ -85,10 +163,18 @@ export class DialogueInteractionSystem {
     }
 
     private showDialogue(dialogueInteractions: DialogueInteraction[]): void {
-        for(const dialogue of dialogueInteractions) {
-            if(!dialogue.isCompleted) {
+        for(const interaction of dialogueInteractions) {
+            if(!interaction.isCompleted) {
                 console.log("Dialogue start...");
-                console.log(dialogue.content);
+
+                const metCondition = this.checkCondition(interaction.condition);
+
+                if(metCondition) {
+                    console.log(interaction.content);
+                } else {
+                    console.log(interaction.condition?.rejectionMessage);
+                }
+
                 this.isDialogueInteractionActive = true;
                 return;
             }
@@ -107,6 +193,14 @@ export class DialogueInteractionSystem {
         }
 
         return false;
+    }
+
+    private getCurrentDialogueInteraction(dialogueInteractions: DialogueInteraction[]): DialogueInteraction  | undefined {
+        for(const dialogue of dialogueInteractions) {
+            if(!dialogue.isCompleted) {
+                return dialogue;
+            }
+        }
     }
 }
 
