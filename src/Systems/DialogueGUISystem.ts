@@ -10,6 +10,7 @@ import { BgImageComponent } from "../Components/BgImageComponent.ts";
 import Text = Phaser.GameObjects.Text;
 import TextStyle = Phaser.Types.GameObjects.Text.TextStyle;
 import Image = Phaser.GameObjects.Image;
+import { GUIConstants } from "../Constants/GUIConstants.ts";
 
 export class DialogueGUISystem {
     private entityManager: EntityManager;
@@ -72,10 +73,18 @@ export class DialogueGUISystem {
         const x = Constants.SPAWN_COORDINATES.X;
         const y = Constants.SPAWN_COORDINATES.Y;
         const style: TextStyle = {
-            color: "#409023"
+            color: "#000000",
+            wordWrap: {
+                width: 1100,
+                useAdvancedWrap: true
+            },
+            fontFamily: "Gurmukhi",
+            fontSize: "16px"
         }
+        const text = this.scene.add.text(x, y, content, style);
+        text.setDepth(GUIConstants.GUI_DEPTH);
 
-        return this.scene.add.text(x, y, content, style);
+        return text;
     }
 
     private initializeBackgroundImage(): void {
@@ -93,6 +102,7 @@ export class DialogueGUISystem {
 
         this.backgroundImage = this.scene.add.image(x, y, key);
         this.backgroundImage.setVisible(visibilityComponent.isVisible);
+        this.backgroundImage.setDepth(GUIConstants.GUI_DEPTH - 1);
     }
 
     private initializePlayerEntity(): void {
@@ -115,10 +125,27 @@ export class DialogueGUISystem {
 
         const guiTextComponent = this.getGUITextComponentFromTextEntity();
 
-        guiTextComponent.text.x = playerPositionComponent.x;
-        guiTextComponent.text.y = playerPositionComponent.y;
-        textPositionComponent.x = guiTextComponent.text.x;
-        textPositionComponent.y = guiTextComponent.text.y;
+        textPositionComponent.x = playerPositionComponent.x;
+        textPositionComponent.y = playerPositionComponent.y + GUIConstants.DIALOGUE_GUI_OFFSET_Y;
+
+        guiTextComponent.text.x = textPositionComponent.x + GUIConstants.DIALOGUE_INTERNAL_TEXT_OFFSET_X;
+        guiTextComponent.text.y = textPositionComponent.y + GUIConstants.DIALOGUE_INTERNAL_TEXT_OFFSET_Y;
+
+        this.updateBackgroundPosition();
+    }
+
+    private updateBackgroundPosition(): void {
+        const textPositionComponent = this.textEntity.components.get(ComponentID.POSITION) as PositionComponent | undefined;
+        if(!textPositionComponent) { throw new Error("TextPositionComponent cannot be found."); }
+
+        this.backgroundImage.x = textPositionComponent.x;
+        this.backgroundImage.y = textPositionComponent.y + GUIConstants.DIALOGUE_GUI_BACKGROUND_OFFSET_Y;
+
+        this.updateBackgroundSize();
+    }
+
+    private updateBackgroundSize(): void {
+        this.backgroundImage.setScale(0.72);
     }
 
     private updateTextContent(content: string): void {
@@ -133,6 +160,8 @@ export class DialogueGUISystem {
 
         visibilityComponent.isVisible = visible;
         guiTextComponent.text.visible = visibilityComponent.isVisible;
+
+        this.setBackgroundVisibility();
     }
 
     private getGUITextComponentFromTextEntity(): GUITextComponent {
@@ -145,5 +174,10 @@ export class DialogueGUISystem {
         const component = this.textEntity.components.get(ComponentID.VISIBILITY) as VisibilityComponent | undefined;
         if(!component) { throw new Error("VisibilityComponent cannot be found."); }
         return component;
+    }
+
+    private setBackgroundVisibility(): void {
+        const visibilityComponent = this.getVisibilityComponentFromTextEntity();
+        this.backgroundImage.visible = visibilityComponent.isVisible;
     }
 }
