@@ -32,5 +32,7 @@ export enum ComponentID {
     BGIMAGE = "BgImage",
     ICON = "Icon",
     EVENT = "Event",
-    DIALOGUE = "Dialogue"
+    DIALOGUE = "Dialogue",
+    GUI_TEXT = "GUIText",
+    IMAGE = "Image"
 }

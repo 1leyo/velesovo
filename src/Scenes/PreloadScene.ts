@@ -26,11 +26,9 @@ export class PreloadScene extends Phaser.Scene {
         this.load.tilemapTiledJSON("map", "map/map.json");
         this.load.image("tiles", "map/spritesheetv6.png");
 
-        this.load.image("npc_witch", "npc/npc_witch.png");
-        this.load.image("npc_fisher", "npc/npc_fisher.png");
-        this.load.image("npc_villager", "npc/npc_villager.png");
-
+        this.loadNPCs();
         this.loadCollectibles();
+        this.loadDialogueGUI();
 
         this.load.setPath(Constants.ASSET_PATH);
         this.load.spritesheet("mila_back", "mila_walkcycle_back.png",
@@ -89,5 +87,23 @@ export class PreloadScene extends Phaser.Scene {
         this.load.image("collectible_waterbucket", "waterbucket.png");
         this.load.image("collectible_wool", "wool.png");
         this.load.image("collectible_worms", "worms.png");
+    }
+
+    private loadDialogueGUI(): void {
+        this.load.setPath(Constants.GUI_DIALOGUE_PATH);
+        this.load.image("dialogue_background_dark", "dialogue_background_dark.png");
+        this.load.image("dialogue_background_light", "dialogue_background_light.png");
+    }
+
+    private loadNPCs(): void {
+        this.load.setPath(Constants.NPC_PATH);
+        this.load.image("npc_witch", "npc_witch.png");
+        this.load.image("npc_fisher", "npc_fisher.png");
+        this.load.image("npc_villager", "npc_villager.png");
+
+        this.load.setPath(Constants.NPC_CLOSEUP_PATH);
+        this.load.image("npc_witch_closeup", "npc_witch_closeup.png");
+        this.load.image("npc_fisher_closeup", "npc_fisher_closeup.png");
+        this.load.image("npc_villager_closeup", "npc_villager_closeup.png");
     }
 }

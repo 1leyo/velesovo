@@ -14,6 +14,9 @@ import { CollectibleComponent } from "../Components/CollectibleComponent.ts";
 import { VisibilityComponent } from "../Components/VisibilityComponent.ts";
 import { CollectibleTypeComponent } from "../Components/CollectibleTypeComponent.ts";
 import { CollectibleType } from "../Constants/CollectibleType.ts";
+import { GUIEvents } from "../Constants/GUIEvents.ts";
+import { ImageComponent } from "../Components/ImageComponent.ts";
+import Image = Phaser.GameObjects.Image;
 
 export class DialogueInteractionSystem {
     private entityManager: EntityManager;
@@ -47,18 +50,19 @@ export class DialogueInteractionSystem {
         for(const entity of this.npcEntities) {
             const spriteComponent = entity.components.get(ComponentID.SPRITE) as SpriteComponent | undefined;
             const dialogueComponent = entity.components.get(ComponentID.DIALOGUE) as DialogueInteractionComponent | undefined;
+            const imageComponent = entity.components.get(ComponentID.IMAGE) as ImageComponent | undefined;
 
             if(!spriteComponent) { throw new Error("Sprite component not found"); }
             if(!dialogueComponent) { throw new Error("Dialogue component not found"); }
+            if(!imageComponent) { throw new Error("Image component not found"); }
 
             if(this.isClose(spriteComponent, playerSpriteComponent) && !this.isDialogueInteractionActive) {
-                this.showDialogue(dialogueComponent.dialogueInteractions);
+                this.showDialogue(dialogueComponent.dialogueInteractions, imageComponent.image);
             } else if(this.isClose(spriteComponent, playerSpriteComponent) && this.isDialogueInteractionActive) {
                 const currentDialogueInteraction = this.getCurrentDialogueInteraction(dialogueComponent.dialogueInteractions);
                 if(!currentDialogueInteraction) { throw new Error("No interaction found."); }
 
                 const metCondition = this.checkCondition(currentDialogueInteraction.condition);
-                console.log(metCondition);
 
                 if(metCondition && currentDialogueInteraction.reward == null) {
                     this.setDialogueInteractionCompleted(dialogueComponent.dialogueInteractions);
@@ -75,8 +79,7 @@ export class DialogueInteractionSystem {
 
                 this.isDialogueInteractionActive = false;
 
-                //TODO: Interface wegschalten
-                console.log("TODO...");
+                this.scene.events.emit(GUIEvents.HIDE_TEXT);
             }
         }
     }
@@ -162,17 +165,18 @@ export class DialogueInteractionSystem {
         }
     }
 
-    private showDialogue(dialogueInteractions: DialogueInteraction[]): void {
+    private showDialogue(dialogueInteractions: DialogueInteraction[], closeUpImage: Image): void {
         for(const interaction of dialogueInteractions) {
             if(!interaction.isCompleted) {
-                console.log("Dialogue start...");
+                this.scene.events.emit(GUIEvents.SHOW_TEXT);
+                this.scene.events.emit(GUIEvents.UPDATE_CLOSEUP, closeUpImage);
 
                 const metCondition = this.checkCondition(interaction.condition);
 
                 if(metCondition) {
-                    console.log(interaction.content);
+                    this.scene.events.emit(GUIEvents.DISPLAY_TEXT, interaction.content);
                 } else {
-                    console.log(interaction.condition?.rejectionMessage);
+                    this.scene.events.emit(GUIEvents.DISPLAY_TEXT, interaction.condition?.rejectionMessage);
                 }
 
                 this.isDialogueInteractionActive = true;
