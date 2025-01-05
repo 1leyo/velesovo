@@ -12,6 +12,13 @@ import Text = Phaser.GameObjects.Text;
 import TextStyle = Phaser.Types.GameObjects.Text.TextStyle;
 import Image = Phaser.GameObjects.Image;
 
+/**
+ * Handles the graphical user interface (GUI) for dialogue interactions in the game.
+ *
+ * The `DialogueGUISystem` manages the visual components related to dialogues,
+ * such as displaying and positioning text, handling background images,
+ * and managing close-up images during interactions with the player.
+ */
 export class DialogueGUISystem {
     private entityManager: EntityManager;
     private scene: Phaser.Scene;
@@ -20,35 +27,45 @@ export class DialogueGUISystem {
     private backgroundImage: Image;
     private closeUpImage: Image | undefined;
 
+    /**
+     * Creates a new instance of the `DialogueGUISystem`.
+     *
+     * Initializes the system by setting up the player entity, text entity, background image,
+     * and event subscriptions for various GUI events.
+     *
+     * @param {EntityManager} entityManager - The entity manager responsible for managing entities and their components.
+     * @param {Phaser.Scene} scene - The current scene in the game where the GUI elements will be displayed.
+     */
     constructor(entityManager: EntityManager, scene: Phaser.Scene) {
         this.entityManager = entityManager;
         this.scene = scene;
         this.initializePlayerEntity();
         this.initializeTextEntity();
         this.initializeBackgroundImage();
+        this.initializeEventSubscriptions();
     }
 
-    public update(): void {
-        this.updateTextPosition();
+    /**
+     * Initializes the player entity by fetching it from the entity manager.
+     *
+     * The player entity is expected to have the `INPUT`, `INVENTORY`, `VELOCITY`, and `SPRITE` components.
+     *
+     * @throws {Error} If the player entity cannot be found.
+     */
+    private initializePlayerEntity(): void {
+        this.playerEntity = this.entityManager.getEntitiesWithComponents([
+            ComponentID.INPUT,
+            ComponentID.INVENTORY,
+            ComponentID.VELOCITY,
+            ComponentID.SPRITE
+        ])[0];
 
-        this.scene.events.on(GUIEvents.SHOW_TEXT, () => {
-            this.setTextVisibility(true);
-        });
-
-        this.scene.events.on(GUIEvents.UPDATE_CLOSEUP, (image: Image) => {
-            this.updateCloseUpImage(image);
-        });
-
-        this.scene.events.on(GUIEvents.DISPLAY_TEXT, (content: string) => {
-            this.updateTextContent(content);
-        });
-
-        this.scene.events.on(GUIEvents.HIDE_TEXT, () => {
-            this.setTextVisibility(false);
-            this.closeUpImage = undefined;
-        });
+        if(!this.playerEntity) { throw new Error("PlayerEntity cannot be found."); }
     }
 
+    /**
+     * Initializes the text entity, including its text component, position, visibility, and background image.
+     */
     private initializeTextEntity(): void {
         const textEntityID = this.entityManager.addEntity();
 
@@ -73,6 +90,185 @@ export class DialogueGUISystem {
         this.textEntity = tempEntity;
     }
 
+    /**
+     * Initializes the background image for the dialogue GUI.
+     *
+     * Sets the background image position based on the position of the text entity.
+     * Also ensures the background image is visible according to the visibility component.
+     */
+    private initializeBackgroundImage(): void {
+        const positionComponent = this.getPositionComponentFromTextEntity();
+
+        const bgImageComponent = this.textEntity.components.get(ComponentID.BGIMAGE) as BgImageComponent | undefined;
+        if(!bgImageComponent) { throw new Error("BgImageComponent not found"); }
+
+        const visibilityComponent = this.getVisibilityComponentFromTextEntity();
+
+        const x = positionComponent.x;
+        const y = positionComponent.y;
+        const key = bgImageComponent.imageKey;
+
+        this.backgroundImage = this.scene.add.image(x, y, key);
+        this.backgroundImage.setVisible(visibilityComponent.isVisible);
+        this.backgroundImage.setDepth(GUIConstants.GUI_DEPTH - 1);
+    }
+
+    /**
+     * Initializes event subscriptions for various GUI events.
+     *
+     * Listens for the following GUIEvents:
+     * - `SHOW_TEXT`: Sets the text visibility to true.
+     * - `UPDATE_CLOSEUP`: Updates the close-up image.
+     * - `DISPLAY_TEXT`: Updates the displayed text content.
+     * - `HIDE_TEXT`: Hides the text and resets the close-up image.
+     */
+    private initializeEventSubscriptions(): void {
+        this.scene.events.on(GUIEvents.SHOW_TEXT, () => {
+            this.setTextVisibility(true);
+        });
+
+        this.scene.events.on(GUIEvents.UPDATE_CLOSEUP, (image: Image) => {
+            this.updateCloseUpImage(image);
+        });
+
+        this.scene.events.on(GUIEvents.DISPLAY_TEXT, (content: string) => {
+            this.updateTextContent(content);
+        });
+
+        this.scene.events.on(GUIEvents.HIDE_TEXT, () => {
+            this.setTextVisibility(false);
+            this.closeUpImage = undefined;
+        });
+    }
+
+    /**
+     * Synchronizes the GUI position to ensure proper positioning.
+     */
+    public update(): void {
+        this.updateTextPosition();
+    }
+
+    /**
+     * Updates the position of the text and background elements based on the player's position.
+     * Also updates the position of the close-up image, if it exists.
+     */
+    private updateTextPosition(): void {
+        const playerPositionComponent = this.playerEntity.components.get(ComponentID.POSITION) as PositionComponent | undefined;
+        if(!playerPositionComponent) { throw new Error("PositionComponent cannot be found."); }
+
+        const textPositionComponent = this.getPositionComponentFromTextEntity();
+        const guiTextComponent = this.getGUITextComponentFromTextEntity();
+
+        textPositionComponent.x = playerPositionComponent.x;
+        textPositionComponent.y = playerPositionComponent.y + GUIConstants.DIALOGUE_GUI_OFFSET_Y;
+
+        guiTextComponent.text.x = textPositionComponent.x + GUIConstants.DIALOGUE_INTERNAL_TEXT_OFFSET_X;
+        guiTextComponent.text.y = textPositionComponent.y + GUIConstants.DIALOGUE_INTERNAL_TEXT_OFFSET_Y;
+
+        this.updateBackgroundPosition();
+
+        if(this.closeUpImage) {
+            this.updateCloseUpPosition();
+        }
+    }
+
+    /**
+     * Updates the position of the background image.
+     *
+     * The background image is positioned based on the text entity's position, with an additional offset for the background.
+     */
+    private updateBackgroundPosition(): void {
+        const textPositionComponent = this.getPositionComponentFromTextEntity();
+
+        this.backgroundImage.x = textPositionComponent.x;
+        this.backgroundImage.y = textPositionComponent.y + GUIConstants.DIALOGUE_GUI_BACKGROUND_OFFSET_Y;
+
+        this.updateBackgroundSize();
+    }
+
+    /**
+     * Adjusts the scale of the background image.
+     */
+    private updateBackgroundSize(): void {
+        this.backgroundImage.setScale(0.72);
+    }
+
+    /**
+     * Updates the content of the displayed text.
+     *
+     * @param {string} content - The new content to display in the text element.
+     */
+    private updateTextContent(content: string): void {
+        const guiTextComponent = this.getGUITextComponentFromTextEntity();
+
+        guiTextComponent.text.text = content;
+    }
+
+    /**
+     * Sets the visibility of the text and associated GUI elements.
+     *
+     * @param {boolean} visible - Whether to make the text and associated elements visible or not.
+     */
+    private setTextVisibility(visible: boolean): void {
+        const visibilityComponent = this.getVisibilityComponentFromTextEntity();
+        const guiTextComponent = this.getGUITextComponentFromTextEntity();
+
+        visibilityComponent.isVisible = visible;
+        guiTextComponent.text.visible = visibilityComponent.isVisible;
+
+        this.setBackgroundVisibility();
+        this.setCloseUpVisibility();
+    }
+
+    /**
+     * Synchronizes the visibility of the background image to the visibility of the text entity.
+     */
+    private setBackgroundVisibility(): void {
+        const visibilityComponent = this.getVisibilityComponentFromTextEntity();
+        this.backgroundImage.visible = visibilityComponent.isVisible;
+    }
+
+    /**
+     * Synchronizes the visibility of the close-up image to the visibility of the text entity.
+     */
+    private setCloseUpVisibility(): void {
+        const visibilityComponent = this.getVisibilityComponentFromTextEntity();
+        if(this.closeUpImage) {
+            this.closeUpImage.visible = visibilityComponent.isVisible;
+        }
+    }
+
+    /**
+     * Updates the close-up image displayed in the dialogue.
+     *
+     * @param {Phaser.GameObjects.Image} image - The new close-up image to display.
+     */
+    private updateCloseUpImage(image: Phaser.GameObjects.Image): void {
+        const visibilityComponent = this.getVisibilityComponentFromTextEntity();
+        this.closeUpImage = image;
+        this.closeUpImage.setScale(0.08);
+        this.closeUpImage.setDepth(GUIConstants.GUI_DEPTH);
+
+        this.closeUpImage.visible = visibilityComponent.isVisible;
+    }
+
+    /**
+     * Updates the position of the close-up image, ensuring it is positioned relative to the text entity.
+     */
+    private updateCloseUpPosition(): void {
+        const textPositionComponent = this.getPositionComponentFromTextEntity();
+
+        if(this.closeUpImage) {
+            this.closeUpImage.x = textPositionComponent.x + GUIConstants.CLOSEUP_IMAGE_OFFSET_X;
+            this.closeUpImage.y = textPositionComponent.y + GUIConstants.CLOSEUP_IMAGE_OFFSET_Y;
+        }
+    }
+
+    /**
+     * Creates a Phaser text object with a default message and style.
+     *
+     * @returns {Phaser.GameObjects.Text} The Phaser text object created with default content and style.
+     */
     private makeText(): Text {
         const content = "Empty Starter Text";
         const x = Constants.SPAWN_COORDINATES.X;
@@ -92,128 +288,33 @@ export class DialogueGUISystem {
         return text;
     }
 
-    private initializeBackgroundImage(): void {
-        const positionComponent = this.textEntity.components.get(ComponentID.POSITION) as PositionComponent | undefined;
-        if(!positionComponent) { throw new Error("PositionComponent not found"); }
-
-        const bgImageComponent = this.textEntity.components.get(ComponentID.BGIMAGE) as BgImageComponent | undefined;
-        if(!bgImageComponent) { throw new Error("BgImageComponent not found"); }
-
-        const visibilityComponent = this.getVisibilityComponentFromTextEntity();
-
-        const x = positionComponent.x;
-        const y = positionComponent.y;
-        const key = bgImageComponent.imageKey;
-
-        this.backgroundImage = this.scene.add.image(x, y, key);
-        this.backgroundImage.setVisible(visibilityComponent.isVisible);
-        this.backgroundImage.setDepth(GUIConstants.GUI_DEPTH - 1);
-    }
-
-    private initializePlayerEntity(): void {
-        this.playerEntity = this.entityManager.getEntitiesWithComponents([
-            ComponentID.INPUT,
-            ComponentID.INVENTORY,
-            ComponentID.VELOCITY,
-            ComponentID.SPRITE
-        ])[0];
-
-        if(!this.playerEntity) { throw new Error("PlayerEntity cannot be found."); }
-    }
-
-    private updateTextPosition(): void {
-        const playerPositionComponent = this.playerEntity.components.get(ComponentID.POSITION) as PositionComponent | undefined;
-        if(!playerPositionComponent) { throw new Error("PositionComponent cannot be found."); }
-
-        const textPositionComponent = this.textEntity.components.get(ComponentID.POSITION) as PositionComponent | undefined;
-        if(!textPositionComponent) { throw new Error("TextPositionComponent cannot be found."); }
-
-        const guiTextComponent = this.getGUITextComponentFromTextEntity();
-
-        textPositionComponent.x = playerPositionComponent.x;
-        textPositionComponent.y = playerPositionComponent.y + GUIConstants.DIALOGUE_GUI_OFFSET_Y;
-
-        guiTextComponent.text.x = textPositionComponent.x + GUIConstants.DIALOGUE_INTERNAL_TEXT_OFFSET_X;
-        guiTextComponent.text.y = textPositionComponent.y + GUIConstants.DIALOGUE_INTERNAL_TEXT_OFFSET_Y;
-
-        this.updateBackgroundPosition();
-
-        if(this.closeUpImage) {
-            this.updateCloseUpPosition();
-        }
-    }
-
-    private updateBackgroundPosition(): void {
-        const textPositionComponent = this.textEntity.components.get(ComponentID.POSITION) as PositionComponent | undefined;
-        if(!textPositionComponent) { throw new Error("TextPositionComponent cannot be found."); }
-
-        this.backgroundImage.x = textPositionComponent.x;
-        this.backgroundImage.y = textPositionComponent.y + GUIConstants.DIALOGUE_GUI_BACKGROUND_OFFSET_Y;
-
-        this.updateBackgroundSize();
-    }
-
-    private updateBackgroundSize(): void {
-        this.backgroundImage.setScale(0.72);
-    }
-
-    private updateTextContent(content: string): void {
-        const guiTextComponent = this.getGUITextComponentFromTextEntity();
-
-        guiTextComponent.text.text = content;
-    }
-
-    private setTextVisibility(visible: boolean): void {
-        const visibilityComponent = this.getVisibilityComponentFromTextEntity();
-        const guiTextComponent = this.getGUITextComponentFromTextEntity();
-
-        visibilityComponent.isVisible = visible;
-        guiTextComponent.text.visible = visibilityComponent.isVisible;
-
-        this.setBackgroundVisibility();
-        this.setCloseUpVisibility();
-    }
-
+    /**
+     * Retrieves the `GUITextComponent` from the text entity.
+     *
+     * @returns {GUITextComponent} The `GUITextComponent` associated with the text entity.
+     * @throws {Error} If the `GUITextComponent` cannot be found.
+     */
     private getGUITextComponentFromTextEntity(): GUITextComponent {
         const component = this.textEntity.components.get(ComponentID.GUI_TEXT) as GUITextComponent | undefined;
         if(!component) { throw new Error("GUITextComponent cannot be found."); }
         return component;
     }
 
+    /**
+     * Retrieves the `VisibilityComponent` from the text entity.
+     *
+     * @returns {VisibilityComponent} The `VisibilityComponent` associated with the text entity.
+     * @throws {Error} If the `VisibilityComponent` cannot be found.
+     */
     private getVisibilityComponentFromTextEntity(): VisibilityComponent {
         const component = this.textEntity.components.get(ComponentID.VISIBILITY) as VisibilityComponent | undefined;
         if(!component) { throw new Error("VisibilityComponent cannot be found."); }
         return component;
     }
 
-    private setBackgroundVisibility(): void {
-        const visibilityComponent = this.getVisibilityComponentFromTextEntity();
-        this.backgroundImage.visible = visibilityComponent.isVisible;
-    }
-
-    private setCloseUpVisibility(): void {
-        const visibilityComponent = this.getVisibilityComponentFromTextEntity();
-        if(this.closeUpImage) {
-            this.closeUpImage.visible = visibilityComponent.isVisible;
-        }
-    }
-
-    private updateCloseUpImage(image: Phaser.GameObjects.Image): void {
-        const visibilityComponent = this.getVisibilityComponentFromTextEntity();
-        this.closeUpImage = image;
-        this.closeUpImage.setScale(0.08);
-        this.closeUpImage.setDepth(GUIConstants.GUI_DEPTH);
-
-        this.closeUpImage.visible = visibilityComponent.isVisible;
-    }
-
-    private updateCloseUpPosition(): void {
-        const textPositionComponent = this.textEntity.components.get(ComponentID.POSITION) as PositionComponent | undefined;
-        if(!textPositionComponent) { throw new Error("TextPositionComponent cannot be found."); }
-
-        if(this.closeUpImage) {
-            this.closeUpImage.x = textPositionComponent.x + GUIConstants.CLOSEUP_IMAGE_OFFSET_X;
-            this.closeUpImage.y = textPositionComponent.y + GUIConstants.CLOSEUP_IMAGE_OFFSET_Y;
-        }
+    private getPositionComponentFromTextEntity(): PositionComponent {
+        const component = this.textEntity.components.get(ComponentID.POSITION) as PositionComponent | undefined;
+        if(!component) { throw new Error("PositionComponent cannot be found."); }
+        return component;
     }
 }

@@ -8,19 +8,33 @@ import { Constants } from "../Constants/Constants.ts";
 import { InventoryComponent } from "../Components/InventoryComponent.ts";
 import { VisibilityComponent } from "../Components/VisibilityComponent.ts";
 
+/**
+ * Manages the collection of items in the game, handling player interaction with collectible objects.
+ *
+ * The `CollectibleSystem` listens for player input and determines if the player is close enough to collect an item.
+ * It then moves the collected item to the player's inventory and updates the visibility of the item.
+ */
 export class CollectibleSystem {
     private entityManager: EntityManager;
     private scene: Phaser.Scene;
 
+    /**
+     * Creates a new instance of the `CollectibleSystem`.
+     *
+     * @param {EntityManager} entityManager - The entity manager responsible for managing entities and their components.
+     * @param {Phaser.Scene} scene - The current scene in the game where the collectibles and player interactions are handled.
+     */
     constructor(entityManager: EntityManager, scene: Phaser.Scene) {
         this.entityManager = entityManager;
         this.scene = scene;
     }
 
-    public create() {
-        console.log("This is a placeholder so there is no errors. This will be removed soon!")
-    }
-
+    /**
+     * Updates the state of the `CollectibleSystem`, checking for player input and handling collectible interaction.
+     *
+     * The method checks if the player is within range of any collectibles and processes the collection by
+     * moving the item to the player's inventory and hiding it from the world.
+     */
     public update(): void {
         const playerEntities = this.entityManager.getEntitiesWithComponent(ComponentID.INPUT);
         const collectibleEntities = this.entityManager.getEntitiesWithComponent(ComponentID.COLLECTIBLE);
@@ -69,6 +83,11 @@ export class CollectibleSystem {
         });
     }
 
+    /**
+     * Handles the collected item by marking it as picked up and hiding its sprite from the world.
+     *
+     * @param {Entity} entity - The entity representing the collectible item.
+     */
     private handleCollectibleEntity(entity: Entity): void {
         const collectibleComponent = entity.components.get(ComponentID.COLLECTIBLE) as CollectibleComponent | undefined;
         if(!collectibleComponent) { throw new Error("Collectible component does not exist."); }
@@ -88,6 +107,12 @@ export class CollectibleSystem {
         this.scene.matter.world.remove(spriteComponent.sprite);
     }
 
+    /**
+     * Moves the collected item to the player's inventory.
+     *
+     * @param {Entity} collectibleEntity - The entity representing the collectible item.
+     * @param {Entity} playerEntity - The entity representing the player who is collecting the item.
+     */
     private moveToInventory(collectibleEntity: Entity, playerEntity: Entity): void {
         const inventoryComponent = playerEntity.components.get(ComponentID.INVENTORY) as InventoryComponent | undefined;
 
