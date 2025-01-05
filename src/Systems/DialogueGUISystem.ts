@@ -97,8 +97,7 @@ export class DialogueGUISystem {
      * Also ensures the background image is visible according to the visibility component.
      */
     private initializeBackgroundImage(): void {
-        const positionComponent = this.textEntity.components.get(ComponentID.POSITION) as PositionComponent | undefined;
-        if(!positionComponent) { throw new Error("PositionComponent not found"); }
+        const positionComponent = this.getPositionComponentFromTextEntity();
 
         const bgImageComponent = this.textEntity.components.get(ComponentID.BGIMAGE) as BgImageComponent | undefined;
         if(!bgImageComponent) { throw new Error("BgImageComponent not found"); }
@@ -157,9 +156,7 @@ export class DialogueGUISystem {
         const playerPositionComponent = this.playerEntity.components.get(ComponentID.POSITION) as PositionComponent | undefined;
         if(!playerPositionComponent) { throw new Error("PositionComponent cannot be found."); }
 
-        const textPositionComponent = this.textEntity.components.get(ComponentID.POSITION) as PositionComponent | undefined;
-        if(!textPositionComponent) { throw new Error("TextPositionComponent cannot be found."); }
-
+        const textPositionComponent = this.getPositionComponentFromTextEntity();
         const guiTextComponent = this.getGUITextComponentFromTextEntity();
 
         textPositionComponent.x = playerPositionComponent.x;
@@ -181,8 +178,7 @@ export class DialogueGUISystem {
      * The background image is positioned based on the text entity's position, with an additional offset for the background.
      */
     private updateBackgroundPosition(): void {
-        const textPositionComponent = this.textEntity.components.get(ComponentID.POSITION) as PositionComponent | undefined;
-        if(!textPositionComponent) { throw new Error("TextPositionComponent cannot be found."); }
+        const textPositionComponent = this.getPositionComponentFromTextEntity();
 
         this.backgroundImage.x = textPositionComponent.x;
         this.backgroundImage.y = textPositionComponent.y + GUIConstants.DIALOGUE_GUI_BACKGROUND_OFFSET_Y;
@@ -260,8 +256,7 @@ export class DialogueGUISystem {
      * Updates the position of the close-up image, ensuring it is positioned relative to the text entity.
      */
     private updateCloseUpPosition(): void {
-        const textPositionComponent = this.textEntity.components.get(ComponentID.POSITION) as PositionComponent | undefined;
-        if(!textPositionComponent) { throw new Error("TextPositionComponent cannot be found."); }
+        const textPositionComponent = this.getPositionComponentFromTextEntity();
 
         if(this.closeUpImage) {
             this.closeUpImage.x = textPositionComponent.x + GUIConstants.CLOSEUP_IMAGE_OFFSET_X;
@@ -314,6 +309,12 @@ export class DialogueGUISystem {
     private getVisibilityComponentFromTextEntity(): VisibilityComponent {
         const component = this.textEntity.components.get(ComponentID.VISIBILITY) as VisibilityComponent | undefined;
         if(!component) { throw new Error("VisibilityComponent cannot be found."); }
+        return component;
+    }
+
+    private getPositionComponentFromTextEntity(): PositionComponent {
+        const component = this.textEntity.components.get(ComponentID.POSITION) as PositionComponent | undefined;
+        if(!component) { throw new Error("PositionComponent cannot be found."); }
         return component;
     }
 }
