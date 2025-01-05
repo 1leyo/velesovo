@@ -10,16 +10,40 @@ export default [
     ...tseslint.configs.recommended,
     {
         rules: {
-            "semi": ["error", "always"]
+            "semi": ["error", "always"],
+            "quotes": ["error", "double"],
+            "@typescript-eslint/explicit-function-return-type": "error",
+            "@typescript-eslint/no-unused-vars": [
+                "error",
+                { "varsIgnorePattern": "^_" }
+            ],
+            "camelcase": ["error", { "properties": "always" }],
+            "new-cap": ["error", { "capIsNew": false }],
+            "curly": ["error", "all"],
+            "no-var": "warn",
+            "no-trailing-spaces": "error",
+            "max-len": [
+                "error",
+                {
+                    "code": 120,
+                    "comments": 120,
+                    "ignoreUrls": true,
+                    "ignoreStrings": true,
+                    "ignoreTemplateLiterals": true
+                }
+            ]
         }
     },
     {
-        files: ["log.js", "vite/config.prod.mjs"],
+        files: ["log.js", "vite/config.prod.mjs", "vite/config.dev.mjs"],
         rules: {
             "@typescript-eslint/no-require-imports": "off",
             "@typescript-eslint/no-unused-vars": "off",
             "no-undef": "off",
-            "semi": "off"
+            "semi": "off",
+            "@typescript-eslint/explicit-function-return-type": "off",
+            "quotes": "off",
+            "no-trailing-spaces": "off"
         }
     }
 ];
