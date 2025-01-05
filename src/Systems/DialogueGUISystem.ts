@@ -30,7 +30,8 @@ export class DialogueGUISystem {
     /**
      * Creates a new instance of the `DialogueGUISystem`.
      *
-     * Initializes the system by setting up the player entity, text entity, and background image.
+     * Initializes the system by setting up the player entity, text entity, background image,
+     * and event subscriptions for various GUI events.
      *
      * @param {EntityManager} entityManager - The entity manager responsible for managing entities and their components.
      * @param {Phaser.Scene} scene - The current scene in the game where the GUI elements will be displayed.
@@ -41,10 +42,18 @@ export class DialogueGUISystem {
         this.initializePlayerEntity();
         this.initializeTextEntity();
         this.initializeBackgroundImage();
+        this.initializeEventSubscriptions();
     }
 
     /**
-     * Updates the dialogue GUI by listening to various GUI events.
+     * Synchronizes the GUI position to ensure proper positioning.
+     */
+    public update(): void {
+        this.updateTextPosition();
+    }
+
+    /**
+     * Initializes event subscriptions for various GUI events.
      *
      * Listens for the following GUIEvents:
      * - `SHOW_TEXT`: Sets the text visibility to true.
@@ -52,9 +61,7 @@ export class DialogueGUISystem {
      * - `DISPLAY_TEXT`: Updates the displayed text content.
      * - `HIDE_TEXT`: Hides the text and resets the close-up image.
      */
-    public update(): void {
-        this.updateTextPosition();
-
+    private initializeEventSubscriptions(): void {
         this.scene.events.on(GUIEvents.SHOW_TEXT, () => {
             this.setTextVisibility(true);
         });
