@@ -270,30 +270,6 @@ export class DialogueGUISystem {
     }
 
     /**
-     * Retrieves the `GUITextComponent` from the text entity.
-     *
-     * @returns {GUITextComponent} The `GUITextComponent` associated with the text entity.
-     * @throws {Error} If the `GUITextComponent` cannot be found.
-     */
-    private getGUITextComponentFromTextEntity(): GUITextComponent {
-        const component = this.textEntity.components.get(ComponentID.GUI_TEXT) as GUITextComponent | undefined;
-        if(!component) { throw new Error("GUITextComponent cannot be found."); }
-        return component;
-    }
-
-    /**
-     * Retrieves the `VisibilityComponent` from the text entity.
-     *
-     * @returns {VisibilityComponent} The `VisibilityComponent` associated with the text entity.
-     * @throws {Error} If the `VisibilityComponent` cannot be found.
-     */
-    private getVisibilityComponentFromTextEntity(): VisibilityComponent {
-        const component = this.textEntity.components.get(ComponentID.VISIBILITY) as VisibilityComponent | undefined;
-        if(!component) { throw new Error("VisibilityComponent cannot be found."); }
-        return component;
-    }
-
-    /**
      * Creates a Phaser text object with a default message and style.
      *
      * @returns {Phaser.GameObjects.Text} The Phaser text object created with default content and style.
@@ -315,5 +291,29 @@ export class DialogueGUISystem {
         text.setDepth(GUIConstants.GUI_DEPTH);
 
         return text;
+    }
+
+    /**
+     * Retrieves the `GUITextComponent` from the text entity.
+     *
+     * @returns {GUITextComponent} The `GUITextComponent` associated with the text entity.
+     * @throws {Error} If the `GUITextComponent` cannot be found.
+     */
+    private getGUITextComponentFromTextEntity(): GUITextComponent {
+        const component = this.textEntity.components.get(ComponentID.GUI_TEXT) as GUITextComponent | undefined;
+        if(!component) { throw new Error("GUITextComponent cannot be found."); }
+        return component;
+    }
+
+    /**
+     * Retrieves the `VisibilityComponent` from the text entity.
+     *
+     * @returns {VisibilityComponent} The `VisibilityComponent` associated with the text entity.
+     * @throws {Error} If the `VisibilityComponent` cannot be found.
+     */
+    private getVisibilityComponentFromTextEntity(): VisibilityComponent {
+        const component = this.textEntity.components.get(ComponentID.VISIBILITY) as VisibilityComponent | undefined;
+        if(!component) { throw new Error("VisibilityComponent cannot be found."); }
+        return component;
     }
 }
