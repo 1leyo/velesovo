@@ -10,14 +10,14 @@ export default [
     ...tseslint.configs.recommended,
     {
         rules: {
-            "semi": ["error", "always"], // Erzwingt das Setzen von Semikolons
+            "semi": ["error", "always"]
         }
     },
     {
         files: ["log.js", "vite/config.prod.mjs"],
         rules: {
-            "@typescript-eslint/no-require-imports": "off", // Deaktiviert das require() Import Verbot
-            "@typescript-eslint/no-unused-vars": "off", // Deaktiviert die Warnung für ungenutzte Variablen
+            "@typescript-eslint/no-require-imports": "off",
+            "@typescript-eslint/no-unused-vars": "off",
             "no-undef": "off",
             "semi": "off"
         }
