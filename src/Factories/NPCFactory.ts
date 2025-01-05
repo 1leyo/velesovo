@@ -69,6 +69,12 @@ export class NPCFactory {
         return npcEntityID;
     }
 
+    /**
+     * Creates dialogue interactions for a given NPC type based on the JSON configuration.
+     *
+     * @param {string} assetKey - The asset key identifying the NPC type.
+     * @returns {DialogueInteraction[]} - An array of DialogueInteraction objects for the NPC.
+     */
     private makeInteractions(assetKey: string): DialogueInteraction[] {
         const interactions: DialogueInteraction[] = [];
 
@@ -114,6 +120,13 @@ export class NPCFactory {
         return interactions;
     }
 
+    /**
+     * Creates a close-up image for an NPC interaction.
+     * The image is hidden by default.
+     *
+     * @param {string} closeUpAssetKey - The asset key of the close-up image.
+     * @returns {Image} - A Phaser image object for the close-up.
+     */
     private makeCloseUpImage(closeUpAssetKey: string): Image {
         const image = this.scene.add.image(Constants.SPAWN_COORDINATES.X, Constants.SPAWN_COORDINATES.Y, closeUpAssetKey);
 

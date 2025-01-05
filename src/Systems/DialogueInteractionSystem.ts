@@ -18,6 +18,10 @@ import { GUIEvents } from "../Constants/GUIEvents.ts";
 import { ImageComponent } from "../Components/ImageComponent.ts";
 import Image = Phaser.GameObjects.Image;
 
+/**
+ * A system that handles dialogue interactions between the player and NPCs.
+ * This includes managing interaction conditions, rewards, and the display of dialogue.
+ */
 export class DialogueInteractionSystem {
     private entityManager: EntityManager;
     private scene: Phaser.Scene;
@@ -28,6 +32,12 @@ export class DialogueInteractionSystem {
 
     private inventoryHelper: InventoryHelper;
 
+    /**
+     * Creates an instance of the `DialogueInteractionSystem`.
+     *
+     * @param {EntityManager} entityManager - The entity manager that manages game entities and their components.
+     * @param {Phaser.Scene} scene - The Phaser scene where dialogue interactions will occur.
+     */
     constructor(entityManager: EntityManager, scene: Phaser.Scene) {
         this.entityManager = entityManager;
         this.isDialogueInteractionActive = false;
@@ -36,6 +46,10 @@ export class DialogueInteractionSystem {
         this.initializeInventoryHelper();
     }
 
+    /**
+     * Updates dialogue interactions, allowing the player to interact with NPCs nearby.
+     * If an interaction is initiated, it checks conditions, applies rewards, and updates the dialogue state.
+     */
     public update(): void {
         const playerSpriteComponent = this.playerEntity.components.get(ComponentID.SPRITE) as SpriteComponent | undefined;
         if(!playerSpriteComponent) { throw new Error("Player sprite does not exist!"); }
@@ -64,7 +78,7 @@ export class DialogueInteractionSystem {
 
                 const metCondition = this.checkCondition(currentDialogueInteraction.condition);
 
-                if(metCondition && currentDialogueInteraction.reward == null) {
+                if(metCondition &&  currentDialogueInteraction.reward == null) {
                     this.setDialogueInteractionCompleted(dialogueComponent.dialogueInteractions);
                 }
 
@@ -84,6 +98,12 @@ export class DialogueInteractionSystem {
         }
     }
 
+    /**
+     * Checks if the given condition for a dialogue interaction is met.
+     *
+     * @param {DialogueInteractionCondition | null} condition - The condition to be checked.
+     * @returns {boolean} - `true` if the condition is met or if no condition exists, `false` otherwise.
+     */
     private checkCondition(condition: DialogueInteractionCondition | null): boolean {
         if(condition === null) { return true; }
         const collectibleKey = condition.collectibleKey;
@@ -94,6 +114,11 @@ export class DialogueInteractionSystem {
         return amountInInventory >= amountNeeded;
     }
 
+    /**
+     * Initializes the inventory helper for the player.
+     *
+     * @throws {Error} - If the player's inventory component is not found.
+     */
     private initializeInventoryHelper(): void {
         const inventoryComponent = this.playerEntity.components.get(ComponentID.INVENTORY) as InventoryComponent | undefined;
         if(!inventoryComponent) { throw new Error("InventoryComponent not found"); }
@@ -101,6 +126,11 @@ export class DialogueInteractionSystem {
         this.inventoryHelper = new InventoryHelper(inventoryComponent);
     }
 
+    /**
+     * Removes the items specified by the dialogue condition from the player's inventory.
+     *
+     * @param {DialogueInteractionCondition} condition - The condition defining which items to remove.
+     */
     private removeConditionItemsFromInventory(condition: DialogueInteractionCondition): void {
         const amount = condition.amountNeeded;
         const type = condition.collectibleKey;
@@ -108,6 +138,12 @@ export class DialogueInteractionSystem {
         this.inventoryHelper.removeEntitiesOfType(type, amount);
     }
 
+    /**
+     * Adds the reward specified by the dialogue interaction to the player's inventory.
+     *
+     * @param {DialogueInteractionReward} reward - The reward to be added to the player's inventory.
+     * @throws {Error} - If the player's inventory component is not found.
+     */
     private moveRewardToInventory(reward: DialogueInteractionReward): void {
         const inventoryComponent = this.playerEntity.components.get(ComponentID.INVENTORY) as InventoryComponent | undefined;
         if(!inventoryComponent) { throw new Error("InventoryComponent not found"); }
@@ -130,10 +166,14 @@ export class DialogueInteractionSystem {
             this.entityManager.addComponent(rewardEntityID, ComponentID.VISIBILITY, visibilityComponent);
 
             inventoryComponent.inventory.set(rewardEntityID, entity);
-            console.log(inventoryComponent.inventory);
         }
     }
 
+    /**
+     * Initializes references to the player and NPC entities required for dialogue interactions.
+     *
+     * @throws {Error} - If the player entity does not exist or required components are missing.
+     */
     private initializeEntityReferences(): void {
         this.playerEntity = this.entityManager.getEntitiesWithComponents([
             ComponentID.VELOCITY,
@@ -150,12 +190,25 @@ export class DialogueInteractionSystem {
         ]);
     }
 
+    /**
+     * Checks if two entities are within a certain distance, indicating that interaction is possible.
+     *
+     * @param {SpriteComponent} sprite1 - The first entity's sprite component.
+     * @param {SpriteComponent} sprite2 - The second entity's sprite component.
+     * @returns {boolean} - `true` if the sprites are close enough to interact, `false` otherwise.
+     *
+     */
     private isClose(sprite1: SpriteComponent, sprite2: SpriteComponent): boolean {
         const distance = Phaser.Math.Distance.Between(sprite1.sprite.x, sprite1.sprite.y, sprite2.sprite.x, sprite2.sprite.y);
 
         return distance < Constants.INTERACTION_DISTANCE;
     }
 
+    /**
+     * Marks the current dialogue interaction as completed and progresses to the next one.
+     *
+     * @param {DialogueInteraction[]} dialogueInteractions - The list of dialogue interactions for an NPC.
+     */
     private setDialogueInteractionCompleted (dialogueInteractions: DialogueInteraction[]): void {
         for(const dialogue of dialogueInteractions) {
             if(!dialogue.isCompleted) {
@@ -165,6 +218,13 @@ export class DialogueInteractionSystem {
         }
     }
 
+    /**
+     * Displays the dialogue for the current interaction.
+     * If the interaction's condition is not met, a rejection message is shown instead.
+     *
+     * @param {DialogueInteraction[]} dialogueInteractions - The list of dialogue interactions.
+     * @param {Phaser.GameObjects.Image} closeUpImage - The image to display during the dialogue.
+     */
     private showDialogue(dialogueInteractions: DialogueInteraction[], closeUpImage: Image): void {
         for(const interaction of dialogueInteractions) {
             if(!interaction.isCompleted) {
@@ -185,6 +245,13 @@ export class DialogueInteractionSystem {
         }
     }
 
+
+    /**
+     * Checks if any NPC is within interaction range of the player.
+     *
+     * @returns {boolean} - `true` if an NPC is nearby, `false` otherwise.
+     * @throws {Error} - If the player's sprite component or any NPC's sprite component is not found.
+     */
     public npcNearby(): boolean {
         const playerSpriteComponent = this.playerEntity.components.get(ComponentID.SPRITE) as SpriteComponent | undefined;
         if(!playerSpriteComponent) { throw new Error("Player SpriteComponent not found!"); }
@@ -199,6 +266,12 @@ export class DialogueInteractionSystem {
         return false;
     }
 
+    /**
+     * Retrieves the current dialogue interaction from the list.
+     *
+     * @param {DialogueInteraction[]} dialogueInteractions - The list of dialogue interactions.
+     * @returns {DialogueInteraction | undefined} - The first incomplete interaction, or `undefined` if all are completed.
+     */
     private getCurrentDialogueInteraction(dialogueInteractions: DialogueInteraction[]): DialogueInteraction  | undefined {
         for(const dialogue of dialogueInteractions) {
             if(!dialogue.isCompleted) {
