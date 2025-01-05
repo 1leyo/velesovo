@@ -34,7 +34,7 @@
           "reward": null
         },
         {
-          "content": "BEDANKEN FÜRS WASSER. DIALOG SCHREIBEN!",
+          "content": "Mila, danke für den Wassereimer, aber vergiss die Würmer nicht, sonst fällt der Fang heute mager aus.",
           "isCompleted": false,
           "condition": {
             "collectibleKey": "collectible_waterbucket",
@@ -44,12 +44,12 @@
           "reward": null
         },
         {
-          "content": "BEDANKEN FÜR DIE WÜRMER UND DEN WASSEREIMER. DIALOG SCHREIBEN!",
+          "content": "Großen Dank für die tollen Würmer und deine Hilfe. Ohne dich wäre ich längst ein verlorener alter Mann. Ich habe auch was Kleines für dich.",
           "isCompleted": false,
           "condition": {
             "collectibleKey": "collectible_worms",
             "amountNeeded": 4,
-            "rejectionMessage": "KEINE WÜRMER. DIALOG SCHREIBEN!"
+            "rejectionMessage": "Felder, Mila, Felder! Glaub´ mir, dort gibt´s die besten Würmer."
           },
           "reward": {
             "rewardKey": "collectible_potion_defense",
@@ -69,7 +69,7 @@
           "reward": null
         },
         {
-          "content": "BEDANKEN SCHÄDEL -- DIALOG SCHREIBEN",
+          "content": "Meine Kleine, ich danke dir für den Schädel. Nun bräuchte ich nur noch die Äste für das Feuer.",
           "isCompleted": false,
           "condition": {
             "collectibleKey": "collectible_skull",
@@ -79,7 +79,7 @@
           "reward": null
         },
         {
-          "content": "BEDANKEN ÄSTE -- DIALOG SCHREIBEN",
+          "content": "Ah, du hast die Äste. Danke für deine Hilfe. Hier hast du ein Geschenk von mir. Möge es dir von Nutzen sein",
           "isCompleted": false,
           "condition": {
             "collectibleKey": "collectible_branches",
