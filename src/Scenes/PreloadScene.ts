@@ -1,4 +1,4 @@
-import { Constants } from "../Constants/Constants.ts";
+import { FilePaths } from "../Constants/FilePaths.ts";
 
 export class PreloadScene extends Phaser.Scene {
     constructor() {
@@ -22,7 +22,7 @@ export class PreloadScene extends Phaser.Scene {
         this.load.audio("snd_Selection", "assets/audios/fxSnd_selection.wav");
         this.load.audio("snd_Steps", "assets/audios/fxSnd_steps.wav");
 
-        this.load.setPath(Constants.ASSET_PATH);
+        this.load.setPath(FilePaths.ASSETS);
         this.load.tilemapTiledJSON("map", "map/map.json");
         this.load.image("tiles", "map/spritesheetv6.png");
 
@@ -30,7 +30,7 @@ export class PreloadScene extends Phaser.Scene {
         this.loadCollectibles();
         this.loadDialogueGUI();
 
-        this.load.setPath(Constants.ASSET_PATH);
+        this.load.setPath(FilePaths.ASSETS);
         this.load.spritesheet("mila_back", "mila_walkcycle_back.png",
             { frameWidth: 2048, frameHeight: 2048 }
         );
@@ -76,7 +76,7 @@ export class PreloadScene extends Phaser.Scene {
     }
 
     private loadCollectibles(): void {
-        this.load.setPath(Constants.COLLECTIBLE_PATH);
+        this.load.setPath(FilePaths.COLLECTIBLES);
         this.load.image("collectible_branches", "branches.png");
         this.load.image("collectible_mushroom", "mushroom.png");
         this.load.image("collectible_potion_attack", "potion_attack.png");
@@ -90,18 +90,18 @@ export class PreloadScene extends Phaser.Scene {
     }
 
     private loadDialogueGUI(): void {
-        this.load.setPath(Constants.GUI_DIALOGUE_PATH);
+        this.load.setPath(FilePaths.GUI_DIALOGUE);
         this.load.image("dialogue_background_dark", "dialogue_background_dark.png");
         this.load.image("dialogue_background_light", "dialogue_background_light.png");
     }
 
     private loadNPCs(): void {
-        this.load.setPath(Constants.NPC_PATH);
+        this.load.setPath(FilePaths.NPCS);
         this.load.image("npc_witch", "npc_witch.png");
         this.load.image("npc_fisher", "npc_fisher.png");
         this.load.image("npc_villager", "npc_villager.png");
 
-        this.load.setPath(Constants.NPC_CLOSEUP_PATH);
+        this.load.setPath(FilePaths.NPC_CLOSEUPS);
         this.load.image("npc_witch_closeup", "npc_witch_closeup.png");
         this.load.image("npc_fisher_closeup", "npc_fisher_closeup.png");
         this.load.image("npc_villager_closeup", "npc_villager_closeup.png");
