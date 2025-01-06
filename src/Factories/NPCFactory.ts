@@ -12,12 +12,13 @@ import { DialogueInteractionReward } from "../Data/DialogueInteractionReward.ts"
 import { ImageComponent } from "../Components/ImageComponent.ts";
 import { Constants } from "../Constants/Constants.ts";
 import Image = Phaser.GameObjects.Image;
+import { Factory } from "./Factory.ts";
 
 /**
  * Factory class for creating NPC entities in the game.
  * This class handles the instantiation of NPC entities and their associated components.
  */
-export class NPCFactory {
+export class NPCFactory implements Factory {
     private entityManager: EntityManager;
     private scene: Scene;
 

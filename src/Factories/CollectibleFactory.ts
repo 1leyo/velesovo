@@ -6,13 +6,14 @@ import collectiblePositions from "../JSON/collectible_positions.json";
 import { CollectibleType } from "../Constants/CollectibleType.ts";
 import { CollectibleTypeComponent } from "../Components/CollectibleTypeComponent.ts";
 import { VisibilityComponent } from "../Components/VisibilityComponent.ts";
+import { Factory } from "./Factory.ts";
 
 /**
  * Factory class for creating collectible entities in the game.
  * This class handles the creation of collectible entities with various components, such as sprite,
  * type, visibility, and collectible status.
  */
-export class CollectibleFactory {
+export class CollectibleFactory implements Factory {
     /**
      * The entity manager responsible for managing entities in the game.
      */
