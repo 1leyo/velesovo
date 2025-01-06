@@ -53,6 +53,8 @@ export class LightWorldScene extends Phaser.Scene {
 
     public create(): void {
         this.entityManager = new EntityManager();
+        this.initializeFactories();
+        this.initializeSystems();
 
         this.mapEntity = this.entityManager.addEntity();
 
@@ -65,37 +67,23 @@ export class LightWorldScene extends Phaser.Scene {
             this.entityManager.addComponent(this.mapEntity, ComponentID.TILESET, new TilesetComponent(tileset));
         }
 
-        this.tilemapRenderSystem = new TilemapRenderSystem(this.entityManager);
         this.tilemapRenderSystem.create();
-
-        this.tilemapCollisionSystem = new TilemapCollisionSystem(this.entityManager);
         this.tilemapCollisionSystem.create();
 
-        this.playerFactory = new PlayerFactory(this.entityManager, this);
         this.playerFactory.createPlayer(Constants.SPAWN_COORDINATES.X, Constants.SPAWN_COORDINATES.Y);
-
-        this.playerMovementSystem = new PlayerMovementSystem(this.entityManager);
-
-        this.playerAnimationSystem = new PlayerAnimationSystem(this.entityManager);
-
-        this.cameraSystem = new CameraSystem(this.entityManager, this.cameras.main);
         this.cameraSystem.create();
-
-        this.npcFactory = new NPCFactory(this.entityManager, this);
         this.npcFactory.create();
 
-        this.dialogueInteractionSystem = new DialogueInteractionSystem(this.entityManager, this);
+        this.dialogueInteractionSystem.create();
 
         this.bgSoundEntity = this.entityManager.addEntity();
         this.entityManager.addComponent(this.bgSoundEntity, ComponentID.BGSOUND, new BgSoundComponent("snd_LightWorld"));
-        this.collectibleSystem = new CollectibleSystem(this.entityManager, this);
 
-        this.collectibleFactory = new CollectibleFactory(this.entityManager, this);
         this.collectibleFactory.makeCollectibles();
 
         this.bgSoundEntity = this.entityManager.addEntity();
         this.entityManager.addComponent(this.bgSoundEntity, ComponentID.BGSOUND, new BgSoundComponent("snd_LightWorld"));
-        this.bgSoundSystem = new BgSoundSystem(this.entityManager, this);
+
         this.bgSoundSystem.create();
 
         this.eventEntity = this.entityManager.addEntity();
@@ -104,8 +92,7 @@ export class LightWorldScene extends Phaser.Scene {
         this.eventComponent = eventEntity.components.get(ComponentID.EVENT) as EventComponent;
 
         new FxSoundManager(this, this.eventComponent);
-
-        this.dialogueGUISystem = new DialogueGUISystem(this.entityManager, this);
+        this.dialogueGUISystem.create();
     }
 
     public update(): void {
@@ -118,5 +105,28 @@ export class LightWorldScene extends Phaser.Scene {
 
         this.collectibleSystem.update();
         this.dialogueGUISystem.update();
+    }
+
+    private initializeFactories(): void {
+        this.playerFactory = new PlayerFactory(this.entityManager, this);
+        this.npcFactory = new NPCFactory(this.entityManager, this);
+        this.collectibleFactory = new CollectibleFactory(this.entityManager, this);
+    }
+
+    private initializeSystems(): void {
+        this.tilemapRenderSystem = new TilemapRenderSystem(this.entityManager);
+        this.tilemapCollisionSystem = new TilemapCollisionSystem(this.entityManager);
+
+        this.playerMovementSystem = new PlayerMovementSystem(this.entityManager);
+        this.playerAnimationSystem = new PlayerAnimationSystem(this.entityManager);
+        this.cameraSystem = new CameraSystem(this.entityManager, this.cameras.main);
+
+        this.dialogueInteractionSystem = new DialogueInteractionSystem(this.entityManager, this);
+
+        this.collectibleSystem = new CollectibleSystem(this.entityManager, this);
+
+        this.bgSoundSystem = new BgSoundSystem(this.entityManager, this);
+
+        this.dialogueGUISystem = new DialogueGUISystem(this.entityManager, this);
     }
 }

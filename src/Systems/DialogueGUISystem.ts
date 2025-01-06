@@ -30,15 +30,22 @@ export class DialogueGUISystem {
     /**
      * Creates a new instance of the `DialogueGUISystem`.
      *
-     * Initializes the system by setting up the player entity, text entity, background image,
-     * and event subscriptions for various GUI events.
-     *
      * @param {EntityManager} entityManager - The entity manager responsible for managing entities and their components.
      * @param {Phaser.Scene} scene - The current scene in the game where the GUI elements will be displayed.
      */
     constructor(entityManager: EntityManager, scene: Phaser.Scene) {
         this.entityManager = entityManager;
         this.scene = scene;
+    }
+
+    /**
+     * Initializes the GUI elements required for the dialogue system.
+     *
+     * This method sets up the player entity, the text display entity,
+     * and the background image entity. It also subscribes to relevant
+     * events to manage GUI interactions during the dialogue sequences.
+     */
+    public create(): void {
         this.initializePlayerEntity();
         this.initializeTextEntity();
         this.initializeBackgroundImage();

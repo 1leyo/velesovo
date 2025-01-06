@@ -42,6 +42,9 @@ export class DialogueInteractionSystem {
         this.entityManager = entityManager;
         this.isDialogueInteractionActive = false;
         this.scene = scene;
+    }
+
+    public create(): void {
         this.initializeEntityReferences();
         this.initializeInventoryHelper();
     }
