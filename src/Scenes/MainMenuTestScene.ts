@@ -7,7 +7,7 @@ import { EventComponent } from "../Components/EventComponent.ts";
 import { Events } from "../Constants/Events.ts";
 import { FxSoundManager } from "../Manager/FxSoundManager.ts";
 
-export class MainMenu_Test extends Scene {
+export class MainMenuTestScene extends Scene {
     private background: GameObjects.Image;
 
     private title: GameObjects.Text;

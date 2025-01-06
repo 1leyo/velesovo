@@ -1,7 +1,7 @@
 import { Game, Types } from "phaser";
 import { PreloadScene } from "./Scenes/PreloadScene.ts";
 import { LightWorldScene } from "./Scenes/LightWorldScene.ts";
-import { MainMenu_Test } from "./Scenes/MainMenu_Test.ts";
+import { MainMenuTestScene } from "./Scenes/MainMenuTestScene.ts";
 import { MainMenuScene } from "./Scenes/MainMenuScene.ts";
 
 const config: Types.Core.GameConfig = {
@@ -16,7 +16,7 @@ const config: Types.Core.GameConfig = {
     },
     scene: [
         PreloadScene,
-        MainMenu_Test,
+        MainMenuTestScene,
         LightWorldScene,
         MainMenuScene
     ],
