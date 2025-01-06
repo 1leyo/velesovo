@@ -21,32 +21,24 @@ import { SoundEventFactory } from "../Factories/SoundEventFactory.ts";
 export class LightWorldScene extends Phaser.Scene {
     private entityManager: EntityManager;
 
-    private tilemapRenderSystem: TilemapRenderSystem;
-    private tilemapCollisionSystem: TilemapCollisionSystem;
-
-    private playerMovementSystem: PlayerMovementSystem;
-    private playerAnimationSystem: PlayerAnimationSystem;
-    private cameraSystem: CameraSystem;
-
-    private dialogueInteractionSystem: DialogueInteractionSystem;
-
+    private collectibleFactory: CollectibleFactory;
     private playerFactory: PlayerFactory;
     private npcFactory: NPCFactory;
-    private collectibleFactory: CollectibleFactory;
-
-    private collectibleSystem: CollectibleSystem;
-
-    private bgSoundSystem: BgSoundSystem;
-
-    private dialogueGUISystem: DialogueGUISystem;
-
     private mapFactory: IsometricMapFactory;
     private bgSoundFactory: BgSoundFactory;
     private soundEventFactory: SoundEventFactory;
 
-    constructor() {
-        super({ key: "LightWorldScene" });
-    }
+    private tilemapRenderSystem: TilemapRenderSystem;
+    private tilemapCollisionSystem: TilemapCollisionSystem;
+    private playerMovementSystem: PlayerMovementSystem;
+    private playerAnimationSystem: PlayerAnimationSystem;
+    private cameraSystem: CameraSystem;
+    private dialogueInteractionSystem: DialogueInteractionSystem;
+    private collectibleSystem: CollectibleSystem;
+    private bgSoundSystem: BgSoundSystem;
+    private dialogueGUISystem: DialogueGUISystem;
+
+    constructor() { super({ key: "LightWorldScene" }); }
 
     public create(): void {
         this.entityManager = new EntityManager();
