@@ -1,12 +1,14 @@
 import { FilePaths } from "../Constants/FilePaths.ts";
 
 export class PreloadScene extends Phaser.Scene {
+    private preloadText: Phaser.GameObjects.Text;
+
     constructor() {
         super({ key: "PreloadScene" });
     }
 
     public preload(): void {
-        this.make.text({
+        this.preloadText = this.make.text({
             text: "Preload"
         });
 
@@ -49,7 +51,8 @@ export class PreloadScene extends Phaser.Scene {
     }
 
     public create(): void {
-        this.scene.start("MainMenuScene");
+        this.preloadText.setText("Press enter to start");
+        this.input.keyboard.on('keydown-ENTER', () => this.scene.start("MainMenuScene"));
     }
 
     private makeAnimations(): void {
