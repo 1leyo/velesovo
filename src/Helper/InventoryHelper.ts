@@ -11,7 +11,7 @@ import collectibleNames from "../JSON/collectible_names.json";
  * retrieve the display name of a collectible, and remove a collectible from the inventory.
  */
 export class InventoryHelper {
-    private inventoryComponent: InventoryComponent
+    private inventoryComponent: InventoryComponent;
 
     /**
      * Creates a new instance of InventoryHelper.

@@ -25,7 +25,7 @@ export class FxSoundManager {
         });
 
         this.eventComponent.on(Events.STEPS, () => {
-            stepsSound.play()
+            stepsSound.play();
         });
 
         this.eventComponent.on(Events.STEPS_STOP, () => {

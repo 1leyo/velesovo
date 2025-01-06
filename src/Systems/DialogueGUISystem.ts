@@ -281,7 +281,7 @@ export class DialogueGUISystem {
             },
             fontFamily: "Gurmukhi",
             fontSize: "16px"
-        }
+        };
         const text = this.scene.add.text(x, y, content, style);
         text.setDepth(GUIConstants.GUI_DEPTH);
 

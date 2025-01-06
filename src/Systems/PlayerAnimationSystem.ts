@@ -49,7 +49,7 @@ export class PlayerAnimationSystem {
      * @param {VelocityComponent} velocityComponent - The velocity component of the entity.
      */
     private updateAnimation(spriteComponent: SpriteComponent, velocityComponent: VelocityComponent): void {
-        const sprite = spriteComponent.sprite
+        const sprite = spriteComponent.sprite;
 
         if (velocityComponent.velocityX > 0) {
             sprite.anims.play("side", true);
