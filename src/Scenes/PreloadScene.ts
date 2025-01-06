@@ -52,7 +52,9 @@ export class PreloadScene extends Phaser.Scene {
 
     public create(): void {
         this.preloadText.setText("Press enter to start");
-        this.input.keyboard.on('keydown-ENTER', () => this.scene.start("MainMenuScene"));
+
+        if(!this.input.keyboard) { throw new Error("Keyboard input not found or not properly initialized."); }
+        this.input.keyboard.on("keydown-ENTER", () => this.scene.start("MainMenuScene"));
     }
 
     private makeAnimations(): void {
