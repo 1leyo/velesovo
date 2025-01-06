@@ -5,14 +5,12 @@ import { PlayerMovementSystem } from "../Systems/PlayerMovementSystem.ts";
 import { PlayerAnimationSystem } from "../Systems/PlayerAnimationSystem.ts";
 import { CameraSystem } from "../Systems/CameraSystem.ts";
 import { PlayerFactory } from "../Factories/PlayerFactory.ts";
-import { ComponentID } from "../Constants/ComponentID.ts";
 import { NPCFactory } from "../Factories/NPCFactory.ts";
 import { DialogueInteractionSystem } from "../Systems/DialogueInteractionSystem.ts";
 import { CollectibleFactory } from "../Factories/CollectibleFactory.ts";
 import { CollectibleSystem } from "../Systems/CollectibleSystem.ts";
 import { BgSoundSystem } from "../Systems/BgSoundSystem.ts";
 import { FxSoundManager } from "../Manager/FxSoundManager.ts";
-import { EventComponent } from "../Components/EventComponent.ts";
 import { DialogueGUISystem } from "../Systems/DialogueGUISystem.ts";
 import { IsometricMapFactory } from "../Factories/IsometricMapFactory.ts";
 import { BgSoundFactory } from "../Factories/BgSoundFactory.ts";
@@ -37,6 +35,7 @@ export class LightWorldScene extends Phaser.Scene {
     private collectibleSystem: CollectibleSystem;
     private bgSoundSystem: BgSoundSystem;
     private dialogueGUISystem: DialogueGUISystem;
+    private fxSoundManager: FxSoundManager;
 
     constructor() { super({ key: "LightWorldScene" }); }
 
@@ -57,7 +56,7 @@ export class LightWorldScene extends Phaser.Scene {
         this.tilemapCollisionSystem.create();
         this.cameraSystem.create();
         this.bgSoundSystem.create();
-        this.initializeFxSoundManager();
+        this.fxSoundManager.create();
         this.dialogueGUISystem.create();
     }
 
@@ -91,15 +90,9 @@ export class LightWorldScene extends Phaser.Scene {
         this.dialogueInteractionSystem = new DialogueInteractionSystem(this.entityManager, this);
         this.collectibleSystem = new CollectibleSystem(this.entityManager, this);
         this.bgSoundSystem = new BgSoundSystem(this.entityManager, this);
+
+        this.fxSoundManager = new FxSoundManager(this.entityManager, this);
+
         this.dialogueGUISystem = new DialogueGUISystem(this.entityManager, this);
-    }
-
-    private initializeFxSoundManager(): void {
-        const eventEntity = this.entityManager.getEntitiesWithComponent(ComponentID.EVENT)[0];
-        const eventComponent = eventEntity.components.get(ComponentID.EVENT) as EventComponent | undefined;
-
-        if(!eventComponent) { throw new Error("No event component found!"); }
-
-        new FxSoundManager(this, eventComponent);
     }
 }
