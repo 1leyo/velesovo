@@ -13,7 +13,8 @@ export class PlayerAnimationSystem {
     /**
      * Creates an instance of PlayerAnimationSystem
      *
-     * @param {EntityManager} entityManager - The entity manager responsible for managing game entities and their components.
+     * @param {EntityManager} entityManager - The entity manager responsible for managing game entities
+     * and their components.
      */
     constructor(entityManager: EntityManager) {
         this.entityManager = entityManager;
@@ -49,7 +50,7 @@ export class PlayerAnimationSystem {
      * @param {VelocityComponent} velocityComponent - The velocity component of the entity.
      */
     private updateAnimation(spriteComponent: SpriteComponent, velocityComponent: VelocityComponent): void {
-        const sprite = spriteComponent.sprite
+        const sprite = spriteComponent.sprite;
 
         if (velocityComponent.velocityX > 0) {
             sprite.anims.play("side", true);

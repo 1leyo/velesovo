@@ -7,12 +7,14 @@ import { InputComponent } from "../Components/InputComponent.ts";
 import { ComponentID } from "../Constants/ComponentID.ts";
 import Key = Phaser.Input.Keyboard.Key;
 import { InventoryComponent } from "../Components/InventoryComponent.ts";
+import { Constants } from "../Constants/Constants.ts";
+import { Factory } from "./Factory.ts";
 
 /**
  * Factory class for creating player entities in the game.
  * This class handles the instantiation of a player entity and its associated components.
  */
-export class PlayerFactory {
+export class PlayerFactory implements Factory {
     private entityManager: EntityManager;
     private scene: Scene;
 
@@ -28,15 +30,28 @@ export class PlayerFactory {
     }
 
     /**
+     * Creates a player entity and adds it to the game world.
+     * This method initializes the player at the default spawn coordinates
+     * and sets up all necessary components for the entity.
+     *
+     * The player is instantiated using a predefined sprite and spawn location.
+     */
+    public create(): void {
+        this.createPlayer("mila_back", Constants.SPAWN_COORDINATES.X, Constants.SPAWN_COORDINATES.Y);
+    }
+
+    /**
      * Creates a new player entity with a sprite and all required components.
      *
+     * @param assetKey {string} - The asset-key used to create the players visible sprite.
      * @param {number} x - The initial x-coordinate of the player.
      * @param {number} y - The initial y-coordinate of the player.
      * @returns {string} - The unique ID of the created player entity.
      */
-    public createPlayer(x: number, y: number): string {
+    private createPlayer(assetKey: string, x: number, y: number): string {
         const playerEntity = this.entityManager.addEntity();
-        const sprite = this.scene.matter.add.sprite(x, y, "mila_back");
+        const sprite = this.scene.matter.add.sprite(x, y, assetKey);
+        sprite.setDepth(1);
 
         sprite.setBody({
             type: "fromVerts",

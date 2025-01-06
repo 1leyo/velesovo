@@ -16,7 +16,8 @@ export class GUITextComponent implements Component {
     /**
      * Creates a new instance of the `GUITextComponent`.
      *
-     * @param {Phaser.GameObjects.Text} textGameObject - The `Phaser.GameObjects.Text` instance to associate with this component.
+     * @param {Phaser.GameObjects.Text} textGameObject - The `Phaser.GameObjects.Text` instance to associate
+     * with this component.
      */
     constructor(textGameObject: Phaser.GameObjects.Text) {
         this.text = textGameObject;

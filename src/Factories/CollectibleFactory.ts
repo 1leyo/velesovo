@@ -6,12 +6,14 @@ import collectiblePositions from "../JSON/collectible_positions.json";
 import { CollectibleType } from "../Constants/CollectibleType.ts";
 import { CollectibleTypeComponent } from "../Components/CollectibleTypeComponent.ts";
 import { VisibilityComponent } from "../Components/VisibilityComponent.ts";
+import { Factory } from "./Factory.ts";
 
 /**
  * Factory class for creating collectible entities in the game.
- * This class handles the creation of collectible entities with various components, such as sprite, type, visibility, and collectible status.
+ * This class handles the creation of collectible entities with various components, such as sprite,
+ * type, visibility, and collectible status.
  */
-export class CollectibleFactory {
+export class CollectibleFactory implements Factory {
     /**
      * The entity manager responsible for managing entities in the game.
      */
@@ -35,9 +37,10 @@ export class CollectibleFactory {
 
     /**
      * Creates multiple collectibles based on pre-defined positions and properties from the `collectiblePositions` data.
-     * This method iterates over the positions and creates individual collectibles using the `makeSingleCollectible` method.
+     * This method iterates over the positions and creates individual collectibles using the
+     * `makeSingleCollectible` method.
      */
-    public makeCollectibles(): void {
+    public create(): void {
         collectiblePositions.collectibles.forEach((collectible) => {
             this.makeSingleCollectible(
                 collectible.x,
@@ -52,7 +55,8 @@ export class CollectibleFactory {
 
     /**
      * Creates a single collectible entity with specified properties.
-     * This method adds the necessary components to the entity, such as sprite, type, visibility, and collectible status.
+     * This method adds the necessary components to the entity, such as sprite,
+     * type, visibility, and collectible status.
      *
      * @param {number} x - The x-coordinate of the collectible.
      * @param {number} y - The y-coordinate of the collectible.
@@ -63,7 +67,14 @@ export class CollectibleFactory {
      *
      * @throws {Error} Throws an error if the collectible type is invalid.
      */
-    private makeSingleCollectible(x: number, y: number, assetKey: string, scale: number, type: string, isVisible: boolean): void {
+    private makeSingleCollectible(
+        x: number,
+        y: number,
+        assetKey: string,
+        scale: number,
+        type: string,
+        isVisible: boolean
+    ): void {
         const entityID = this.entityManager.addEntity();
         const sprite = this.scene.matter.add.sprite(x, y, assetKey);
 
@@ -87,7 +98,8 @@ export class CollectibleFactory {
      *
      * @param {string} type - The type of the collectible (e.g., "STORY", "NPC_QUEST").
      *
-     * @returns {CollectibleTypeComponent | undefined} - Returns the `CollectibleTypeComponent` if the type is valid, or `undefined` if the type is invalid.
+     * @returns {CollectibleTypeComponent | undefined} - Returns the `CollectibleTypeComponent` if the type is valid,
+     * or `undefined` if the type is invalid.
      */
     private makeTypeComponent(type: string): CollectibleTypeComponent | undefined {
         let newType: CollectibleType;

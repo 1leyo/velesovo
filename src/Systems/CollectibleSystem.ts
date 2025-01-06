@@ -22,7 +22,8 @@ export class CollectibleSystem {
      * Creates a new instance of the `CollectibleSystem`.
      *
      * @param {EntityManager} entityManager - The entity manager responsible for managing entities and their components.
-     * @param {Phaser.Scene} scene - The current scene in the game where the collectibles and player interactions are handled.
+     * @param {Phaser.Scene} scene - The current scene in the game where the collectibles
+     * and player interactions are handled.
      */
     constructor(entityManager: EntityManager, scene: Phaser.Scene) {
         this.entityManager = entityManager;
@@ -60,7 +61,9 @@ export class CollectibleSystem {
 
         collectibleEntities.forEach((entity: Entity) => {
             const spriteComponent = entity.components.get(ComponentID.SPRITE) as SpriteComponent | undefined;
-            const collectibleComponent = entity.components.get(ComponentID.COLLECTIBLE) as CollectibleComponent | undefined;
+            const collectibleComponent = entity.components.get(
+                ComponentID.COLLECTIBLE
+            ) as CollectibleComponent | undefined;
 
             if(!spriteComponent) { throw new Error("Sprite component does not exist."); }
             if(!collectibleComponent) { throw new Error("Collectible component does not exist."); }

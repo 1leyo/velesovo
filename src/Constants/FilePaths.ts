@@ -4,4 +4,9 @@ export class FilePaths {
     public static readonly GUI_DIALOGUE: string = "assets/gui_dialogue";
     public static readonly NPCS: string = "assets/npc";
     public static readonly NPC_CLOSEUPS: string = "assets/npc/closeup";
+    public static readonly ISOMETRIC_MAP: string = "assets/map";
+    public static readonly AUDIO: string = "assets/audios";
+    public static readonly ICONS: string = "assets/icons";
+    public static readonly FONTS: string = "assets/fonts";
+    public static readonly BACKGROUNDS: string = "assets/backgrounds";
 }

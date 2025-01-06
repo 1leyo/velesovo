@@ -4,10 +4,10 @@ import { BgSoundComponent } from "../Components/BgSoundComponent.ts";
 import { BgSoundSystem } from "../Systems/BgSoundSystem.ts";
 import { ComponentID } from "../Constants/ComponentID.ts";
 import { EventComponent } from "../Components/EventComponent.ts";
-import { Events } from "../Constants/Events.ts";
-import { FxSoundManager } from "../Manager/FxSoundManager.ts"
+import { SoundEvents } from "../Constants/SoundEvents.ts";
+import { FxSoundSystem } from "../Systems/FxSoundSystem.ts";
 
-export class MainMenu_Test extends Scene {
+export class MainMenuTestScene extends Scene {
     private background: GameObjects.Image;
 
     private title: GameObjects.Text;
@@ -39,7 +39,7 @@ export class MainMenu_Test extends Scene {
             fontFamily: "Gurmukhi",
             fontSize: "54px",
             color: "#ffffff"
-        })
+        });
         this.text.setOrigin(0.15, 0.15);
 
 
@@ -60,10 +60,10 @@ export class MainMenu_Test extends Scene {
         const eventEntity = this.entityManager.getEntitiesWithComponents([ComponentID.EVENT])[0];
         this.eventComponent = eventEntity.components.get(ComponentID.EVENT) as EventComponent;
 
-        new FxSoundManager(this, this.eventComponent);
+        new FxSoundSystem(this, this.eventComponent);
 
         if(!this.input.keyboard) { throw new Error("KeyboardPlugin not found or not properly initialized."); }
 
-        this.input.keyboard.on('keydown-E', () => this.eventComponent.emit(Events.CHANGE_SELECTION, this.eventComponent));
+        this.input.keyboard.on("keydown-E", () => this.eventComponent.emit(SoundEvents.CHANGE_SELECTION, this.eventComponent));
     }
 }

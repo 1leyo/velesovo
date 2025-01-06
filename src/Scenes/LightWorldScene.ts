@@ -1,111 +1,63 @@
 import { EntityManager } from "../Entity/EntityManager.ts";
-import { TilemapComponent } from "../Components/TilemapComponent.ts";
-import { TilesetComponent } from "../Components/TilesetComponent.ts";
 import { TilemapRenderSystem } from "../Systems/TilemapRenderSystem.ts";
 import { TilemapCollisionSystem } from "../Systems/TilemapCollisionSystem.ts";
 import { PlayerMovementSystem } from "../Systems/PlayerMovementSystem.ts";
 import { PlayerAnimationSystem } from "../Systems/PlayerAnimationSystem.ts";
 import { CameraSystem } from "../Systems/CameraSystem.ts";
 import { PlayerFactory } from "../Factories/PlayerFactory.ts";
-import { Constants } from "../Constants/Constants.ts";
-import { ComponentID } from "../Constants/ComponentID.ts";
 import { NPCFactory } from "../Factories/NPCFactory.ts";
 import { DialogueInteractionSystem } from "../Systems/DialogueInteractionSystem.ts";
 import { CollectibleFactory } from "../Factories/CollectibleFactory.ts";
 import { CollectibleSystem } from "../Systems/CollectibleSystem.ts";
-import { BgSoundComponent } from "../Components/BgSoundComponent.ts";
 import { BgSoundSystem } from "../Systems/BgSoundSystem.ts";
-import { FxSoundManager } from "../Manager/FxSoundManager.ts";
-import { EventComponent } from "../Components/EventComponent.ts";
+import { FxSoundSystem } from "../Systems/FxSoundSystem.ts";
 import { DialogueGUISystem } from "../Systems/DialogueGUISystem.ts";
+import { IsometricMapFactory } from "../Factories/IsometricMapFactory.ts";
+import { BgSoundFactory } from "../Factories/BgSoundFactory.ts";
+import { SoundEventFactory } from "../Factories/SoundEventFactory.ts";
 
 export class LightWorldScene extends Phaser.Scene {
     private entityManager: EntityManager;
 
+    private collectibleFactory: CollectibleFactory;
+    private playerFactory: PlayerFactory;
+    private npcFactory: NPCFactory;
+    private mapFactory: IsometricMapFactory;
+    private bgSoundFactory: BgSoundFactory;
+    private soundEventFactory: SoundEventFactory;
+
     private tilemapRenderSystem: TilemapRenderSystem;
     private tilemapCollisionSystem: TilemapCollisionSystem;
-
     private playerMovementSystem: PlayerMovementSystem;
     private playerAnimationSystem: PlayerAnimationSystem;
     private cameraSystem: CameraSystem;
-
     private dialogueInteractionSystem: DialogueInteractionSystem;
-
-    private playerFactory: PlayerFactory;
-    private npcFactory: NPCFactory;
-    private collectibleFactory: CollectibleFactory;
-
     private collectibleSystem: CollectibleSystem;
-
-    private mapEntity: string;
-
-    private bgSoundEntity: string;
     private bgSoundSystem: BgSoundSystem;
-
-    private eventEntity: string;
-    private eventComponent: EventComponent;
-
     private dialogueGUISystem: DialogueGUISystem;
+    private fxSoundManager: FxSoundSystem;
 
-    constructor() {
-        super({ key: "LightWorldScene" });
-    }
+    constructor() { super({ key: "LightWorldScene" }); }
 
     public create(): void {
         this.entityManager = new EntityManager();
+        this.initializeFactories();
+        this.initializeSystems();
 
-        this.mapEntity = this.entityManager.addEntity();
-
-        const tilemap = this.make.tilemap({ key: "map" });
-        const tileset = tilemap.addTilesetImage("tiles", "tiles");
-
-        this.entityManager.addComponent(this.mapEntity, ComponentID.TILEMAP, new TilemapComponent(tilemap));
-
-        if(tileset) {
-            this.entityManager.addComponent(this.mapEntity, ComponentID.TILESET, new TilesetComponent(tileset));
-        }
-
-        this.tilemapRenderSystem = new TilemapRenderSystem(this.entityManager);
-        this.tilemapRenderSystem.create();
-
-        this.tilemapCollisionSystem = new TilemapCollisionSystem(this.entityManager);
-        this.tilemapCollisionSystem.create();
-
-        this.playerFactory = new PlayerFactory(this.entityManager, this);
-        this.playerFactory.createPlayer(Constants.SPAWN_COORDINATES.X, Constants.SPAWN_COORDINATES.Y);
-
-        this.playerMovementSystem = new PlayerMovementSystem(this.entityManager);
-
-        this.playerAnimationSystem = new PlayerAnimationSystem(this.entityManager);
-
-        this.cameraSystem = new CameraSystem(this.entityManager, this.cameras.main);
-        this.cameraSystem.create();
-
-        this.npcFactory = new NPCFactory(this.entityManager, this);
+        this.mapFactory.create();
+        this.playerFactory.create();
         this.npcFactory.create();
+        this.collectibleFactory.create();
+        this.bgSoundFactory.create();
+        this.soundEventFactory.create();
 
-        this.dialogueInteractionSystem = new DialogueInteractionSystem(this.entityManager, this);
-
-        this.bgSoundEntity = this.entityManager.addEntity();
-        this.entityManager.addComponent(this.bgSoundEntity, ComponentID.BGSOUND, new BgSoundComponent("snd_LightWorld"));
-        this.collectibleSystem = new CollectibleSystem(this.entityManager, this);
-
-        this.collectibleFactory = new CollectibleFactory(this.entityManager, this);
-        this.collectibleFactory.makeCollectibles();
-
-        this.bgSoundEntity = this.entityManager.addEntity();
-        this.entityManager.addComponent(this.bgSoundEntity, ComponentID.BGSOUND, new BgSoundComponent("snd_LightWorld"));
-        this.bgSoundSystem = new BgSoundSystem(this.entityManager, this);
+        this.dialogueInteractionSystem.create();
+        this.tilemapRenderSystem.create();
+        this.tilemapCollisionSystem.create();
+        this.cameraSystem.create();
         this.bgSoundSystem.create();
-
-        this.eventEntity = this.entityManager.addEntity();
-        this.entityManager.addComponent(this.eventEntity, ComponentID.EVENT, new EventComponent());
-        const eventEntity = this.entityManager.getEntitiesWithComponents([ComponentID.EVENT])[0];
-        this.eventComponent = eventEntity.components.get(ComponentID.EVENT) as EventComponent;
-
-        new FxSoundManager(this, this.eventComponent);
-
-        this.dialogueGUISystem = new DialogueGUISystem(this.entityManager, this);
+        this.fxSoundManager.create();
+        this.dialogueGUISystem.create();
     }
 
     public update(): void {
@@ -118,5 +70,29 @@ export class LightWorldScene extends Phaser.Scene {
 
         this.collectibleSystem.update();
         this.dialogueGUISystem.update();
+    }
+
+    private initializeFactories(): void {
+        this.playerFactory = new PlayerFactory(this.entityManager, this);
+        this.npcFactory = new NPCFactory(this.entityManager, this);
+        this.collectibleFactory = new CollectibleFactory(this.entityManager, this);
+        this.mapFactory = new IsometricMapFactory(this.entityManager, this);
+        this.bgSoundFactory = new BgSoundFactory(this.entityManager);
+        this.soundEventFactory = new SoundEventFactory(this.entityManager);
+    }
+
+    private initializeSystems(): void {
+        this.tilemapRenderSystem = new TilemapRenderSystem(this.entityManager);
+        this.tilemapCollisionSystem = new TilemapCollisionSystem(this.entityManager);
+        this.playerMovementSystem = new PlayerMovementSystem(this.entityManager);
+        this.playerAnimationSystem = new PlayerAnimationSystem(this.entityManager);
+        this.cameraSystem = new CameraSystem(this.entityManager, this.cameras.main);
+        this.dialogueInteractionSystem = new DialogueInteractionSystem(this.entityManager, this);
+        this.collectibleSystem = new CollectibleSystem(this.entityManager, this);
+        this.bgSoundSystem = new BgSoundSystem(this.entityManager, this);
+
+        this.fxSoundManager = new FxSoundSystem(this.entityManager, this);
+
+        this.dialogueGUISystem = new DialogueGUISystem(this.entityManager, this);
     }
 }
