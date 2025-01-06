@@ -39,7 +39,7 @@ export class CollectibleFactory {
      * This method iterates over the positions and creates individual collectibles using the
      * `makeSingleCollectible` method.
      */
-    public makeCollectibles(): void {
+    public create(): void {
         collectiblePositions.collectibles.forEach((collectible) => {
             this.makeSingleCollectible(
                 collectible.x,

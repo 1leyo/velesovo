@@ -7,7 +7,6 @@ import { PlayerMovementSystem } from "../Systems/PlayerMovementSystem.ts";
 import { PlayerAnimationSystem } from "../Systems/PlayerAnimationSystem.ts";
 import { CameraSystem } from "../Systems/CameraSystem.ts";
 import { PlayerFactory } from "../Factories/PlayerFactory.ts";
-import { Constants } from "../Constants/Constants.ts";
 import { ComponentID } from "../Constants/ComponentID.ts";
 import { NPCFactory } from "../Factories/NPCFactory.ts";
 import { DialogueInteractionSystem } from "../Systems/DialogueInteractionSystem.ts";
@@ -37,12 +36,8 @@ export class LightWorldScene extends Phaser.Scene {
 
     private collectibleSystem: CollectibleSystem;
 
-    private mapEntity: string;
-
-    private bgSoundEntity: string;
     private bgSoundSystem: BgSoundSystem;
 
-    private eventEntity: string;
     private eventComponent: EventComponent;
 
     private dialogueGUISystem: DialogueGUISystem;
@@ -56,40 +51,25 @@ export class LightWorldScene extends Phaser.Scene {
         this.initializeFactories();
         this.initializeSystems();
 
-        this.mapEntity = this.entityManager.addEntity();
-
-        const tilemap = this.make.tilemap({ key: "map" });
-        const tileset = tilemap.addTilesetImage("tiles", "tiles");
-
-        this.entityManager.addComponent(this.mapEntity, ComponentID.TILEMAP, new TilemapComponent(tilemap));
-
-        if(tileset) {
-            this.entityManager.addComponent(this.mapEntity, ComponentID.TILESET, new TilesetComponent(tileset));
-        }
-
+        this.makeIsometricMapEntity();
         this.tilemapRenderSystem.create();
         this.tilemapCollisionSystem.create();
 
-        this.playerFactory.createPlayer(Constants.SPAWN_COORDINATES.X, Constants.SPAWN_COORDINATES.Y);
+        this.playerFactory.create();
+
         this.cameraSystem.create();
+
         this.npcFactory.create();
 
         this.dialogueInteractionSystem.create();
 
-        this.bgSoundEntity = this.entityManager.addEntity();
-        this.entityManager.addComponent(this.bgSoundEntity, ComponentID.BGSOUND, new BgSoundComponent("snd_LightWorld"));
+        this.collectibleFactory.create();
 
-        this.collectibleFactory.makeCollectibles();
-
-        this.bgSoundEntity = this.entityManager.addEntity();
-        this.entityManager.addComponent(this.bgSoundEntity, ComponentID.BGSOUND, new BgSoundComponent("snd_LightWorld"));
+        this.makeBgSoundEntity();
 
         this.bgSoundSystem.create();
 
-        this.eventEntity = this.entityManager.addEntity();
-        this.entityManager.addComponent(this.eventEntity, ComponentID.EVENT, new EventComponent());
-        const eventEntity = this.entityManager.getEntitiesWithComponents([ComponentID.EVENT])[0];
-        this.eventComponent = eventEntity.components.get(ComponentID.EVENT) as EventComponent;
+        this.makeEventEntity();
 
         new FxSoundManager(this, this.eventComponent);
         this.dialogueGUISystem.create();
@@ -128,5 +108,39 @@ export class LightWorldScene extends Phaser.Scene {
         this.bgSoundSystem = new BgSoundSystem(this.entityManager, this);
 
         this.dialogueGUISystem = new DialogueGUISystem(this.entityManager, this);
+    }
+
+    private makeIsometricMapEntity(): string {
+        const entityID = this.entityManager.addEntity();
+
+        const tilemap = this.make.tilemap({ key: "map" });
+        const tileset = tilemap.addTilesetImage("tiles", "tiles");
+
+        this.entityManager.addComponent(entityID, ComponentID.TILEMAP, new TilemapComponent(tilemap));
+
+        if(tileset) {
+            this.entityManager.addComponent(entityID, ComponentID.TILESET, new TilesetComponent(tileset));
+        }
+
+        return entityID;
+    }
+
+    private makeEventEntity(): string {
+        const entityID = this.entityManager.addEntity();
+        this.entityManager.addComponent(entityID, ComponentID.EVENT, new EventComponent());
+
+        const eventEntity = this.entityManager.getEntity(entityID)!;
+
+        this.eventComponent = eventEntity.components.get(ComponentID.EVENT) as EventComponent;
+
+        return entityID;
+    }
+
+    private makeBgSoundEntity(): string {
+        const entityID = this.entityManager.addEntity();
+
+        this.entityManager.addComponent(entityID, ComponentID.BGSOUND, new BgSoundComponent("snd_LightWorld"));
+
+        return entityID;
     }
 }
