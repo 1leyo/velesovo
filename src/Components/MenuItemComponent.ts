@@ -9,7 +9,15 @@ export class MenuItemComponent implements Component {
     public originY: number;
     public isSelectable: boolean;
 
-    constructor(content: string, fontSize: number, fontFamily: string, color: string, originX: number, originY: number, isSelectable: boolean){
+    constructor(
+        content: string,
+        fontSize: number,
+        fontFamily: string,
+        color: string,
+        originX: number,
+        originY: number,
+        isSelectable: boolean
+    ) {
         this.content = content;
         this.fontSize = fontSize;
         this.fontFamily = fontFamily;

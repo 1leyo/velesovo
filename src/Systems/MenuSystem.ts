@@ -54,7 +54,8 @@ export class MenuSystem {
 
     /**
      * Positions all text elements in the menu and differentiates static menu elements (e.g. title of the game) from
-     * functional menu elements, which are moved to an attribute for easier access when the specific functionality is added later on.
+     * functional menu elements, which are moved to an attribute for easier access when
+     * the specific functionality is added later on.
      */
     private configureTextLayout(): void {
         const textEntities = this.entityManager.getEntitiesWithComponent(ComponentID.MENUITEM);
@@ -92,10 +93,11 @@ export class MenuSystem {
                 throw new Error("IconComponent not found.");
             }
 
-            const positionComponent = this.entityManager.getComponent<PositionComponent>(entity.id, ComponentID.POSITION);
-            if(!positionComponent) {
-                throw new Error("PositionComponent not found.");
-            }
+            const positionComponent = this.entityManager.getComponent<PositionComponent>(
+                entity.id,
+                ComponentID.POSITION
+            );
+            if(!positionComponent) { throw new Error("PositionComponent not found."); }
 
             const icon = this.scene.add.image(positionComponent.x, positionComponent.y, iconComponent.iconKey);
             icon.setDisplaySize(iconComponent.width, iconComponent.height);
@@ -123,7 +125,8 @@ export class MenuSystem {
     }
 
     /**
-     * Selects the correct selection menu option according to the user input and highlights the current selection in color.
+     * Selects the correct selection menu option according to the user input
+     * and highlights the current selection in color.
      */
     private changeMenuSelection(changeDirection: number): void {
         const previousOption = this.options[this.selectedMenuIndex];

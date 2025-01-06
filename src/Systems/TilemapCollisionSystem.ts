@@ -68,7 +68,13 @@ export class TilemapCollisionSystem {
      *
      * @throws {Error} If the layer with the given `layerID` is not found.
      */
-    private makeRectangleLayerCollisions(layerID: string, offsetX: number, offsetY: number, widthScale: number, heightScale: number): void {
+    private makeRectangleLayerCollisions(
+        layerID: string,
+        offsetX: number,
+        offsetY: number,
+        widthScale: number,
+        heightScale: number
+    ): void {
         const layer = this.tilemap.getLayer(layerID)?.tilemapLayer;
         if(!layer) {
             throw new Error(`Layer ${layerID} not found`);

@@ -11,7 +11,8 @@ export class InputComponent implements Component {
     /**
      * Creates a new instance of the `InputComponent` with a set of keys.
      *
-     * @param {Object} keys - An object where the key is a string identifier for the key, and the value is the corresponding `Phaser.Input.Keyboard.Key` object.
+     * @param {Object} keys - An object where the key is a string identifier for the key,
+     * and the value is the corresponding `Phaser.Input.Keyboard.Key` object.
      */
     constructor(keys: { [key: string]: Key }) {
         this.keys = keys;

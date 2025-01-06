@@ -52,7 +52,7 @@ export class NPCFactory {
      * @returns {string} - The unique ID of the created NPC entity.
      */
     private makeNPC(x: number, y: number, assetKey: string, closeUpAssetKey: string): string {
-        const npcEntityID = this.entityManager.addEntity();
+        const entityID = this.entityManager.addEntity();
         const sprite = this.scene.matter.add.sprite(x, y, assetKey);
         const interactions: DialogueInteraction[] = this.makeInteractions(assetKey);
         const image = this.makeCloseUpImage(closeUpAssetKey);
@@ -61,12 +61,12 @@ export class NPCFactory {
         sprite.setFixedRotation();
         sprite.setStatic(true);
 
-        this.entityManager.addComponent(npcEntityID, ComponentID.POSITION, new PositionComponent(sprite.x, sprite.y));
-        this.entityManager.addComponent(npcEntityID, ComponentID.SPRITE, new SpriteComponent(sprite));
-        this.entityManager.addComponent(npcEntityID, ComponentID.DIALOGUE, new DialogueInteractionComponent(interactions));
-        this.entityManager.addComponent(npcEntityID, ComponentID.IMAGE, new ImageComponent(image));
+        this.entityManager.addComponent(entityID, ComponentID.POSITION, new PositionComponent(sprite.x, sprite.y));
+        this.entityManager.addComponent(entityID, ComponentID.SPRITE, new SpriteComponent(sprite));
+        this.entityManager.addComponent(entityID, ComponentID.DIALOGUE, new DialogueInteractionComponent(interactions));
+        this.entityManager.addComponent(entityID, ComponentID.IMAGE, new ImageComponent(image));
 
-        return npcEntityID;
+        return entityID;
     }
 
     /**
@@ -128,7 +128,11 @@ export class NPCFactory {
      * @returns {Image} - A Phaser image object for the close-up.
      */
     private makeCloseUpImage(closeUpAssetKey: string): Image {
-        const image = this.scene.add.image(Constants.SPAWN_COORDINATES.X, Constants.SPAWN_COORDINATES.Y, closeUpAssetKey);
+        const image = this.scene.add.image(
+            Constants.SPAWN_COORDINATES.X,
+            Constants.SPAWN_COORDINATES.Y,
+            closeUpAssetKey
+        );
 
         image.setVisible(false);
         image.setOrigin(0.5, 0.5);
