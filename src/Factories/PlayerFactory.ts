@@ -51,6 +51,7 @@ export class PlayerFactory implements Factory {
     private createPlayer(assetKey: string, x: number, y: number): string {
         const playerEntity = this.entityManager.addEntity();
         const sprite = this.scene.matter.add.sprite(x, y, assetKey);
+        sprite.setDepth(1);
 
         sprite.setBody({
             type: "fromVerts",
