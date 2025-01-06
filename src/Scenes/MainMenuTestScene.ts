@@ -4,7 +4,7 @@ import { BgSoundComponent } from "../Components/BgSoundComponent.ts";
 import { BgSoundSystem } from "../Systems/BgSoundSystem.ts";
 import { ComponentID } from "../Constants/ComponentID.ts";
 import { EventComponent } from "../Components/EventComponent.ts";
-import { Events } from "../Constants/Events.ts";
+import { SoundEvents } from "../Constants/SoundEvents.ts";
 import { FxSoundManager } from "../Manager/FxSoundManager.ts";
 
 export class MainMenuTestScene extends Scene {
@@ -64,6 +64,6 @@ export class MainMenuTestScene extends Scene {
 
         if(!this.input.keyboard) { throw new Error("KeyboardPlugin not found or not properly initialized."); }
 
-        this.input.keyboard.on("keydown-E", () => this.eventComponent.emit(Events.CHANGE_SELECTION, this.eventComponent));
+        this.input.keyboard.on("keydown-E", () => this.eventComponent.emit(SoundEvents.CHANGE_SELECTION, this.eventComponent));
     }
 }

@@ -1,5 +1,5 @@
 import { EventComponent } from "../Components/EventComponent.ts";
-import { Events } from "../Constants/Events.ts";
+import { SoundEvents } from "../Constants/SoundEvents.ts";
 
 /**
  * A Manager that manages at what event which sound is played.
@@ -12,7 +12,7 @@ export class FxSoundManager {
         this.scene = scene;
         this.eventComponent = eventComponent;
 
-        this.eventComponent.on(Events.CHANGE_SELECTION, () => {
+        this.eventComponent.on(SoundEvents.CHANGE_SELECTION, () => {
             this.scene.sound.play("snd_Selection", {
                 volume: 1
             });
@@ -24,11 +24,11 @@ export class FxSoundManager {
             rate: 1.5
         });
 
-        this.eventComponent.on(Events.STEPS, () => {
+        this.eventComponent.on(SoundEvents.STEPS, () => {
             stepsSound.play();
         });
 
-        this.eventComponent.on(Events.STEPS_STOP, () => {
+        this.eventComponent.on(SoundEvents.STEPS_STOP, () => {
             stepsSound.stop();
         });
     }
