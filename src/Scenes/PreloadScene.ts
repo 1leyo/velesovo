@@ -12,38 +12,15 @@ export class PreloadScene extends Phaser.Scene {
             text: "Preload"
         });
 
-        this.load.image("background", "assets/backgrounds/main-menu.png");
-
-        this.load.font("Cardinal", "assets/fonts/Cardinal.ttf");
-        this.load.font("Gurmukhi", "assets/fonts/Gurmukhi.ttc");
-
-        this.load.image("selector", "assets/icons/ornament_wt.png");
-
-        this.load.audio("snd_StartMenu", "assets/audios/bgSnd_StartMenu.mp3");
-        this.load.audio("snd_LightWorld", "assets/audios/bgSnd_LightWorld.mp3");
-        this.load.audio("snd_Selection", "assets/audios/fxSnd_selection.wav");
-        this.load.audio("snd_Steps", "assets/audios/fxSnd_steps.wav");
-
-        this.load.setPath(FilePaths.ASSETS);
-        this.load.tilemapTiledJSON("map", "map/map.json");
-        this.load.image("tiles", "map/spritesheetv6.png");
-
+        this.loadBackgrounds();
+        this.loadFonts();
+        this.loadIcons();
+        this.loadAudio();
+        this.loadIsometricMap();
         this.loadNPCs();
         this.loadCollectibles();
         this.loadDialogueGUI();
-
-        this.load.setPath(FilePaths.ASSETS);
-        this.load.spritesheet("mila_back", "mila_walkcycle_back.png",
-            { frameWidth: 2048, frameHeight: 2048 }
-        );
-
-        this.load.spritesheet("mila_front", "mila_walkcycle_front.png",
-            { frameWidth: 2048, frameHeight: 2048 }
-        );
-
-        this.load.spritesheet("mila_side", "mila_walkcycle_side.png",
-            { frameWidth: 2048, frameHeight: 2048 }
-        );
+        this.loadAnimations();
 
         this.load.on("complete", () => {
             this.makeAnimations();
@@ -55,6 +32,57 @@ export class PreloadScene extends Phaser.Scene {
 
         if(!this.input.keyboard) { throw new Error("Keyboard input not found or not properly initialized."); }
         this.input.keyboard.on("keydown-ENTER", () => this.scene.start("MainMenuScene"));
+    }
+
+    private loadBackgrounds(): void {
+        this.load.setPath(FilePaths.BACKGROUNDS);
+
+        this.load.image("background", "main-menu.png");
+    }
+
+    private loadFonts(): void {
+        this.load.setPath(FilePaths.FONTS);
+
+        this.load.font("Cardinal", "Cardinal.ttf");
+        this.load.font("Gurmukhi", "Gurmukhi.ttc");
+    }
+
+    private loadIcons(): void {
+        this.load.setPath(FilePaths.ICONS);
+
+        this.load.image("selector", "ornament_wt.png");
+    }
+
+    private loadAudio(): void {
+        this.load.setPath(FilePaths.AUDIO);
+
+        this.load.audio("snd_StartMenu", "bgSnd_StartMenu.mp3");
+        this.load.audio("snd_LightWorld", "bgSnd_LightWorld.mp3");
+        this.load.audio("snd_Selection", "fxSnd_selection.wav");
+        this.load.audio("snd_Steps", "fxSnd_steps.wav");
+    }
+
+    private loadIsometricMap(): void {
+        this.load.setPath(FilePaths.ISOMETRIC_MAP);
+
+        this.load.tilemapTiledJSON("map", "map.json");
+        this.load.image("tiles", "spritesheetv6.png");
+    }
+
+    private loadAnimations(): void {
+        this.load.setPath(FilePaths.ASSETS);
+
+        this.load.spritesheet("mila_back", "mila_walkcycle_back.png",
+            { frameWidth: 2048, frameHeight: 2048 }
+        );
+
+        this.load.spritesheet("mila_front", "mila_walkcycle_front.png",
+            { frameWidth: 2048, frameHeight: 2048 }
+        );
+
+        this.load.spritesheet("mila_side", "mila_walkcycle_side.png",
+            { frameWidth: 2048, frameHeight: 2048 }
+        );
     }
 
     private makeAnimations(): void {
