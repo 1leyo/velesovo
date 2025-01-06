@@ -10,7 +10,7 @@ import { DialogueInteractionSystem } from "../Systems/DialogueInteractionSystem.
 import { CollectibleFactory } from "../Factories/CollectibleFactory.ts";
 import { CollectibleSystem } from "../Systems/CollectibleSystem.ts";
 import { BgSoundSystem } from "../Systems/BgSoundSystem.ts";
-import { FxSoundManager } from "../Manager/FxSoundManager.ts";
+import { FxSoundSystem } from "../Systems/FxSoundSystem.ts";
 import { DialogueGUISystem } from "../Systems/DialogueGUISystem.ts";
 import { IsometricMapFactory } from "../Factories/IsometricMapFactory.ts";
 import { BgSoundFactory } from "../Factories/BgSoundFactory.ts";
@@ -35,7 +35,7 @@ export class LightWorldScene extends Phaser.Scene {
     private collectibleSystem: CollectibleSystem;
     private bgSoundSystem: BgSoundSystem;
     private dialogueGUISystem: DialogueGUISystem;
-    private fxSoundManager: FxSoundManager;
+    private fxSoundManager: FxSoundSystem;
 
     constructor() { super({ key: "LightWorldScene" }); }
 
@@ -91,7 +91,7 @@ export class LightWorldScene extends Phaser.Scene {
         this.collectibleSystem = new CollectibleSystem(this.entityManager, this);
         this.bgSoundSystem = new BgSoundSystem(this.entityManager, this);
 
-        this.fxSoundManager = new FxSoundManager(this.entityManager, this);
+        this.fxSoundManager = new FxSoundSystem(this.entityManager, this);
 
         this.dialogueGUISystem = new DialogueGUISystem(this.entityManager, this);
     }

@@ -6,7 +6,7 @@ import { ComponentID } from "../Constants/ComponentID.ts";
 /**
  * A Manager that manages at what event which sound is played.
  */
-export class FxSoundManager {
+export class FxSoundSystem {
     private entityManager: EntityManager;
     private scene: Phaser.Scene;
 

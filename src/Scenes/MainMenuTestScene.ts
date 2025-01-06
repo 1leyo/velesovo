@@ -5,7 +5,7 @@ import { BgSoundSystem } from "../Systems/BgSoundSystem.ts";
 import { ComponentID } from "../Constants/ComponentID.ts";
 import { EventComponent } from "../Components/EventComponent.ts";
 import { SoundEvents } from "../Constants/SoundEvents.ts";
-import { FxSoundManager } from "../Manager/FxSoundManager.ts";
+import { FxSoundSystem } from "../Systems/FxSoundSystem.ts";
 
 export class MainMenuTestScene extends Scene {
     private background: GameObjects.Image;
@@ -60,7 +60,7 @@ export class MainMenuTestScene extends Scene {
         const eventEntity = this.entityManager.getEntitiesWithComponents([ComponentID.EVENT])[0];
         this.eventComponent = eventEntity.components.get(ComponentID.EVENT) as EventComponent;
 
-        new FxSoundManager(this, this.eventComponent);
+        new FxSoundSystem(this, this.eventComponent);
 
         if(!this.input.keyboard) { throw new Error("KeyboardPlugin not found or not properly initialized."); }
 
