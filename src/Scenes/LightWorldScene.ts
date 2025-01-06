@@ -46,27 +46,18 @@ export class LightWorldScene extends Phaser.Scene {
         this.initializeSystems();
 
         this.mapFactory.create();
-        this.tilemapRenderSystem.create();
-        this.tilemapCollisionSystem.create();
-
         this.playerFactory.create();
-
-        this.cameraSystem.create();
-
         this.npcFactory.create();
-
-        this.dialogueInteractionSystem.create();
-
         this.collectibleFactory.create();
-
         this.bgSoundFactory.create();
-
-        this.bgSoundSystem.create();
-
         this.soundEventFactory.create();
 
+        this.dialogueInteractionSystem.create();
+        this.tilemapRenderSystem.create();
+        this.tilemapCollisionSystem.create();
+        this.cameraSystem.create();
+        this.bgSoundSystem.create();
         this.initializeFxSoundManager();
-
         this.dialogueGUISystem.create();
     }
 
@@ -94,17 +85,12 @@ export class LightWorldScene extends Phaser.Scene {
     private initializeSystems(): void {
         this.tilemapRenderSystem = new TilemapRenderSystem(this.entityManager);
         this.tilemapCollisionSystem = new TilemapCollisionSystem(this.entityManager);
-
         this.playerMovementSystem = new PlayerMovementSystem(this.entityManager);
         this.playerAnimationSystem = new PlayerAnimationSystem(this.entityManager);
         this.cameraSystem = new CameraSystem(this.entityManager, this.cameras.main);
-
         this.dialogueInteractionSystem = new DialogueInteractionSystem(this.entityManager, this);
-
         this.collectibleSystem = new CollectibleSystem(this.entityManager, this);
-
         this.bgSoundSystem = new BgSoundSystem(this.entityManager, this);
-
         this.dialogueGUISystem = new DialogueGUISystem(this.entityManager, this);
     }
 
