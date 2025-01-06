@@ -20,7 +20,8 @@ export class DialogueInteractionComponent implements Component {
     /**
      * Creates a new instance of the `DialogueInteractionComponent`.
      *
-     * @param {DialogueInteraction[]} dialogueInteractions - An array of `DialogueInteraction` instances to associate with this component.
+     * @param {DialogueInteraction[]} dialogueInteractions - An array of `DialogueInteraction` instances to associate
+     * with this component.
      */
     constructor(dialogueInteractions: DialogueInteraction[]) {
         this.dialogueInteractions = dialogueInteractions;

@@ -153,7 +153,10 @@ export class DialogueGUISystem {
      * Also updates the position of the close-up image, if it exists.
      */
     private updateTextPosition(): void {
-        const playerPositionComponent = this.playerEntity.components.get(ComponentID.POSITION) as PositionComponent | undefined;
+        const playerPositionComponent = this.playerEntity.components.get(
+            ComponentID.POSITION
+        ) as PositionComponent | undefined;
+
         if(!playerPositionComponent) { throw new Error("PositionComponent cannot be found."); }
 
         const textPositionComponent = this.getPositionComponentFromTextEntity();
@@ -175,7 +178,8 @@ export class DialogueGUISystem {
     /**
      * Updates the position of the background image.
      *
-     * The background image is positioned based on the text entity's position, with an additional offset for the background.
+     * The background image is positioned based on the text entity's position,
+     * with an additional offset for the background.
      */
     private updateBackgroundPosition(): void {
         const textPositionComponent = this.getPositionComponentFromTextEntity();
