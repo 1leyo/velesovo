@@ -95,6 +95,6 @@ export class InventoryHelper {
             }
         }
 
-        return false;
+        return (itemsDeleted == amount);
     }
 }
