@@ -34,5 +34,6 @@ export enum ComponentID {
     EVENT = "Event",
     DIALOGUE = "Dialogue",
     GUI_TEXT = "GUIText",
-    IMAGE = "Image"
+    IMAGE = "Image",
+    QUEST = "Quest"
 }

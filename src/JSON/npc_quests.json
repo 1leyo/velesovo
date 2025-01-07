@@ -1,0 +1,53 @@
+{
+  "npcs": [
+    {
+      "type": "npc_fisher",
+      "collectiblesRequired": [
+        {
+          "item": "collectible_waterbucket",
+          "amount": 1
+        }
+      ],
+      "reward": [
+        {
+          "item": "collectible_potion_defense",
+          "amount": 1
+        }
+      ]
+    },
+    {
+      "type": "npc_villager",
+      "collectiblesRequired": [
+        {
+          "item": "collectible_wool",
+          "amount": 1
+        }
+      ],
+      "reward": [
+        {
+          "item": "collectible_potion_health",
+          "amount": 1
+        }
+      ]
+    },
+    {
+      "type": "npc_witch",
+      "collectiblesRequired": [
+        {
+          "item": "collectible_skull",
+          "amount": 1
+        },
+        {
+          "item": "collectible_branches",
+          "amount": 10
+        }
+      ],
+      "reward": [
+        {
+          "item": "collectible_potion_attack",
+          "amount": 1
+        }
+      ]
+    }
+  ]
+}
