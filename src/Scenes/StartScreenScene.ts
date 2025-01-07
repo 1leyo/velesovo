@@ -1,5 +1,3 @@
-import { Constants } from "../Constants/Constants.ts";
-
 export class StartScreenScene extends Phaser.Scene {
     private background: Phaser.GameObjects.Image;
     private title: Phaser.GameObjects.Text;
