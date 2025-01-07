@@ -149,6 +149,12 @@ export class NPCFactory implements Factory {
         return image;
     }
 
+    /**
+     * Retrieves quest-data from JSON and returns it as a proper quest-object
+     * based on the specified key.
+     *
+     * @param {string} assetKey - The key used to identify the NPC
+     */
     private makeQuests(assetKey: string): Quest | undefined {
         let quest: Quest | undefined = undefined;
 
