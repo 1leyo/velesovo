@@ -8,10 +8,7 @@ export class PreloadScene extends Phaser.Scene {
     }
 
     public preload(): void {
-        this.preloadText = this.make.text({
-            text: "Preload"
-        });
-
+        this.loadPreloadText();
         this.loadBackgrounds();
         this.loadFonts();
         this.loadIcons();
@@ -28,10 +25,15 @@ export class PreloadScene extends Phaser.Scene {
     }
 
     public create(): void {
-        this.preloadText.setText("Press enter to start");
+        this.scene.start("StartScreenScene");
+    }
 
-        if(!this.input.keyboard) { throw new Error("Keyboard input not found or not properly initialized."); }
-        this.input.keyboard.on("keydown-ENTER", () => this.scene.start("MainMenuScene"));
+    private loadPreloadText(): void {
+        this.preloadText = this.add.text(960, 1000, "Magic is loading...", {
+            fontFamily: "serif",
+            fontSize: "45px",
+            color: "#ffffff"
+        }).setOrigin(0.5, 0.5);
     }
 
     private loadBackgrounds(): void {
