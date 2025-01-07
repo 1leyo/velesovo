@@ -150,6 +150,8 @@ export class NPCFactory implements Factory {
     }
 
     private makeQuests(assetKey: string): Quest | undefined {
+        let quest: Quest | undefined = undefined;
+
         npcQuests.npcs.forEach(npc => {
             if(npc.type === assetKey) {
                 const requiredItems: CollectibleData[] = [];
@@ -169,10 +171,10 @@ export class NPCFactory implements Factory {
                     rewardItems.push(new CollectibleData(itemKey, amount));
                 });
 
-                return new Quest(requiredItems, rewardItems);
+                quest = new Quest(requiredItems, rewardItems);
             }
         });
 
-        return undefined;
+        return quest;
     }
 }
