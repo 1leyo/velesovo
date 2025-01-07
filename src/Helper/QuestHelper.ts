@@ -51,16 +51,18 @@ export class QuestHelper {
      * @throws {Error} If the sprite component is missing for an entity.
      */
     private getNPCEntity(validEntities: Entity[], npcKey: string): Entity | undefined {
+        let npcEntity: Entity | undefined = undefined;
+
         validEntities.forEach((entity: Entity) => {
             const spriteComponent = entity.components.get(ComponentID.SPRITE) as SpriteComponent | undefined;
 
             if(!spriteComponent) { throw new Error(`${npcKey} not found`); }
 
             if(spriteComponent.spriteKey === npcKey) {
-                return entity;
+                npcEntity = entity;
             }
         });
 
-        return undefined;
+        return npcEntity;
     }
 }
