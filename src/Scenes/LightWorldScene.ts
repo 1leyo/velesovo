@@ -15,6 +15,7 @@ import { DialogueGUISystem } from "../Systems/DialogueGUISystem.ts";
 import { IsometricMapFactory } from "../Factories/IsometricMapFactory.ts";
 import { BgSoundFactory } from "../Factories/BgSoundFactory.ts";
 import { SoundEventFactory } from "../Factories/SoundEventFactory.ts";
+import { TriggerzoneFactory } from "../Factories/TriggerzoneFactory.ts";
 
 export class LightWorldScene extends Phaser.Scene {
     private entityManager: EntityManager;
@@ -25,6 +26,7 @@ export class LightWorldScene extends Phaser.Scene {
     private mapFactory: IsometricMapFactory;
     private bgSoundFactory: BgSoundFactory;
     private soundEventFactory: SoundEventFactory;
+    private triggerZoneFactory: TriggerzoneFactory;
 
     private tilemapRenderSystem: TilemapRenderSystem;
     private tilemapCollisionSystem: TilemapCollisionSystem;
@@ -50,6 +52,7 @@ export class LightWorldScene extends Phaser.Scene {
         this.collectibleFactory.create();
         this.bgSoundFactory.create();
         this.soundEventFactory.create();
+        this.triggerZoneFactory.create();
 
         this.dialogueInteractionSystem.create();
         this.tilemapRenderSystem.create();
@@ -79,6 +82,7 @@ export class LightWorldScene extends Phaser.Scene {
         this.mapFactory = new IsometricMapFactory(this.entityManager, this);
         this.bgSoundFactory = new BgSoundFactory(this.entityManager);
         this.soundEventFactory = new SoundEventFactory(this.entityManager);
+        this.triggerZoneFactory = new TriggerzoneFactory(this.entityManager, this);
     }
 
     private initializeSystems(): void {
