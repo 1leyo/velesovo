@@ -80,8 +80,7 @@ export class DialogueInteractionSystem {
 
             if(this.isClose(spriteComponent, playerSpriteComponent) && !this.isDialogueInteractionActive) {
                 this.showDialogue(dialogueComponent.dialogueInteractions, imageComponent.image);          
-                this.scene.events.emit(GUIEvents.UPDATE_QUESTDISPLAY_COLLECTIBLE, spriteComponent.spriteKey);
-                console.log("Event successfully triggered");
+                this.scene.events.emit(GUIEvents.SET_QUESTDISPLAY, spriteComponent.spriteKey);
             } else if(this.isClose(spriteComponent, playerSpriteComponent) && this.isDialogueInteractionActive) {
                 const currentInteraction = this.getCurrentInteraction(dialogueComponent.dialogueInteractions);
                 if(!currentInteraction) { throw new Error("No interaction found."); }
@@ -93,6 +92,7 @@ export class DialogueInteractionSystem {
                 }
 
                 if(metCondition && currentInteraction.condition) {
+                    this.scene.events.emit(GUIEvents.RESET_QUESTDISPLAY);
                     this.removeConditionItemsFromInventory(currentInteraction.condition);
                 }
 
