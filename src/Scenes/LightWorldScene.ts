@@ -16,6 +16,8 @@ import { IsometricMapFactory } from "../Factories/IsometricMapFactory.ts";
 import { BgSoundFactory } from "../Factories/BgSoundFactory.ts";
 import { SoundEventFactory } from "../Factories/SoundEventFactory.ts";
 import { TriggerzoneFactory } from "../Factories/TriggerzoneFactory.ts";
+import { TriggerzoneSystem } from "../Systems/TriggerzoneSystem.ts";
+import { SceneSwitchSystem } from "../Systems/SceneSwitchSystem.ts";
 
 export class LightWorldScene extends Phaser.Scene {
     private entityManager: EntityManager;
@@ -38,6 +40,8 @@ export class LightWorldScene extends Phaser.Scene {
     private bgSoundSystem: BgSoundSystem;
     private dialogueGUISystem: DialogueGUISystem;
     private fxSoundManager: FxSoundSystem;
+    private triggerzoneSystem: TriggerzoneSystem;
+    private sceneSwitchSystem: SceneSwitchSystem;
 
     constructor() { super({ key: "LightWorldScene" }); }
 
@@ -53,6 +57,7 @@ export class LightWorldScene extends Phaser.Scene {
         this.bgSoundFactory.create();
         this.soundEventFactory.create();
         this.triggerZoneFactory.create();
+        this.sceneSwitchSystem.create();
 
         this.dialogueInteractionSystem.create();
         this.tilemapRenderSystem.create();
@@ -61,6 +66,7 @@ export class LightWorldScene extends Phaser.Scene {
         this.bgSoundSystem.create();
         this.fxSoundManager.create();
         this.dialogueGUISystem.create();
+        this.triggerzoneSystem.create();
     }
 
     public update(): void {
@@ -94,9 +100,9 @@ export class LightWorldScene extends Phaser.Scene {
         this.dialogueInteractionSystem = new DialogueInteractionSystem(this.entityManager, this);
         this.collectibleSystem = new CollectibleSystem(this.entityManager, this);
         this.bgSoundSystem = new BgSoundSystem(this.entityManager, this);
-
         this.fxSoundManager = new FxSoundSystem(this.entityManager, this);
-
         this.dialogueGUISystem = new DialogueGUISystem(this.entityManager, this);
+        this.triggerzoneSystem = new TriggerzoneSystem(this.entityManager, this);
+        this.sceneSwitchSystem = new SceneSwitchSystem(this);
     }
 }
