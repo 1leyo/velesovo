@@ -22,6 +22,8 @@ export class PreloadScene extends Phaser.Scene {
         this.loadDialogueGUI();
         this.loadAnimations();
 
+        this.loadDarkWorldAssets();
+
         this.load.on("complete", () => {
             this.makeAnimations();
         });
@@ -138,5 +140,10 @@ export class PreloadScene extends Phaser.Scene {
         this.load.image("npc_witch_closeup", "npc_witch_closeup.png");
         this.load.image("npc_fisher_closeup", "npc_fisher_closeup.png");
         this.load.image("npc_villager_closeup", "npc_villager_closeup.png");
+    }
+
+    private loadDarkWorldAssets(): void {
+        this.load.setPath(FilePaths.ASSETS);
+        this.load.image("enemy_placeholder", "enemies/placeholder.png");
     }
 }
