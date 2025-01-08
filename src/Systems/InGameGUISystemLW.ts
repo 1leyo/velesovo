@@ -26,6 +26,11 @@ export class InGameGUISystemLW {
     private questDisplay: Entity;
     private pickupMessage: Entity;
     private questHelper: QuestHelper;
+    private currentQuest: CollectibleData[];
+    private amountOfCollectibleTypesInQuest = 0;
+    private currentCollectibleType = 0;
+    private amountCollected = 0;
+    private amountNeeded = 0;
 
     constructor(entityManager: EntityManager, scene: Phaser.Scene) {
         this.entityManager = entityManager;
@@ -34,9 +39,10 @@ export class InGameGUISystemLW {
         this.initializeQuestDisplay();
         this.initializePickupMessage();
         this.initializeQuestHelper();
+        this.registerEvents();
     }
 
-    public update(): void {
+    private registerEvents(): void {
         this.scene.events.on(GUIEvents.SHOW_PICKUPMESSAGE, (collectibleName: string, imageKey: string) => {
             this.updateMessagePosition();
             this.updateMessageContent(collectibleName);
@@ -45,20 +51,28 @@ export class InGameGUISystemLW {
             this.animateMessage();
         });
 
-        this.scene.events.on(GUIEvents.UPDATE_QUESTDISPLAY_COLLECTIBLE, (npcKey: string) => {
-            const currentCollectible = this.getCurrentQuestCollectible(npcKey);
-            this.setQuestAmount(currentCollectible);
+        this.scene.events.on(GUIEvents.SET_QUESTDISPLAY, (npcKey: string) => {
+            this.currentQuest = this.getCurrentQuest(npcKey); // das passt
+            this.setQuestImage(this.currentQuest);
+            this.setQuestAmount(this.currentQuest); // das passt
         });
 
-        // alt - hat funktioniert über CollectibleSystem (muss aber in DialogueInteractionSystem ausgelöst werden!)
-        /*  this.scene.events.on(GUIEvents.UPDATE_QUESTDISPLAY_PROGRESS, (imageKey: string) => {
-                this.updateQuestImage(imageKey);
-                this.updateQuestProgress(); // war noch zu implementieren
-            }); */
+        this.scene.events.on(GUIEvents.UPDATE_QUESTDISPLAY_PROGRESS, () => {
+            // this.updateQuestProgress();
+            this.updateQuestProgress2();
+        });
 
-        this.scene.events.on(GUIEvents.UPDATE_QUESTDISPLAY_PROGRESS, (imageKey: string) => {
-            // this.updateQuestImage(imageKey);
-            // this.updateQuestProgress(); // war noch zu implementieren
+        // neu:
+        this.scene.events.on(GUIEvents.RESET_QUESTDISPLAY, () => {
+            if (this.amountOfCollectibleTypesInQuest > 1) {
+                this.getNextQuestOfNPC(this.currentQuest);
+                if (this.currentCollectibleType+1 == this.amountOfCollectibleTypesInQuest) {
+                    this.resetQuestDisplay();
+                }
+            }
+            else {
+                this.resetQuestDisplay();
+            }
         });
     }
 
@@ -273,30 +287,91 @@ export class InGameGUISystemLW {
         containerComponent.container.setVisible(visible);
     }
 
-    private setQuestAmount(currentCollectible: CollectibleData[]): void {
-        // const amountNeeded = currentCollectible[0].amount; // die Anweisung funktioniert zwar, setzt den benötigten amount in der Questanzeige bei jedem NPC auf 1 
-        const amountNeeded = currentCollectible[1].amount; // diese Anweisung sollte eigentlich korrekt sein, bringt aber eine Fehlermeldung (currentCollectible[1] = CollectibleData[1] was eigentlich der amount sein sollte)
-        const textComponent = this.getTextComponentFromQuestDisplayEntity();
-        const text = textComponent.text;
+    // die Methode funktioniert - passt
+    private setQuestAmount(currentQuest: CollectibleData[]): void {
+        if (!(this.amountOfCollectibleTypesInQuest === currentQuest.length)) {
+            this.amountOfCollectibleTypesInQuest = currentQuest.length;
+        }
+        this.amountNeeded = currentQuest[this.currentCollectibleType].amount;
 
-        text.setText(`0/${amountNeeded}`);
+        const textComponent = this.getTextComponentFromQuestDisplayEntity();
+        const progressText = textComponent.text;
+
+        progressText.setText(`0/${this.amountNeeded}`);
+        progressText.setAlpha(1);
     }
 
-    // TODO:
-    /* private updateQuestProgress(): void {
-    
-    } */
+    // neu: 
+    private updateQuestProgress(): void {
+        const newAmount = this.amountCollected + 1;
+        const textComponent = this.getTextComponentFromQuestDisplayEntity();
+        const progressText = textComponent.text;
 
-    // die Methode hat funktioniert, als Event für updaten des Collectible Bilds in questAnzeige noch über einsammeln des Collectibles funktioniert hat
-    private updateQuestImage(collectibleImageKey: string): void {
-        const collectibleIconComponent = this.questDisplay.components.get(ComponentID.GUI_IMAGE) as GUIImageComponent | undefined;
-        if (!collectibleIconComponent) {
-            throw new Error("CollectibleIconComponent for PickupMessage not found.");
+        if (newAmount > this.amountNeeded) {
+            if (this.amountOfCollectibleTypesInQuest > this.currentCollectibleType + 1) {
+                this.currentCollectibleType++;
+                this.setQuestAmount(this.currentQuest); // Menge für den neuen Typ setzen - hat glaub ich funktioniert
+            } else {
+                // Falls keine weiteren Collectibles als Aufgabe vom NPC mehr übrig sind, Fortschritt beibehalten (sodass es tzd noch angezeigt wird)
+                progressText.setText(`${this.amountCollected}/${this.amountNeeded}`);
+                return;
+            }
+        } else {
+            this.amountCollected++;
         }
+        progressText.setText(`${this.amountCollected}/${this.amountNeeded}`);
+    }
+
+    // neu2:
+    private updateQuestProgress2(): void {
+        const newAmount = this.amountCollected + 1;
+        const textComponent = this.getTextComponentFromQuestDisplayEntity();
+        const progressText = textComponent.text;
+
+        if (newAmount > this.amountNeeded) {
+            progressText.setText(`${this.amountCollected}/${this.amountNeeded}`);
+            return;
+        } else if (this.amountOfCollectibleTypesInQuest > this.currentCollectibleType + 1) {
+            this.currentCollectibleType++;
+            this.amountNeeded = this.currentQuest[this.currentCollectibleType].amount; // neu
+            return; // neu
+        } else {
+            this.amountCollected++;
+        }
+        progressText.setText(`${this.amountCollected}/${this.amountNeeded}`);
+    }
+
+    private setQuestImage(currentQuest: CollectibleData[]): void {
+        const collectibleIconComponent = this.getImageComponentFromQuestDisplayEntity();
 
         const collectibleIcon = collectibleIconComponent.image;
+        const collectibleImageKey = currentQuest[this.currentCollectibleType].itemKey;
         collectibleIcon.setTexture(`${collectibleImageKey}`);
         collectibleIcon.setAlpha(1);
+    }
+
+    private resetQuestDisplay(): void {
+        const progressText = this.getTextComponentFromQuestDisplayEntity();
+        progressText.text.setAlpha(0);
+        this.amountNeeded = 0;
+        this.amountCollected = 0;
+        this.amountOfCollectibleTypesInQuest = 0;
+        this.currentCollectibleType = 0;
+
+        const collectibleIcon = this.getImageComponentFromQuestDisplayEntity();
+        collectibleIcon.image.setAlpha(0);
+    }
+
+    private getNextQuestOfNPC(currentQuest: CollectibleData[]): void {
+        this.amountCollected = 0;
+        this.amountNeeded = currentQuest[this.currentCollectibleType].amount;
+        console.log(`${this.currentCollectibleType}`); // neu zum testen
+
+        const textComponent = this.getTextComponentFromQuestDisplayEntity();
+        const progressText = textComponent.text;
+        progressText.setText(`${this.amountCollected}/${this.amountNeeded}`);
+
+        this.setQuestImage(currentQuest);
     }
 
     private animateMessage(): void {
@@ -326,6 +401,14 @@ export class InGameGUISystemLW {
         });
     }
 
+    private getImageComponentFromQuestDisplayEntity(): GUIImageComponent {
+        const imageComponent = this.questDisplay.components.get(ComponentID.GUI_IMAGE) as GUIImageComponent | undefined;
+        if (!imageComponent) {
+            throw new Error("ImageComponent cannot be found.");
+        }
+        return imageComponent;
+    }
+
     private getVisibilityComponentFromPickupMessageEntity(): VisibilityComponent {
         const visibilityComponent = this.pickupMessage.components.get(ComponentID.VISIBILITY) as VisibilityComponent | undefined;
         if (!visibilityComponent) { throw new Error("VisibilityComponent cannot be found."); }
@@ -338,7 +421,7 @@ export class InGameGUISystemLW {
         return containerComponent;
     }
 
-    private getCurrentQuestCollectible(npcKey: string): CollectibleData[] {
+    private getCurrentQuest(npcKey: string): CollectibleData[] {
         const quest = this.questHelper.getQuestData(npcKey);
         if (!quest) {
             throw new Error(`No quest data found for NPC with key: ${npcKey}`);

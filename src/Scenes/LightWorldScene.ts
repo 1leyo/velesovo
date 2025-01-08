@@ -73,7 +73,6 @@ export class LightWorldScene extends Phaser.Scene {
 
         this.collectibleSystem.update();
         this.dialogueGUISystem.update();
-        this.inGameGUISystemLW.update();
     }
 
     private initializeFactories(): void {
