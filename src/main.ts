@@ -3,6 +3,7 @@ import { PreloadScene } from "./Scenes/PreloadScene.ts";
 import { LightWorldScene } from "./Scenes/LightWorldScene.ts";
 import { MainMenuTestScene } from "./Scenes/MainMenuTestScene.ts";
 import { MainMenuScene } from "./Scenes/MainMenuScene.ts";
+import { DarkWorldScene } from "./Scenes/DarkWorldScene.ts";
 
 const config: Types.Core.GameConfig = {
     type: Phaser.AUTO,
@@ -18,7 +19,8 @@ const config: Types.Core.GameConfig = {
         PreloadScene,
         MainMenuTestScene,
         LightWorldScene,
-        MainMenuScene
+        MainMenuScene,
+        DarkWorldScene
     ],
     physics: {
         default: "matter",
