@@ -1,0 +1,14 @@
+{
+  "triggerzones": [
+    {
+      "position": {
+        "x": -2390,
+        "y": 4608
+      },
+      "size": {
+        "width": 150,
+        "height": 150
+      }
+    }
+  ]
+}
