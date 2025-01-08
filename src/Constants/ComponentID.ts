@@ -37,5 +37,6 @@ export enum ComponentID {
     IMAGE = "Image",
     QUEST = "Quest",
     TRIGGER = "Trigger",
-    ID = "IDComponent"
+    ID = "IDComponent",
+    HEALTH = "Health",
 }
