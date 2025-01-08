@@ -53,8 +53,5 @@ export class TriggerzoneSystem {
         const data = new CombatStartEventData(entity, this.entityManager);
 
         this.scene.events.emit(CombatEvents.COMBAT_START, data);
-
-        //TODO: Entfernen
-        console.log("Event emitted.", data);
     }
 }
