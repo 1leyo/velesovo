@@ -11,11 +11,11 @@ import { Constants } from "../Constants/Constants.ts";
 import { GUIConstants } from "../Constants/GUIConstants.ts";
 import { GUIEvents } from "../Constants/GUIEvents.ts";
 import { QuestHelper } from "../Helper/QuestHelper.ts";
+import { CollectibleData } from "../Data/CollectibleData.ts";
 import Image = Phaser.GameObjects.Image;
 import Container = Phaser.GameObjects.Container;
 import Text = Phaser.GameObjects.Text;
 import Graphics = Phaser.GameObjects.Graphics;
-import { CollectibleData } from "../Data/CollectibleData.ts";
 
 export class InGameGUISystemLW {
     private entityManager: EntityManager;
@@ -50,11 +50,16 @@ export class InGameGUISystemLW {
             this.setQuestAmount(currentCollectible);
         });
 
-        // alt - hat funktioniert über CollectibleSystem
+        // alt - hat funktioniert über CollectibleSystem (muss aber in DialogueInteractionSystem ausgelöst werden!)
         /*  this.scene.events.on(GUIEvents.UPDATE_QUESTDISPLAY_PROGRESS, (imageKey: string) => {
                 this.updateQuestImage(imageKey);
                 this.updateQuestProgress(); // war noch zu implementieren
             }); */
+
+        this.scene.events.on(GUIEvents.UPDATE_QUESTDISPLAY_PROGRESS, (imageKey: string) => {
+            // this.updateQuestImage(imageKey);
+            // this.updateQuestProgress(); // war noch zu implementieren
+        });
     }
 
     private initializeButtons(): void {
@@ -269,29 +274,30 @@ export class InGameGUISystemLW {
     }
 
     private setQuestAmount(currentCollectible: CollectibleData[]): void {
-        const amountNeeded = currentCollectible[0].amount; // Test, ich weiß nicht welches position es ist
-        console.log(currentCollectible.length);
+        // const amountNeeded = currentCollectible[0].amount; // die Anweisung funktioniert zwar, setzt den benötigten amount in der Questanzeige bei jedem NPC auf 1 
+        const amountNeeded = currentCollectible[1].amount; // diese Anweisung sollte eigentlich korrekt sein, bringt aber eine Fehlermeldung (currentCollectible[1] = CollectibleData[1] was eigentlich der amount sein sollte)
         const textComponent = this.getTextComponentFromQuestDisplayEntity();
         const text = textComponent.text;
 
         text.setText(`0/${amountNeeded}`);
     }
 
-    private updateQuestProgress(): void {
-        // TODO: auslösen in Collectible System
-    }
+    // TODO:
+    /* private updateQuestProgress(): void {
+    
+    } */
 
     // die Methode hat funktioniert, als Event für updaten des Collectible Bilds in questAnzeige noch über einsammeln des Collectibles funktioniert hat
-    /*     private updateQuestImage(collectibleImageKey: string): void {
-            const collectibleIconComponent = this.questDisplay.components.get(ComponentID.GUI_IMAGE) as GUIImageComponent | undefined;
-            if (!collectibleIconComponent) {
-                throw new Error("CollectibleIconComponent for PickupMessage not found.");
-            }
-    
-            const collectibleIcon = collectibleIconComponent.image;
-            collectibleIcon.setTexture(`${collectibleImageKey}`);
-            collectibleIcon.setAlpha(1);
-        } */
+    private updateQuestImage(collectibleImageKey: string): void {
+        const collectibleIconComponent = this.questDisplay.components.get(ComponentID.GUI_IMAGE) as GUIImageComponent | undefined;
+        if (!collectibleIconComponent) {
+            throw new Error("CollectibleIconComponent for PickupMessage not found.");
+        }
+
+        const collectibleIcon = collectibleIconComponent.image;
+        collectibleIcon.setTexture(`${collectibleImageKey}`);
+        collectibleIcon.setAlpha(1);
+    }
 
     private animateMessage(): void {
         const containerComponent = this.getContainerComponentFromPickupMessageEntity();
