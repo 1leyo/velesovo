@@ -1,0 +1,8 @@
+{
+  "enemies": [
+    {
+      "key": "enemy_placeholder",
+      "maxHealth": 100
+    }
+  ]
+}
