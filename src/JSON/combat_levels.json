@@ -1,0 +1,10 @@
+{
+  "levels": [
+    {
+      "id": "test_zone",
+      "enemies": [
+        "enemy_placeholder"
+      ]
+    }
+  ]
+}
