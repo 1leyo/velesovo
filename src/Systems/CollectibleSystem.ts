@@ -100,6 +100,10 @@ export class CollectibleSystem {
         const collectibleComponent = entity.components.get(ComponentID.COLLECTIBLE) as CollectibleComponent | undefined;
         if (!collectibleComponent) { throw new Error("Collectible component does not exist."); }
 
+        if (collectibleComponent.isPickedUp) {
+            return;
+        }
+
         collectibleComponent.isPickedUp = true;
 
         const spriteComponent = entity.components.get(ComponentID.SPRITE) as SpriteComponent | undefined;
@@ -113,10 +117,11 @@ export class CollectibleSystem {
         visibilityComponent.isVisible = false;
 
         this.scene.matter.world.remove(spriteComponent.sprite);
-
+        
         const collectibleName = this.inventoryHelper.getCollectibleDisplayName(spriteComponent.spriteKey);
         const collectibleImageKey = spriteComponent.spriteKey;
         this.scene.events.emit(GUIEvents.SHOW_PICKUPMESSAGE, collectibleName, collectibleImageKey);
+        this.scene.events.emit(GUIEvents.UPDATE_QUESTDISPLAY_PROGRESS, collectibleImageKey);
     }
 
     /**
