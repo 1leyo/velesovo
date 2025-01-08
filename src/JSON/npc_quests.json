@@ -6,6 +6,10 @@
         {
           "item": "collectible_waterbucket",
           "amount": 1
+        },
+        {
+          "item": "collectible_worms",
+          "amount": 4
         }
       ],
       "reward": [
