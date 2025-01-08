@@ -15,6 +15,7 @@ import { DialogueGUISystem } from "../Systems/DialogueGUISystem.ts";
 import { IsometricMapFactory } from "../Factories/IsometricMapFactory.ts";
 import { BgSoundFactory } from "../Factories/BgSoundFactory.ts";
 import { SoundEventFactory } from "../Factories/SoundEventFactory.ts";
+import { InGameGUISystemLW } from "../Systems/InGameGUISystemLW.ts";
 
 export class LightWorldScene extends Phaser.Scene {
     private entityManager: EntityManager;
@@ -36,16 +37,18 @@ export class LightWorldScene extends Phaser.Scene {
     private bgSoundSystem: BgSoundSystem;
     private dialogueGUISystem: DialogueGUISystem;
     private fxSoundManager: FxSoundSystem;
+    private inGameGUISystemLW: InGameGUISystemLW;
 
     constructor() { super({ key: "LightWorldScene" }); }
 
     public create(): void {
         this.entityManager = new EntityManager();
         this.initializeFactories();
+        // Befehl für playerFactory muss bereits hier platziert werden, da ansonsten initializePlayerEntityReference (benötigt für show pickupMessage-GUI Event) nicht funktioniert
+        this.playerFactory.create();
         this.initializeSystems();
 
         this.mapFactory.create();
-        this.playerFactory.create();
         this.npcFactory.create();
         this.collectibleFactory.create();
         this.bgSoundFactory.create();
@@ -64,12 +67,13 @@ export class LightWorldScene extends Phaser.Scene {
         this.playerMovementSystem.update();
         this.playerAnimationSystem.update();
 
-        if(this.dialogueInteractionSystem.npcNearby()) {
+        if (this.dialogueInteractionSystem.npcNearby()) {
             this.dialogueInteractionSystem.update();
         }
 
         this.collectibleSystem.update();
         this.dialogueGUISystem.update();
+        this.inGameGUISystemLW.update();
     }
 
     private initializeFactories(): void {
@@ -94,5 +98,6 @@ export class LightWorldScene extends Phaser.Scene {
         this.fxSoundManager = new FxSoundSystem(this.entityManager, this);
 
         this.dialogueGUISystem = new DialogueGUISystem(this.entityManager, this);
+        this.inGameGUISystemLW = new InGameGUISystemLW(this.entityManager, this);
     }
 }
