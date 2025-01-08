@@ -21,7 +21,6 @@ export default [
             "new-cap": ["error", { "capIsNew": false }],
             "curly": ["error", "all"],
             "no-var": "warn",
-            "no-trailing-spaces": "error",
             "max-len": [
                 "error",
                 {
@@ -31,7 +30,18 @@ export default [
                     "ignoreStrings": true,
                     "ignoreTemplateLiterals": true
                 }
-            ]
+            ],
+            "keyword-spacing": [
+                "error",
+                {
+                    "overrides": {
+                        "if": { "after": false },
+                        "for": { "after": false },
+                        "while": { "after": false }
+                    }
+                }
+            ],
+            "no-console": ["warn", { "allow": ["warn", "error"] }]
         }
     },
     {
