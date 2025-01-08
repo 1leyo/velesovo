@@ -1,0 +1,40 @@
+import { CombatStartEventData } from "../Data/CombatStartEventData.ts";
+import { Entity } from "../Entity/Entity.ts";
+import { EntityManager } from "../Entity/EntityManager.ts";
+import { ComponentID } from "../Constants/ComponentID.ts";
+import { IDComponent } from "../Components/IDComponent.ts";
+import { EnemyFactory } from "../Factories/EnemyFactory.ts";
+
+export class DarkWorldScene extends Phaser.Scene {
+    private entityManager: EntityManager;
+    private triggerZoneEntity: Entity;
+    private levelID: string;
+
+    constructor() { super({ key: "DarkWorldScene" }); }
+
+    public init(data: CombatStartEventData): void {
+        this.entityManager = data.entityManager;
+        this.triggerZoneEntity = data.triggerEntity;
+        this.levelID = this.initLevelID();
+    }
+
+    public create(): void {
+        this.make.text({
+            text: `Dark World - Level ${this.levelID}`,
+        });
+
+        const enemyFactory = new EnemyFactory(this.entityManager, this);
+        enemyFactory.create();
+    }
+
+    private initLevelID(): string {
+        const idComponent = this.triggerZoneEntity.components.get(ComponentID.ID) as IDComponent | undefined;
+        if(!idComponent) { throw new Error("IDComponent not found!"); }
+
+        return idComponent.id;
+    }
+
+    public getLevelID(): string {
+        return this.levelID;
+    }
+}
