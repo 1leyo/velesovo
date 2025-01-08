@@ -10,10 +10,12 @@ import { VisibilityComponent } from "../Components/VisibilityComponent.ts"
 import { Constants } from "../Constants/Constants.ts";
 import { GUIConstants } from "../Constants/GUIConstants.ts";
 import { GUIEvents } from "../Constants/GUIEvents.ts";
+import { QuestHelper } from "../Helper/QuestHelper.ts";
 import Image = Phaser.GameObjects.Image;
 import Container = Phaser.GameObjects.Container;
 import Text = Phaser.GameObjects.Text;
 import Graphics = Phaser.GameObjects.Graphics;
+import { CollectibleData } from "../Data/CollectibleData.ts";
 
 export class InGameGUISystemLW {
     private entityManager: EntityManager;
@@ -23,6 +25,7 @@ export class InGameGUISystemLW {
     private inventoryButton: Entity;
     private questDisplay: Entity;
     private pickupMessage: Entity;
+    private questHelper: QuestHelper;
 
     constructor(entityManager: EntityManager, scene: Phaser.Scene) {
         this.entityManager = entityManager;
@@ -30,6 +33,7 @@ export class InGameGUISystemLW {
         this.initializeButtons();
         this.initializeQuestDisplay();
         this.initializePickupMessage();
+        this.initializeQuestHelper();
     }
 
     public update(): void {
@@ -41,10 +45,16 @@ export class InGameGUISystemLW {
             this.animateMessage();
         });
 
-/*         this.scene.events.on(GUIEvents.UPDATE_QUESTDISPLAY, (imageKey: string) => {
-            this.updateQuestImage(imageKey);
-            this.updateQuestProgress();
-        }); */
+        this.scene.events.on(GUIEvents.UPDATE_QUESTDISPLAY_COLLECTIBLE, (npcKey: string) => {
+            const currentCollectible = this.getCurrentQuestCollectible(npcKey);
+            this.setQuestAmount(currentCollectible);
+        });
+
+        // alt - hat funktioniert über CollectibleSystem
+        /*  this.scene.events.on(GUIEvents.UPDATE_QUESTDISPLAY_PROGRESS, (imageKey: string) => {
+                this.updateQuestImage(imageKey);
+                this.updateQuestProgress(); // war noch zu implementieren
+            }); */
     }
 
     private initializeButtons(): void {
@@ -141,6 +151,10 @@ export class InGameGUISystemLW {
         this.pickupMessage = tempEntity;
     }
 
+    private initializeQuestHelper(): void {
+        this.questHelper = new QuestHelper(this.entityManager);
+    }
+
     private makeButton(originX: number, originY: number, imageKey: string): Image {
         const button = this.scene.add.image(originX, originY, imageKey);
         button.setScrollFactor(0);
@@ -162,7 +176,7 @@ export class InGameGUISystemLW {
         collectibleIcon.setName("collectibleIcon");
         collectibleIcon.setOrigin(0.5);
         collectibleIcon.setScale(0.06);
-        collectibleIcon.setAlpha(0); // wird in updateQuestImage dann wieder auf 1 gesetzt (dient nur als Platzhalter, in dem das Bild des Collectibles später aktualisiert wird) - gibts ne schönere Variante, entspricht aktuell nicht wirklich ECS-Pattern oder?
+        collectibleIcon.setAlpha(0); // wird in updateQuestImage dann wieder auf 1 gesetzt (dient nur als Platzhalter, in dem das Bild des Collectibles später aktualisiert wird) - gibts ne schönere Variante?
 
         // leerer String, da zu Beginn eines Spiels noch keine Quest offen ist
         const progressText = this.scene.add.text(20, 0, " ", {
@@ -254,20 +268,30 @@ export class InGameGUISystemLW {
         containerComponent.container.setVisible(visible);
     }
 
+    private setQuestAmount(currentCollectible: CollectibleData[]): void {
+        const amountNeeded = currentCollectible[0].amount; // Test, ich weiß nicht welches position es ist
+        console.log(currentCollectible.length);
+        const textComponent = this.getTextComponentFromQuestDisplayEntity();
+        const text = textComponent.text;
+
+        text.setText(`0/${amountNeeded}`);
+    }
+
     private updateQuestProgress(): void {
-        // TODO - Leo fragen zwecks Zugriff auf benötigte Anzahl an Collectibles
+        // TODO: auslösen in Collectible System
     }
 
-    private updateQuestImage(collectibleImageKey: string): void {
-        const collectibleIconComponent = this.questDisplay.components.get(ComponentID.GUI_IMAGE) as GUIImageComponent | undefined;
-        if (!collectibleIconComponent) {
-            throw new Error("CollectibleIconComponent for PickupMessage not found.");
-        }
-
-        const collectibleIcon = collectibleIconComponent.image;
-        collectibleIcon.setTexture(`${collectibleImageKey}`);
-        collectibleIcon.setAlpha(1);
-    }
+    // die Methode hat funktioniert, als Event für updaten des Collectible Bilds in questAnzeige noch über einsammeln des Collectibles funktioniert hat
+    /*     private updateQuestImage(collectibleImageKey: string): void {
+            const collectibleIconComponent = this.questDisplay.components.get(ComponentID.GUI_IMAGE) as GUIImageComponent | undefined;
+            if (!collectibleIconComponent) {
+                throw new Error("CollectibleIconComponent for PickupMessage not found.");
+            }
+    
+            const collectibleIcon = collectibleIconComponent.image;
+            collectibleIcon.setTexture(`${collectibleImageKey}`);
+            collectibleIcon.setAlpha(1);
+        } */
 
     private animateMessage(): void {
         const containerComponent = this.getContainerComponentFromPickupMessageEntity();
@@ -306,5 +330,19 @@ export class InGameGUISystemLW {
         const containerComponent = this.pickupMessage.components.get(ComponentID.GUI_CONTAINER) as GUIContainerComponent | undefined;
         if (!containerComponent) { throw new Error("GUIContainerComponent cannot be found."); }
         return containerComponent;
+    }
+
+    private getCurrentQuestCollectible(npcKey: string): CollectibleData[] {
+        const quest = this.questHelper.getQuestData(npcKey);
+        if (!quest) {
+            throw new Error(`No quest data found for NPC with key: ${npcKey}`);
+        }
+        return quest.collectiblesRequired;
+    }
+
+    private getTextComponentFromQuestDisplayEntity(): GUITextComponent {
+        const textComponent = this.questDisplay.components.get(ComponentID.GUI_TEXT) as GUITextComponent | undefined;
+        if (!textComponent) { throw new Error("GUIContainerComponent cannot be found."); }
+        return textComponent;
     }
 }
