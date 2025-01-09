@@ -5,7 +5,6 @@ import { InputComponent } from "../Components/InputComponent.ts";
 import { SpriteComponent } from "../Components/SpriteComponent.ts";
 import { Constants } from "../Constants/Constants.ts";
 import { ComponentID } from "../Constants/ComponentID.ts";
-import { EventComponent } from "../Components/EventComponent.ts";
 import { SoundEvents } from "../Constants/SoundEvents.ts";
 
 /**
@@ -14,16 +13,19 @@ import { SoundEvents } from "../Constants/SoundEvents.ts";
  */
 export class PlayerMovementSystem {
     private entityManager: EntityManager;
-    private isStepSoundPlaying: boolean = false;
+    private scene: Phaser.Scene;
 
+    private isStepSoundPlaying: boolean = false;
 
     /**
      * Creates an instance of the `PlayerMovementSystem`.
      *
      * @param {EntityManager} entityManager - The entity manager that manages game entities and their components.
+     * @param {Phaser.Scene} scene - The scene to which the steps sound will be added
      */
-    constructor(entityManager: EntityManager) {
+    constructor(entityManager: EntityManager, scene: Phaser.Scene) {
         this.entityManager = entityManager;
+        this.scene = scene;
     }
 
     /**
@@ -85,15 +87,13 @@ export class PlayerMovementSystem {
                 spriteComponent.sprite.anims.stop();
             }
 
-            const eventEntity = this.entityManager.getEntitiesWithComponents([ComponentID.EVENT])[0];
-            const eventComponent = eventEntity.components.get(ComponentID.EVENT) as EventComponent;
 
             if (isMoving && !this.isStepSoundPlaying) {
                 this.isStepSoundPlaying = true;
-                eventComponent.emit(SoundEvents.STEPS, eventComponent);
+                this.scene.events.emit(SoundEvents.STEPS);
             } else if (!isMoving && this.isStepSoundPlaying) {
                 this.isStepSoundPlaying = false;
-                eventComponent.emit(SoundEvents.STEPS_STOP, eventComponent);
+                this.scene.events.emit(SoundEvents.STEPS_STOP);
             }
 
             const sprite = spriteComponent.sprite;

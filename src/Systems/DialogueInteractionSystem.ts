@@ -16,6 +16,7 @@ import { CollectibleTypeComponent } from "../Components/CollectibleTypeComponent
 import { CollectibleType } from "../Constants/CollectibleType.ts";
 import { GUIEvents } from "../Constants/GUIEvents.ts";
 import { ImageComponent } from "../Components/ImageComponent.ts";
+import {SoundEvents} from "../Constants/SoundEvents.ts";
 import Image = Phaser.GameObjects.Image;
 
 /**
@@ -103,6 +104,8 @@ export class DialogueInteractionSystem {
                 this.isDialogueInteractionActive = false;
 
                 this.scene.events.emit(GUIEvents.HIDE_TEXT);
+
+                this.scene.events.emit(SoundEvents.DIALOGUE);
             }
         }
     }
@@ -237,6 +240,7 @@ export class DialogueInteractionSystem {
 
     /**
      * Displays the dialogue for the current interaction.
+     * Emit sound when opened.
      * If the interaction's condition is not met, a rejection message is shown instead.
      *
      * @param {DialogueInteraction[]} dialogueInteractions - The list of dialogue interactions.
@@ -256,6 +260,8 @@ export class DialogueInteractionSystem {
                 } else {
                     this.scene.events.emit(GUIEvents.DISPLAY_TEXT, interaction.condition?.rejectionMessage);
                 }
+
+                this.scene.events.emit(SoundEvents.DIALOGUE);
 
                 this.isDialogueInteractionActive = true;
                 return;
