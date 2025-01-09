@@ -103,6 +103,8 @@ export class DialogueInteractionSystem {
                 this.isDialogueInteractionActive = false;
 
                 this.scene.events.emit(GUIEvents.HIDE_TEXT);
+
+                this.scene.events.emit(SoundEvents.DIALOGUE);
             }
         }
     }
@@ -257,7 +259,7 @@ export class DialogueInteractionSystem {
                     this.scene.events.emit(GUIEvents.DISPLAY_TEXT, interaction.condition?.rejectionMessage);
                 }
 
-                this.scene.events.emit(SoundEvents.OPEN_DIALOGUE);
+                this.scene.events.emit(SoundEvents.DIALOGUE);
 
                 this.isDialogueInteractionActive = true;
                 return;

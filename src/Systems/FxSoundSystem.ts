@@ -37,7 +37,7 @@ export class FxSoundSystem {
             });
         });
 
-        this.scene.events.on(SoundEvents.OPEN_DIALOGUE, () => {
+        this.scene.events.on(SoundEvents.DIALOGUE, () => {
             this.scene.sound.play("snd_Dialogue", {
                 volume: 1
             });
