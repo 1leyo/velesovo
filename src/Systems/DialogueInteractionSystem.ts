@@ -79,7 +79,10 @@ export class DialogueInteractionSystem {
             if(!imageComponent) { throw new Error("Image component not found"); }
 
             if(this.isClose(spriteComponent, playerSpriteComponent) && !this.isDialogueInteractionActive) {
-                this.showDialogue(dialogueComponent.dialogueInteractions, imageComponent.image, spriteComponent.spriteKey);          
+                this.showDialogue(
+                    dialogueComponent.dialogueInteractions,
+                    imageComponent.image, spriteComponent.spriteKey
+                );
             } else if(this.isClose(spriteComponent, playerSpriteComponent) && this.isDialogueInteractionActive) {
                 const currentInteraction = this.getCurrentInteraction(dialogueComponent.dialogueInteractions);
                 if(!currentInteraction) { throw new Error("No interaction found."); }

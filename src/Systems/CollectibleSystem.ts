@@ -145,7 +145,8 @@ export class CollectibleSystem {
      *
      * @throws {Error} If the player entity cannot be found.
      */
-    // hinzugefügt, um auf inventoryHelper zugreifen zu können (um assetKey als String für pickupMessage je nach eingesammelten Collectible anpassen zu können)
+    // hinzugefügt, um auf inventoryHelper zugreifen zu können
+    // (um assetKey als String für pickupMessage je nach eingesammelten Collectible anpassen zu können)
     private initializePlayerEntityReference(): void {
         const playerEntities = this.entityManager.getEntitiesWithComponents([
             ComponentID.VELOCITY,
@@ -167,7 +168,9 @@ export class CollectibleSystem {
      * @throws {Error} - If the player's inventory component is not found.
      */
     private initializeInventoryHelper(): void {
-        const inventoryComponent = this.playerEntity.components.get(ComponentID.INVENTORY) as InventoryComponent | undefined;
+        const inventoryComponent = this.playerEntity.components.get(
+            ComponentID.INVENTORY
+        ) as InventoryComponent | undefined;
         if(!inventoryComponent) { throw new Error("InventoryComponent not found"); }
 
         this.inventoryHelper = new InventoryHelper(inventoryComponent);
