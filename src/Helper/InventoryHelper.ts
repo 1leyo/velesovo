@@ -83,13 +83,13 @@ export class InventoryHelper {
             throw new Error(`Inventory contains ${amountInInventory} of type ${assetKey}. Tried to remove ${amount}`);
         }
 
-        for (const [id, entity] of this.inventoryComponent.inventory) {
+        for(const [id, entity] of this.inventoryComponent.inventory) {
             if(itemsDeleted == amount) { return true; }
 
             const spriteComponent = entity.components.get(ComponentID.SPRITE) as SpriteComponent | undefined;
-            if (!spriteComponent) { throw new Error("SpriteComponent not found."); }
+            if(!spriteComponent) { throw new Error("SpriteComponent not found."); }
 
-            if (spriteComponent.spriteKey === assetKey) {
+            if(spriteComponent.spriteKey === assetKey) {
                 this.inventoryComponent.inventory.delete(id);
                 itemsDeleted++;
             }

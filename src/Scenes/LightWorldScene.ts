@@ -67,7 +67,7 @@ export class LightWorldScene extends Phaser.Scene {
         this.playerMovementSystem.update();
         this.playerAnimationSystem.update();
 
-        if (this.dialogueInteractionSystem.npcNearby()) {
+        if(this.dialogueInteractionSystem.npcNearby()) {
             this.dialogueInteractionSystem.update();
         }
 

@@ -38,7 +38,7 @@ export class EntityManager {
     public addComponent<T extends Component>(entityID: string, componentID: ComponentID, component: T): void {
         const entity = this.entities.get(entityID);
 
-        if (entity) {
+        if(entity) {
             entity.components.set(componentID, component);
         }
     }

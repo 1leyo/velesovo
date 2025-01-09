@@ -6,7 +6,7 @@ import { PositionComponent } from "../Components/PositionComponent.ts";
 import { GUIImageComponent } from "../Components/GUIImageComponent.ts";
 import { GUITextComponent } from "../Components/GUITextComponent.ts";
 import { GUIShapeComponent } from "../Components/GUIShapeComponent.ts";
-import { VisibilityComponent } from "../Components/VisibilityComponent.ts"
+import { VisibilityComponent } from "../Components/VisibilityComponent.ts";
 import { Constants } from "../Constants/Constants.ts";
 import { GUIConstants } from "../Constants/GUIConstants.ts";
 import { GUIEvents } from "../Constants/GUIEvents.ts";
@@ -34,7 +34,7 @@ export class InGameGUISystemLW {
     private pickupMessage: Entity;
     private questHelper: QuestHelper;
     private currentQuest: CollectibleData[];
-    private currentCollectibleKey: String;
+    private currentCollectibleKey: string;
     private amountOfCollectibleTypesInQuest = 0;
     private currentCollectibleType = 0;
     private amountCollected = 0;
@@ -84,15 +84,15 @@ export class InGameGUISystemLW {
             this.setQuestAmount(this.currentQuest);
         });
 
-        this.scene.events.on(GUIEvents.UPDATE_QUESTDISPLAY_PROGRESS, (collectibleKey: String) => {
-            if (this.currentCollectibleKey == collectibleKey) {
+        this.scene.events.on(GUIEvents.UPDATE_QUESTDISPLAY_PROGRESS, (collectibleKey: string) => {
+            if(this.currentCollectibleKey == collectibleKey) {
                 this.updateQuestProgress();
             }
         });
 
         this.scene.events.on(GUIEvents.RESET_QUESTDISPLAY, () => {
-            if (this.amountOfCollectibleTypesInQuest > 1) {
-                if (this.currentCollectibleType == this.amountOfCollectibleTypesInQuest) {
+            if(this.amountOfCollectibleTypesInQuest > 1) {
+                if(this.currentCollectibleType == this.amountOfCollectibleTypesInQuest) {
                     this.resetQuestDisplay;
                 }
             }
@@ -126,7 +126,7 @@ export class InGameGUISystemLW {
         this.entityManager.addComponent(pauseButtonID, ComponentID.POSITION, positionComponent);
 
         const tempEntity = this.entityManager.getEntity(pauseButtonID);
-        if (!tempEntity) { throw new Error("Error when creating PauseButtonEntity."); }
+        if(!tempEntity) { throw new Error("Error when creating PauseButtonEntity."); }
 
         this.pauseButton = tempEntity;
 
@@ -150,7 +150,7 @@ export class InGameGUISystemLW {
         this.entityManager.addComponent(pauseButtonID, ComponentID.POSITION, positionComponent);
 
         const tempEntity = this.entityManager.getEntity(pauseButtonID);
-        if (!tempEntity) { throw new Error("Error when creating PauseButtonEntity."); }
+        if(!tempEntity) { throw new Error("Error when creating PauseButtonEntity."); }
 
         this.inventoryButton = tempEntity;
     }
@@ -174,7 +174,7 @@ export class InGameGUISystemLW {
         this.entityManager.addComponent(questDisplayID, ComponentID.GUI_TEXT, textComponent);
 
         const tempEntity = this.entityManager.getEntity(questDisplayID);
-        if (!tempEntity) {
+        if(!tempEntity) {
             throw new Error("Error when creating QuestDisplayEntity.");
         }
 
@@ -204,7 +204,7 @@ export class InGameGUISystemLW {
         this.entityManager.addComponent(pickupMessageID, ComponentID.VISIBILITY, visibilityComponent);
 
         const tempEntity = this.entityManager.getEntity(pickupMessageID);
-        if (!tempEntity) {
+        if(!tempEntity) {
             throw new Error("Error when creating pickupMessageEntity.");
         }
 
@@ -241,7 +241,7 @@ export class InGameGUISystemLW {
     private makeQuestDisplay(): Container {
         const container = this.scene.add.container(GUIConstants.QUEST_DISPLAY_POSITION.X, GUIConstants.QUEST_DISPLAY_POSITION.Y);
 
-        const questBackground = this.scene.add.image(0, 0, "quest_background")
+        const questBackground = this.scene.add.image(0, 0, "quest_background");
         questBackground.setName("questBackground");
         questBackground.setOrigin(0.5);
         questBackground.setScale(0.12);
@@ -315,7 +315,7 @@ export class InGameGUISystemLW {
      */
     private updateMessagePosition(): void {
         const messagePositionComponent = this.pickupMessage.components.get(ComponentID.POSITION) as PositionComponent | undefined;
-        if (!messagePositionComponent) { throw new Error("TextPositionComponent cannot be found."); }
+        if(!messagePositionComponent) { throw new Error("TextPositionComponent cannot be found."); }
 
         messagePositionComponent.x = GUIConstants.PICKUPMESSAGE_POSITION.X;
         messagePositionComponent.y = GUIConstants.PICKUPMESSAGE_POSITION.Y;
@@ -329,7 +329,7 @@ export class InGameGUISystemLW {
      */
     private updateMessageContent(collectibleName: string): void {
         const textComponent = this.pickupMessage.components.get(ComponentID.GUI_TEXT) as GUITextComponent | undefined;
-        if (!textComponent) {
+        if(!textComponent) {
             throw new Error("TextComponent for PickupMessage not found.");
         }
 
@@ -341,7 +341,7 @@ export class InGameGUISystemLW {
      */
     private updateMessageCollectibleImage(collectibleImageKey: string): void {
         const collectibleIconComponent = this.pickupMessage.components.get(ComponentID.GUI_IMAGE) as GUIImageComponent | undefined;
-        if (!collectibleIconComponent) {
+        if(!collectibleIconComponent) {
             throw new Error("CollectibleIconComponent for PickupMessage not found.");
         }
 
@@ -365,7 +365,7 @@ export class InGameGUISystemLW {
      * Sets the required amount of collectibles in the quest display as progress text after the first interaction with an NPC.
      */
     private setQuestAmount(currentQuest: CollectibleData[]): void {
-        if (!(this.amountOfCollectibleTypesInQuest === currentQuest.length)) {
+        if(!(this.amountOfCollectibleTypesInQuest === currentQuest.length)) {
             this.amountOfCollectibleTypesInQuest = currentQuest.length;
         }
         this.amountNeeded = currentQuest[this.currentCollectibleType].amount;
@@ -400,8 +400,8 @@ export class InGameGUISystemLW {
         this.amountCollected++;
         progressText.setText(`${this.amountCollected}/${this.amountNeeded}`);
 
-        if (this.amountCollected >= this.amountNeeded) {
-            if (this.currentCollectibleType + 1 < this.amountOfCollectibleTypesInQuest) {
+        if(this.amountCollected >= this.amountNeeded) {
+            if(this.currentCollectibleType + 1 < this.amountOfCollectibleTypesInQuest) {
                 this.currentCollectibleType++;
                 this.amountNeeded = this.currentQuest[this.currentCollectibleType].amount;
                 this.currentCollectibleKey = this.currentQuest[this.currentCollectibleType].itemKey;
@@ -469,7 +469,7 @@ export class InGameGUISystemLW {
      */
     private getCurrentQuest(npcKey: string): CollectibleData[] {
         const quest = this.questHelper.getQuestData(npcKey);
-        if (!quest) {
+        if(!quest) {
             throw new Error(`No quest data found for NPC with key: ${npcKey}`);
         }
         return quest.collectiblesRequired;
@@ -483,7 +483,7 @@ export class InGameGUISystemLW {
      */
     private getImageComponentFromQuestDisplayEntity(): GUIImageComponent {
         const imageComponent = this.questDisplay.components.get(ComponentID.GUI_IMAGE) as GUIImageComponent | undefined;
-        if (!imageComponent) {
+        if(!imageComponent) {
             throw new Error("ImageComponent cannot be found.");
         }
         return imageComponent;
@@ -497,7 +497,7 @@ export class InGameGUISystemLW {
      */
     private getTextComponentFromQuestDisplayEntity(): GUITextComponent {
         const textComponent = this.questDisplay.components.get(ComponentID.GUI_TEXT) as GUITextComponent | undefined;
-        if (!textComponent) { throw new Error("GUIContainerComponent cannot be found."); }
+        if(!textComponent) { throw new Error("GUIContainerComponent cannot be found."); }
         return textComponent;
     }
 
@@ -509,7 +509,7 @@ export class InGameGUISystemLW {
      */
     private getVisibilityComponentFromPickupMessageEntity(): VisibilityComponent {
         const visibilityComponent = this.pickupMessage.components.get(ComponentID.VISIBILITY) as VisibilityComponent | undefined;
-        if (!visibilityComponent) { throw new Error("VisibilityComponent cannot be found."); }
+        if(!visibilityComponent) { throw new Error("VisibilityComponent cannot be found."); }
         return visibilityComponent;
     }
 
@@ -521,7 +521,7 @@ export class InGameGUISystemLW {
      */
     private getContainerComponentFromPickupMessageEntity(): GUIContainerComponent {
         const containerComponent = this.pickupMessage.components.get(ComponentID.GUI_CONTAINER) as GUIContainerComponent | undefined;
-        if (!containerComponent) { throw new Error("GUIContainerComponent cannot be found."); }
+        if(!containerComponent) { throw new Error("GUIContainerComponent cannot be found."); }
         return containerComponent;
     }
 }

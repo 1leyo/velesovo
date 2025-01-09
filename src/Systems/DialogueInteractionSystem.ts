@@ -242,7 +242,7 @@ export class DialogueInteractionSystem {
      * @param {DialogueInteraction[]} dialogueInteractions - The list of dialogue interactions.
      * @param {Phaser.GameObjects.Image} closeUpImage - The image to display during the dialogue.
      */
-    private showDialogue(dialogueInteractions: DialogueInteraction[], closeUpImage: Image, spriteKey: String): void {
+    private showDialogue(dialogueInteractions: DialogueInteraction[], closeUpImage: Image, spriteKey: string): void {
         for(const interaction of dialogueInteractions) {
             if(!interaction.isCompleted) {
                 this.scene.events.emit(GUIEvents.SHOW_TEXT);

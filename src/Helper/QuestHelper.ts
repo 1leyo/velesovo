@@ -34,10 +34,10 @@ export class QuestHelper {
         ]);
 
         const npcEntity = this.getNPCEntity(validEntities, npcKey);
-        if (!npcEntity) { throw new Error("Entity not found."); }
+        if(!npcEntity) { throw new Error("Entity not found."); }
 
         const questComponent = npcEntity.components.get(ComponentID.QUEST) as QuestComponent | undefined;
-        if (!questComponent) { throw new Error("Quest component not found."); }
+        if(!questComponent) { throw new Error("Quest component not found."); }
 
         return questComponent.quest;
     }

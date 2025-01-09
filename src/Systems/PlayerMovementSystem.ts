@@ -39,7 +39,7 @@ export class PlayerMovementSystem {
             ComponentID.SPRITE
         ]);
 
-        for (const entity of validEntities) {
+        for(const entity of validEntities) {
             const positionComponent = entity.components.get(ComponentID.POSITION) as PositionComponent;
             const velocityComponent = entity.components.get(ComponentID.VELOCITY) as VelocityComponent;
             const inputComponent = entity.components.get(ComponentID.INPUT) as InputComponent;
@@ -47,33 +47,33 @@ export class PlayerMovementSystem {
 
             let isMoving = false;
 
-            if (inputComponent.keys.W.isDown && inputComponent.keys.A.isDown) {
+            if(inputComponent.keys.W.isDown && inputComponent.keys.A.isDown) {
                 this.handleMovementLeftUp(velocityComponent, Constants.MOVEMENT_SPEED);
                 isMoving = true;
-            } else if (inputComponent.keys.W.isDown && inputComponent.keys.D.isDown) {
+            } else if(inputComponent.keys.W.isDown && inputComponent.keys.D.isDown) {
                 this.handleMovementRightUp(velocityComponent, Constants.MOVEMENT_SPEED);
                 isMoving = true;
-            } else if (inputComponent.keys.S.isDown && inputComponent.keys.A.isDown) {
+            } else if(inputComponent.keys.S.isDown && inputComponent.keys.A.isDown) {
                 this.handleMovementLeftDown(velocityComponent, Constants.MOVEMENT_SPEED);
                 isMoving = true;
-            } else if (inputComponent.keys.S.isDown && inputComponent.keys.D.isDown) {
+            } else if(inputComponent.keys.S.isDown && inputComponent.keys.D.isDown) {
                 this.handleMovementRightDown(velocityComponent, Constants.MOVEMENT_SPEED);
                 isMoving = true;
             } else {
-                if (inputComponent.keys.A.isDown) {
+                if(inputComponent.keys.A.isDown) {
                     this.handleMovementLeft(velocityComponent, Constants.MOVEMENT_SPEED);
                     isMoving = true;
-                } else if (inputComponent.keys.D.isDown) {
+                } else if(inputComponent.keys.D.isDown) {
                     this.handleMovementRight(velocityComponent, Constants.MOVEMENT_SPEED);
                     isMoving = true;
                 } else {
                     velocityComponent.velocityX = 0;
                 }
 
-                if (inputComponent.keys.W.isDown) {
+                if(inputComponent.keys.W.isDown) {
                     this.handleMovementUp(velocityComponent, Constants.MOVEMENT_SPEED);
                     isMoving = true;
-                } else if (inputComponent.keys.S.isDown) {
+                } else if(inputComponent.keys.S.isDown) {
                     this.handleMovementDown(velocityComponent, Constants.MOVEMENT_SPEED);
                     isMoving = true;
                 } else {
@@ -81,17 +81,17 @@ export class PlayerMovementSystem {
                 }
             }
 
-            if (!isMoving) {
+            if(!isMoving) {
                 spriteComponent.sprite.anims.stop();
             }
 
             const eventEntity = this.entityManager.getEntitiesWithComponents([ComponentID.EVENT])[0];
             const eventComponent = eventEntity.components.get(ComponentID.EVENT) as EventComponent;
 
-            if (isMoving && !this.isStepSoundPlaying) {
+            if(isMoving && !this.isStepSoundPlaying) {
                 this.isStepSoundPlaying = true;
                 eventComponent.emit(SoundEvents.STEPS, eventComponent);
-            } else if (!isMoving && this.isStepSoundPlaying) {
+            } else if(!isMoving && this.isStepSoundPlaying) {
                 this.isStepSoundPlaying = false;
                 eventComponent.emit(SoundEvents.STEPS_STOP, eventComponent);
             }
