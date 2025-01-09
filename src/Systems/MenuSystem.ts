@@ -158,7 +158,7 @@ export class MenuSystem {
      */
     private selectOption(): void {
         const selectedOption = this.options[this.selectedMenuIndex].component.content;
-        switch(selectedOption) {
+        switch (selectedOption) {
             case "Level":
                 // Levelübersicht noch zu implementieren
                 break;

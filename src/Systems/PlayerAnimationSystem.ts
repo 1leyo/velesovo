@@ -52,16 +52,16 @@ export class PlayerAnimationSystem {
     private updateAnimation(spriteComponent: SpriteComponent, velocityComponent: VelocityComponent): void {
         const sprite = spriteComponent.sprite;
 
-        if (velocityComponent.velocityX > 0) {
+        if(velocityComponent.velocityX > 0) {
             sprite.anims.play("side", true);
             sprite.setFlipX(false);
-        } else if (velocityComponent.velocityX < 0) {
+        } else if(velocityComponent.velocityX < 0) {
             sprite.anims.play("side", true);
             sprite.setFlipX(true);
-        } else if (velocityComponent.velocityY > 0) {
+        } else if(velocityComponent.velocityY > 0) {
             sprite.anims.play("front", true);
             sprite.setFlipX(false);
-        } else if (velocityComponent.velocityY < 0) {
+        } else if(velocityComponent.velocityY < 0) {
             sprite.anims.play("back", true);
             sprite.setFlipX(false);
         } else {

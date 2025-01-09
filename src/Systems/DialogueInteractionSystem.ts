@@ -16,6 +16,7 @@ import { CollectibleTypeComponent } from "../Components/CollectibleTypeComponent
 import { CollectibleType } from "../Constants/CollectibleType.ts";
 import { GUIEvents } from "../Constants/GUIEvents.ts";
 import { ImageComponent } from "../Components/ImageComponent.ts";
+import {SoundEvents} from "../Constants/SoundEvents.ts";
 import Image = Phaser.GameObjects.Image;
 
 /**
@@ -79,7 +80,10 @@ export class DialogueInteractionSystem {
             if(!imageComponent) { throw new Error("Image component not found"); }
 
             if(this.isClose(spriteComponent, playerSpriteComponent) && !this.isDialogueInteractionActive) {
-                this.showDialogue(dialogueComponent.dialogueInteractions, imageComponent.image, spriteComponent.spriteKey);          
+                this.showDialogue(
+                    dialogueComponent.dialogueInteractions,
+                    imageComponent.image, spriteComponent.spriteKey
+                );
             } else if(this.isClose(spriteComponent, playerSpriteComponent) && this.isDialogueInteractionActive) {
                 const currentInteraction = this.getCurrentInteraction(dialogueComponent.dialogueInteractions);
                 if(!currentInteraction) { throw new Error("No interaction found."); }
@@ -103,6 +107,8 @@ export class DialogueInteractionSystem {
                 this.isDialogueInteractionActive = false;
 
                 this.scene.events.emit(GUIEvents.HIDE_TEXT);
+
+                this.scene.events.emit(SoundEvents.DIALOGUE);
             }
         }
     }
@@ -237,12 +243,13 @@ export class DialogueInteractionSystem {
 
     /**
      * Displays the dialogue for the current interaction.
+     * Emit sound when opened.
      * If the interaction's condition is not met, a rejection message is shown instead.
      *
      * @param {DialogueInteraction[]} dialogueInteractions - The list of dialogue interactions.
      * @param {Phaser.GameObjects.Image} closeUpImage - The image to display during the dialogue.
      */
-    private showDialogue(dialogueInteractions: DialogueInteraction[], closeUpImage: Image, spriteKey: String): void {
+    private showDialogue(dialogueInteractions: DialogueInteraction[], closeUpImage: Image, spriteKey: string): void {
         for(const interaction of dialogueInteractions) {
             if(!interaction.isCompleted) {
                 this.scene.events.emit(GUIEvents.SHOW_TEXT);
@@ -256,6 +263,8 @@ export class DialogueInteractionSystem {
                 } else {
                     this.scene.events.emit(GUIEvents.DISPLAY_TEXT, interaction.condition?.rejectionMessage);
                 }
+
+                this.scene.events.emit(SoundEvents.DIALOGUE);
 
                 this.isDialogueInteractionActive = true;
                 return;
