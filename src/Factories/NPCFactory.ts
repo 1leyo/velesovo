@@ -7,12 +7,16 @@ import { DialogueInteractionComponent } from "../Components/DialogueInteractionC
 import { DialogueInteraction } from "../Data/DialogueInteraction.ts";
 import npcPositions from "../JSON/npc_positions.json";
 import npcDialogueInteractions from "../JSON/npc_DialogueInteractions.json";
+import npcQuests from "../JSON/npc_quests.json";
 import { DialogueInteractionCondition } from "../Data/DialogueInteractionCondition.ts";
 import { DialogueInteractionReward } from "../Data/DialogueInteractionReward.ts";
 import { ImageComponent } from "../Components/ImageComponent.ts";
 import { Constants } from "../Constants/Constants.ts";
-import Image = Phaser.GameObjects.Image;
 import { Factory } from "./Factory.ts";
+import { Quest } from "../Data/Quest.ts";
+import { CollectibleData } from "../Data/CollectibleData.ts";
+import Image = Phaser.GameObjects.Image;
+import { QuestComponent } from "../Components/QuestComponent.ts";
 
 /**
  * Factory class for creating NPC entities in the game.
@@ -57,6 +61,9 @@ export class NPCFactory implements Factory {
         const sprite = this.scene.matter.add.sprite(x, y, assetKey);
         const interactions: DialogueInteraction[] = this.makeInteractions(assetKey);
         const image = this.makeCloseUpImage(closeUpAssetKey);
+        const quests = this.makeQuests(assetKey);
+
+        if(!quests) { throw new Error("Quests not found."); }
 
         sprite.setScale(0.05, 0.05);
         sprite.setFixedRotation();
@@ -66,6 +73,7 @@ export class NPCFactory implements Factory {
         this.entityManager.addComponent(entityID, ComponentID.SPRITE, new SpriteComponent(sprite));
         this.entityManager.addComponent(entityID, ComponentID.DIALOGUE, new DialogueInteractionComponent(interactions));
         this.entityManager.addComponent(entityID, ComponentID.IMAGE, new ImageComponent(image));
+        this.entityManager.addComponent(entityID, ComponentID.QUEST, new QuestComponent(quests));
 
         return entityID;
     }
@@ -139,5 +147,40 @@ export class NPCFactory implements Factory {
         image.setOrigin(0.5, 0.5);
 
         return image;
+    }
+
+    /**
+     * Retrieves quest-data from JSON and returns it as a proper quest-object
+     * based on the specified key.
+     *
+     * @param {string} assetKey - The key used to identify the NPC
+     */
+    private makeQuests(assetKey: string): Quest | undefined {
+        let quest: Quest | undefined = undefined;
+
+        npcQuests.npcs.forEach(npc => {
+            if(npc.type === assetKey) {
+                const requiredItems: CollectibleData[] = [];
+                const rewardItems: CollectibleData[] = [];
+
+                npc.collectiblesRequired.forEach(collectible => {
+                    const itemKey = collectible.item;
+                    const amount = collectible.amount;
+
+                    requiredItems.push(new CollectibleData(itemKey, amount));
+                });
+
+                npc.reward.forEach((reward) => {
+                    const itemKey = reward.item;
+                    const amount = reward.amount;
+
+                    rewardItems.push(new CollectibleData(itemKey, amount));
+                });
+
+                quest = new Quest(requiredItems, rewardItems);
+            }
+        });
+
+        return quest;
     }
 }

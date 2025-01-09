@@ -7,6 +7,8 @@ import { CollectibleComponent } from "../Components/CollectibleComponent.ts";
 import { Constants } from "../Constants/Constants.ts";
 import { InventoryComponent } from "../Components/InventoryComponent.ts";
 import { VisibilityComponent } from "../Components/VisibilityComponent.ts";
+import { InventoryHelper } from "../Helper/InventoryHelper.ts";
+import { GUIEvents } from "../Constants/GUIEvents.ts";
 
 /**
  * Manages the collection of items in the game, handling player interaction with collectible objects.
@@ -17,7 +19,8 @@ import { VisibilityComponent } from "../Components/VisibilityComponent.ts";
 export class CollectibleSystem {
     private entityManager: EntityManager;
     private scene: Phaser.Scene;
-
+    private playerEntity: Entity;
+    private inventoryHelper: InventoryHelper;
     /**
      * Creates a new instance of the `CollectibleSystem`.
      *
@@ -28,6 +31,8 @@ export class CollectibleSystem {
     constructor(entityManager: EntityManager, scene: Phaser.Scene) {
         this.entityManager = entityManager;
         this.scene = scene;
+        this.initializePlayerEntityReference();
+        this.initializeInventoryHelper();
     }
 
     /**
@@ -40,7 +45,7 @@ export class CollectibleSystem {
         const playerEntities = this.entityManager.getEntitiesWithComponent(ComponentID.INPUT);
         const collectibleEntities = this.entityManager.getEntitiesWithComponent(ComponentID.COLLECTIBLE);
 
-        if(playerEntities.length !== 1) {
+        if (playerEntities.length !== 1) {
             throw new Error("Player entities either too many or not found at all.");
         }
 
@@ -49,15 +54,15 @@ export class CollectibleSystem {
         const inputComponent = playerEntity.components.get(ComponentID.INPUT) as InputComponent | undefined;
         const spriteComponent = playerEntity.components.get(ComponentID.SPRITE) as SpriteComponent | undefined;
 
-        if(!inputComponent) { throw new Error("Input component does not exist."); }
-        if(!spriteComponent) { throw new Error("Sprite component does not exist."); }
+        if (!inputComponent) { throw new Error("Input component does not exist."); }
+        if (!spriteComponent) { throw new Error("Sprite component does not exist."); }
 
         const playerSprite = spriteComponent.sprite;
-        if(!playerSprite) { throw new Error("Player sprite does not exist."); }
+        if (!playerSprite) { throw new Error("Player sprite does not exist."); }
 
         const eKey = inputComponent.keys["E"];
-        if(!eKey) { throw new Error("Input key does not exist or is not properly initialized."); }
-        if(!Phaser.Input.Keyboard.JustDown(eKey)) { return; }
+        if (!eKey) { throw new Error("Input key does not exist or is not properly initialized."); }
+        if (!Phaser.Input.Keyboard.JustDown(eKey)) { return; }
 
         collectibleEntities.forEach((entity: Entity) => {
             const spriteComponent = entity.components.get(ComponentID.SPRITE) as SpriteComponent | undefined;
@@ -65,12 +70,12 @@ export class CollectibleSystem {
                 ComponentID.COLLECTIBLE
             ) as CollectibleComponent | undefined;
 
-            if(!spriteComponent) { throw new Error("Sprite component does not exist."); }
-            if(!collectibleComponent) { throw new Error("Collectible component does not exist."); }
+            if (!spriteComponent) { throw new Error("Sprite component does not exist."); }
+            if (!collectibleComponent) { throw new Error("Collectible component does not exist."); }
 
             const collectibleSprite = spriteComponent.sprite;
 
-            if(!collectibleSprite) { throw new Error("Collectible sprite does not exist."); }
+            if (!collectibleSprite) { throw new Error("Collectible sprite does not exist."); }
 
             const distance = Phaser.Math.Distance.Between(
                 playerSprite.x,
@@ -79,7 +84,7 @@ export class CollectibleSystem {
                 collectibleSprite.y
             );
 
-            if(distance < Constants.INTERACTION_DISTANCE) {
+            if (distance < Constants.INTERACTION_DISTANCE) {
                 this.moveToInventory(entity, playerEntity);
                 this.handleCollectibleEntity(entity);
             }
@@ -93,21 +98,30 @@ export class CollectibleSystem {
      */
     private handleCollectibleEntity(entity: Entity): void {
         const collectibleComponent = entity.components.get(ComponentID.COLLECTIBLE) as CollectibleComponent | undefined;
-        if(!collectibleComponent) { throw new Error("Collectible component does not exist."); }
+        if (!collectibleComponent) { throw new Error("Collectible component does not exist."); }
+
+        if (collectibleComponent.isPickedUp) {
+            return;
+        }
 
         collectibleComponent.isPickedUp = true;
 
         const spriteComponent = entity.components.get(ComponentID.SPRITE) as SpriteComponent | undefined;
-        if(!spriteComponent) { throw new Error("Sprite component does not exist."); }
+        if (!spriteComponent) { throw new Error("Sprite component does not exist."); }
 
         spriteComponent.sprite.setVisible(false);
 
         const visibilityComponent = entity.components.get(ComponentID.VISIBILITY) as VisibilityComponent | undefined;
-        if(!visibilityComponent) { throw new Error("Visibility component does not exist."); }
+        if (!visibilityComponent) { throw new Error("Visibility component does not exist."); }
 
         visibilityComponent.isVisible = false;
 
         this.scene.matter.world.remove(spriteComponent.sprite);
+        
+        const collectibleName = this.inventoryHelper.getCollectibleDisplayName(spriteComponent.spriteKey);
+        const collectibleImageKey = spriteComponent.spriteKey;
+        this.scene.events.emit(GUIEvents.SHOW_PICKUPMESSAGE, collectibleName, collectibleImageKey);
+        this.scene.events.emit(GUIEvents.UPDATE_QUESTDISPLAY_PROGRESS, collectibleImageKey);
     }
 
     /**
@@ -119,8 +133,43 @@ export class CollectibleSystem {
     private moveToInventory(collectibleEntity: Entity, playerEntity: Entity): void {
         const inventoryComponent = playerEntity.components.get(ComponentID.INVENTORY) as InventoryComponent | undefined;
 
-        if(!inventoryComponent) { throw new Error("InventoryComponent does not exist."); }
+        if (!inventoryComponent) { throw new Error("InventoryComponent does not exist."); }
 
         inventoryComponent.inventory.set(collectibleEntity.id, collectibleEntity);
+    }
+
+    /**
+     * Initializes the player entity by fetching it from the entity manager.
+     *
+     * The player entity is expected to have the `INPUT`, `INVENTORY`, `VELOCITY`, and `SPRITE` components.
+     *
+     * @throws {Error} If the player entity cannot be found.
+     */
+    // hinzugefügt, um auf inventoryHelper zugreifen zu können (um assetKey als String für pickupMessage je nach eingesammelten Collectible anpassen zu können)
+    private initializePlayerEntityReference(): void {
+        const playerEntities = this.entityManager.getEntitiesWithComponents([
+            ComponentID.VELOCITY,
+            ComponentID.POSITION,
+            ComponentID.SPRITE,
+            ComponentID.INPUT
+        ]);
+
+        if (playerEntities.length !== 1) {
+            throw new Error("Player entities either too many or not found at all.");
+        }
+
+        this.playerEntity = playerEntities[0];
+    }
+
+    /**
+     * Initializes the inventory helper for the player.
+     *
+     * @throws {Error} - If the player's inventory component is not found.
+     */
+    private initializeInventoryHelper(): void {
+        const inventoryComponent = this.playerEntity.components.get(ComponentID.INVENTORY) as InventoryComponent | undefined;
+        if (!inventoryComponent) { throw new Error("InventoryComponent not found"); }
+
+        this.inventoryHelper = new InventoryHelper(inventoryComponent);
     }
 }

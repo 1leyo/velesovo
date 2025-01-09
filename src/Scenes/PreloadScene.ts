@@ -17,6 +17,7 @@ export class PreloadScene extends Phaser.Scene {
         this.loadNPCs();
         this.loadCollectibles();
         this.loadDialogueGUI();
+        this.loadInGameGUI();
         this.loadAnimations();
 
         this.load.on("complete", () => {
@@ -128,6 +129,13 @@ export class PreloadScene extends Phaser.Scene {
         this.load.setPath(FilePaths.GUI_DIALOGUE);
         this.load.image("dialogue_background_dark", "dialogue_background_dark.png");
         this.load.image("dialogue_background_light", "dialogue_background_light.png");
+    }
+
+    private loadInGameGUI(): void {
+        this.load.setPath(FilePaths.GUI_INGAME);
+        this.load.image("pause_icon", "pause.png");
+        this.load.image("inventory_icon", "inventory.png");
+        this.load.image("quest_background", "quest_background.png");
     }
 
     private loadNPCs(): void {
