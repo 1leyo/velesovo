@@ -93,7 +93,7 @@ export class InGameGUISystemLW {
         this.scene.events.on(GUIEvents.RESET_QUESTDISPLAY, () => {
             if(this.amountOfCollectibleTypesInQuest > 1) {
                 if(this.currentCollectibleType == this.amountOfCollectibleTypesInQuest) {
-                    this.resetQuestDisplay;
+                    this.resetQuestDisplay();
                 }
             }
             else {
