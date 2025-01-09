@@ -3,7 +3,6 @@ import { EntityManager } from "../Entity/EntityManager.ts";
 import { BgSoundComponent } from "../Components/BgSoundComponent.ts";
 import { BgSoundSystem } from "../Systems/BgSoundSystem.ts";
 import { ComponentID } from "../Constants/ComponentID.ts";
-import { EventComponent } from "../Components/EventComponent.ts";
 import { SoundEvents } from "../Constants/SoundEvents.ts";
 import { FxSoundSystem } from "../Systems/FxSoundSystem.ts";
 
@@ -16,9 +15,6 @@ export class MainMenuTestScene extends Scene {
     private entityManager: EntityManager;
     private BgSoundEntity: string;
     private bgSoundSystem: BgSoundSystem;
-
-    private EventEntity: string;
-    private eventComponent: EventComponent;
 
     constructor() {
         super({ key: "MainMenu_Test" });
@@ -46,7 +42,7 @@ export class MainMenuTestScene extends Scene {
         this.entityManager = new EntityManager();
 
         this.BgSoundEntity = this.entityManager.addEntity();
-        this.entityManager.addComponent(this.BgSoundEntity, ComponentID.BGSOUND, new BgSoundComponent("snd_StartMenu"));
+        this.entityManager.addComponent(this.BgSoundEntity, ComponentID.BG_SOUND, new BgSoundComponent("snd_StartMenu"));
         this.bgSoundSystem = new BgSoundSystem(this.entityManager, this);
         this.bgSoundSystem.create();
 
@@ -55,15 +51,10 @@ export class MainMenuTestScene extends Scene {
             this.scene.start("LightWorldScene");
         });
 
-        this.EventEntity = this.entityManager.addEntity();
-        this.entityManager.addComponent(this.EventEntity, ComponentID.EVENT, new EventComponent());
-        const eventEntity = this.entityManager.getEntitiesWithComponents([ComponentID.EVENT])[0];
-        this.eventComponent = eventEntity.components.get(ComponentID.EVENT) as EventComponent;
-
-        new FxSoundSystem(this, this.eventComponent);
+        new FxSoundSystem(this);
 
         if(!this.input.keyboard) { throw new Error("KeyboardPlugin not found or not properly initialized."); }
 
-        this.input.keyboard.on("keydown-E", () => this.eventComponent.emit(SoundEvents.CHANGE_SELECTION, this.eventComponent));
+        this.input.keyboard.on("keydown-E", () => this.events.emit(SoundEvents.CHANGE_SELECTION));
     }
 }

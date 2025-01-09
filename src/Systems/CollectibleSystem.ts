@@ -7,6 +7,7 @@ import { CollectibleComponent } from "../Components/CollectibleComponent.ts";
 import { Constants } from "../Constants/Constants.ts";
 import { InventoryComponent } from "../Components/InventoryComponent.ts";
 import { VisibilityComponent } from "../Components/VisibilityComponent.ts";
+import {SoundEvents} from "../Constants/SoundEvents.ts";
 import { InventoryHelper } from "../Helper/InventoryHelper.ts";
 import { GUIEvents } from "../Constants/GUIEvents.ts";
 
@@ -105,6 +106,8 @@ export class CollectibleSystem {
         }
 
         collectibleComponent.isPickedUp = true;
+
+        this.scene.events.emit(SoundEvents.COLLECT_COLLECTIBLE);
 
         const spriteComponent = entity.components.get(ComponentID.SPRITE) as SpriteComponent | undefined;
         if(!spriteComponent) { throw new Error("Sprite component does not exist."); }

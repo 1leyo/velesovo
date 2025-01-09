@@ -14,7 +14,6 @@ import { FxSoundSystem } from "../Systems/FxSoundSystem.ts";
 import { DialogueGUISystem } from "../Systems/DialogueGUISystem.ts";
 import { IsometricMapFactory } from "../Factories/IsometricMapFactory.ts";
 import { BgSoundFactory } from "../Factories/BgSoundFactory.ts";
-import { SoundEventFactory } from "../Factories/SoundEventFactory.ts";
 import { InGameGUISystemLW } from "../Systems/InGameGUISystemLW.ts";
 
 export class LightWorldScene extends Phaser.Scene {
@@ -25,7 +24,6 @@ export class LightWorldScene extends Phaser.Scene {
     private npcFactory: NPCFactory;
     private mapFactory: IsometricMapFactory;
     private bgSoundFactory: BgSoundFactory;
-    private soundEventFactory: SoundEventFactory;
 
     private tilemapRenderSystem: TilemapRenderSystem;
     private tilemapCollisionSystem: TilemapCollisionSystem;
@@ -51,7 +49,6 @@ export class LightWorldScene extends Phaser.Scene {
         this.npcFactory.create();
         this.collectibleFactory.create();
         this.bgSoundFactory.create();
-        this.soundEventFactory.create();
 
         this.initializeSystems();
 
@@ -83,20 +80,19 @@ export class LightWorldScene extends Phaser.Scene {
         this.collectibleFactory = new CollectibleFactory(this.entityManager, this);
         this.mapFactory = new IsometricMapFactory(this.entityManager, this);
         this.bgSoundFactory = new BgSoundFactory(this.entityManager);
-        this.soundEventFactory = new SoundEventFactory(this.entityManager);
     }
 
     private initializeSystems(): void {
         this.tilemapRenderSystem = new TilemapRenderSystem(this.entityManager);
         this.tilemapCollisionSystem = new TilemapCollisionSystem(this.entityManager);
-        this.playerMovementSystem = new PlayerMovementSystem(this.entityManager);
+        this.playerMovementSystem = new PlayerMovementSystem(this.entityManager, this);
         this.playerAnimationSystem = new PlayerAnimationSystem(this.entityManager);
         this.cameraSystem = new CameraSystem(this.entityManager, this.cameras.main);
         this.dialogueInteractionSystem = new DialogueInteractionSystem(this.entityManager, this);
         this.collectibleSystem = new CollectibleSystem(this.entityManager, this);
         this.bgSoundSystem = new BgSoundSystem(this.entityManager, this);
 
-        this.fxSoundManager = new FxSoundSystem(this.entityManager, this);
+        this.fxSoundManager = new FxSoundSystem(this);
 
         this.dialogueGUISystem = new DialogueGUISystem(this.entityManager, this);
         this.inGameGUISystemLW = new InGameGUISystemLW(this.entityManager, this);

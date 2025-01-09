@@ -25,8 +25,8 @@ export class BgSoundSystem {
      * The background music is determined by the first entity with a 'BgSound' component.
      */
     public create(): void {
-        const bgSoundEntity = this.entityManager.getEntitiesWithComponents([ComponentID.BGSOUND])[0];
-        const bgSoundComponent = bgSoundEntity.components.get(ComponentID.BGSOUND) as BgSoundComponent | undefined;
+        const bgSoundEntity = this.entityManager.getEntitiesWithComponents([ComponentID.BG_SOUND])[0];
+        const bgSoundComponent = bgSoundEntity.components.get(ComponentID.BG_SOUND) as BgSoundComponent | undefined;
 
         if(!bgSoundComponent) {
             throw new Error("BgSoundComponent not found.");
