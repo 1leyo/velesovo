@@ -80,7 +80,10 @@ export class DialogueInteractionSystem {
             if(!imageComponent) { throw new Error("Image component not found"); }
 
             if(this.isClose(spriteComponent, playerSpriteComponent) && !this.isDialogueInteractionActive) {
-                this.showDialogue(dialogueComponent.dialogueInteractions, imageComponent.image, spriteComponent.spriteKey);          
+                this.showDialogue(
+                    dialogueComponent.dialogueInteractions,
+                    imageComponent.image, spriteComponent.spriteKey
+                );
             } else if(this.isClose(spriteComponent, playerSpriteComponent) && this.isDialogueInteractionActive) {
                 const currentInteraction = this.getCurrentInteraction(dialogueComponent.dialogueInteractions);
                 if(!currentInteraction) { throw new Error("No interaction found."); }
@@ -246,7 +249,7 @@ export class DialogueInteractionSystem {
      * @param {DialogueInteraction[]} dialogueInteractions - The list of dialogue interactions.
      * @param {Phaser.GameObjects.Image} closeUpImage - The image to display during the dialogue.
      */
-    private showDialogue(dialogueInteractions: DialogueInteraction[], closeUpImage: Image, spriteKey: String): void {
+    private showDialogue(dialogueInteractions: DialogueInteraction[], closeUpImage: Image, spriteKey: string): void {
         for(const interaction of dialogueInteractions) {
             if(!interaction.isCompleted) {
                 this.scene.events.emit(GUIEvents.SHOW_TEXT);

@@ -41,6 +41,6 @@ export class FxSoundSystem {
             this.scene.sound.play("snd_Dialogue", {
                 volume: 1
             });
-        })
+        });
     }
 }

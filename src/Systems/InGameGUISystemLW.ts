@@ -6,7 +6,7 @@ import { PositionComponent } from "../Components/PositionComponent.ts";
 import { GUIImageComponent } from "../Components/GUIImageComponent.ts";
 import { GUITextComponent } from "../Components/GUITextComponent.ts";
 import { GUIShapeComponent } from "../Components/GUIShapeComponent.ts";
-import { VisibilityComponent } from "../Components/VisibilityComponent.ts"
+import { VisibilityComponent } from "../Components/VisibilityComponent.ts";
 import { Constants } from "../Constants/Constants.ts";
 import { GUIConstants } from "../Constants/GUIConstants.ts";
 import { GUIEvents } from "../Constants/GUIEvents.ts";
@@ -21,8 +21,8 @@ import Graphics = Phaser.GameObjects.Graphics;
  * Manages the graphical user interface (GUI) elements in the in-game graphical user interface (GUI).
  *
  * The `InGameGUISystemLW` handles visual components such as buttons, messages, and quest displays.
- * It provides the player with all the necessary information during the game and listens for events which are induced by him
- * to dynamically update the GUI.
+ * It provides the player with all the necessary information during the game and listens for events,
+ * which are induced by him to dynamically update the GUI.
  */
 export class InGameGUISystemLW {
     private entityManager: EntityManager;
@@ -34,7 +34,7 @@ export class InGameGUISystemLW {
     private pickupMessage: Entity;
     private questHelper: QuestHelper;
     private currentQuest: CollectibleData[];
-    private currentCollectibleKey: String;
+    private currentCollectibleKey: string;
     private amountOfCollectibleTypesInQuest = 0;
     private currentCollectibleType = 0;
     private amountCollected = 0;
@@ -43,14 +43,18 @@ export class InGameGUISystemLW {
     /**
      * Creates a new instance of the `DialogueGUISystem`.
      *
-     * Initializes GUI elements like buttons, quest displays, and messages. Sets up required entities.
-     *
      * @param {EntityManager} entityManager - Manages all entities and their components in the ECS pattern.
      * @param {Phaser.Scene} scene - The current scene in which the GUI is rendered.
      */
     constructor(entityManager: EntityManager, scene: Phaser.Scene) {
         this.entityManager = entityManager;
         this.scene = scene;
+    }
+
+    /**
+     * Initializes GUI elements like buttons, quest displays, and messages. Sets up required entities.
+     */
+    public create(): void {
         this.initializeButtons();
         this.initializeQuestDisplay();
         this.initializePickupMessage();
@@ -63,10 +67,12 @@ export class InGameGUISystemLW {
      *
      * Listens for the following GUIEvents:
      * - `SHOW_PICKUPMESSAGE`: To inform the player which collectible he has collected.
-     * - `SET_QUESTDISPLAY`: To inform the player about his new task and show him which and how many collectibles he has to collect.
+     * - `SET_QUESTDISPLAY`: To inform the player about his new task and show him which and how many collectibles
+     *    he has to collect.
      * - `UPDATE_QUESTDISPLAY`: Updates the progress text of the quest display after collecting a collectible so that 
-     *    the player knows how many are left to collect (e. g. 0/5 -> 1/5).
-     * - `RESET_QUESTDISPLAY`: Resets the quest display to the initial state (empty) to inform the player that no quest is currently open.
+     *    the player knows how many are left to collect (e.g. 0/5 -> 1/5).
+     * - `RESET_QUESTDISPLAY`: Resets the quest display to the initial state (empty) to inform the player
+     *    that no quest is currently open.
      */
     private registerEvents(): void {
         this.scene.events.on(GUIEvents.SHOW_PICKUPMESSAGE, (collectibleName: string, imageKey: string) => {
@@ -84,16 +90,16 @@ export class InGameGUISystemLW {
             this.setQuestAmount(this.currentQuest);
         });
 
-        this.scene.events.on(GUIEvents.UPDATE_QUESTDISPLAY_PROGRESS, (collectibleKey: String) => {
-            if (this.currentCollectibleKey == collectibleKey) {
+        this.scene.events.on(GUIEvents.UPDATE_QUESTDISPLAY_PROGRESS, (collectibleKey: string) => {
+            if(this.currentCollectibleKey == collectibleKey) {
                 this.updateQuestProgress();
             }
         });
 
         this.scene.events.on(GUIEvents.RESET_QUESTDISPLAY, () => {
-            if (this.amountOfCollectibleTypesInQuest > 1) {
-                if (this.currentCollectibleType == this.amountOfCollectibleTypesInQuest) {
-                    this.resetQuestDisplay;
+            if(this.amountOfCollectibleTypesInQuest > 1) {
+                if(this.currentCollectibleType == this.amountOfCollectibleTypesInQuest) {
+                    this.resetQuestDisplay();
                 }
             }
             else {
@@ -126,7 +132,7 @@ export class InGameGUISystemLW {
         this.entityManager.addComponent(pauseButtonID, ComponentID.POSITION, positionComponent);
 
         const tempEntity = this.entityManager.getEntity(pauseButtonID);
-        if (!tempEntity) { throw new Error("Error when creating PauseButtonEntity."); }
+        if(!tempEntity) { throw new Error("Error when creating PauseButtonEntity."); }
 
         this.pauseButton = tempEntity;
 
@@ -150,13 +156,14 @@ export class InGameGUISystemLW {
         this.entityManager.addComponent(pauseButtonID, ComponentID.POSITION, positionComponent);
 
         const tempEntity = this.entityManager.getEntity(pauseButtonID);
-        if (!tempEntity) { throw new Error("Error when creating PauseButtonEntity."); }
+        if(!tempEntity) { throw new Error("Error when creating PauseButtonEntity."); }
 
         this.inventoryButton = tempEntity;
     }
 
     /**
-     * Creates and initializes the questDisplay entity which consists of a GUIContainer, position, GUIImage and GUIText component.
+     * Creates and initializes the questDisplay entity which consists of a GUIContainer, position, GUIImage and
+     * GUIText component.
      */
     private initializeQuestDisplay(): void {
         const questDisplayID = this.entityManager.addEntity();
@@ -174,7 +181,7 @@ export class InGameGUISystemLW {
         this.entityManager.addComponent(questDisplayID, ComponentID.GUI_TEXT, textComponent);
 
         const tempEntity = this.entityManager.getEntity(questDisplayID);
-        if (!tempEntity) {
+        if(!tempEntity) {
             throw new Error("Error when creating QuestDisplayEntity.");
         }
 
@@ -182,7 +189,8 @@ export class InGameGUISystemLW {
     }
 
     /**
-     * Creates and initializes the pickupMessage entity which consists of a GUIContainer, position, GUIShape, GUIImage, GUIText and visibility component.
+     * Creates and initializes the pickupMessage entity which consists of a GUIContainer, position, GUIShape, GUIImage,
+     * GUIText and visibility component.
      */
     private initializePickupMessage(): void {
         const pickupMessageID = this.entityManager.addEntity();
@@ -204,7 +212,7 @@ export class InGameGUISystemLW {
         this.entityManager.addComponent(pickupMessageID, ComponentID.VISIBILITY, visibilityComponent);
 
         const tempEntity = this.entityManager.getEntity(pickupMessageID);
-        if (!tempEntity) {
+        if(!tempEntity) {
             throw new Error("Error when creating pickupMessageEntity.");
         }
 
@@ -232,16 +240,20 @@ export class InGameGUISystemLW {
 
     /**
      * Creates a phaser container object to group several phaser objects that visually represent the quest display.
-     * Represents the state of the quest display at the start of the game. It informs the player that no quest is currently open as it is empty.
+     * Represents the state of the quest display at the start of the game.
+     * It informs the player that no quest is currently open as it is empty.
      * The phaser objects in the container are positioned relatively to the positon of the container object. 
      * The inserted collectible icon serves as a placeholder and is updated as soon as a collectible is collected.
      *
      * @returns {Phaser.GameObjects.Container} The Phaser container object created.
      */
     private makeQuestDisplay(): Container {
-        const container = this.scene.add.container(GUIConstants.QUEST_DISPLAY_POSITION.X, GUIConstants.QUEST_DISPLAY_POSITION.Y);
+        const container = this.scene.add.container(
+            GUIConstants.QUEST_DISPLAY_POSITION.X,
+            GUIConstants.QUEST_DISPLAY_POSITION.Y
+        );
 
-        const questBackground = this.scene.add.image(0, 0, "quest_background")
+        const questBackground = this.scene.add.image(0, 0, "quest_background");
         questBackground.setName("questBackground");
         questBackground.setOrigin(0.5);
         questBackground.setScale(0.12);
@@ -270,7 +282,8 @@ export class InGameGUISystemLW {
     /**
      * Creates a phaser container object to group several phaser objects that visually represent the pickup message.
      * The phaser objects in the container are positioned relatively to the positon of the container object.   
-     * The inserted collectible icon and message serves as a placeholder and is updated as soon as a collectible is collected.
+     * The inserted collectible icon and message serves as a placeholder and is updated
+     * as soon as a collectible is collected.
      *
      * @returns {Phaser.GameObjects.Container} The Phaser container object created.
      */
@@ -311,11 +324,14 @@ export class InGameGUISystemLW {
 
     /**
      * Updates the position of the pickup message as soon as a collectible has been collected by the player.
-     * Moves its position from the original initialization position (spawn point outside the game view) to the middle of the screen.
+     * Moves its position from the original initialization position (spawn point outside the game view)
+     * to the middle of the screen.
      */
     private updateMessagePosition(): void {
-        const messagePositionComponent = this.pickupMessage.components.get(ComponentID.POSITION) as PositionComponent | undefined;
-        if (!messagePositionComponent) { throw new Error("TextPositionComponent cannot be found."); }
+        const messagePositionComponent = this.pickupMessage.components.get(
+            ComponentID.POSITION
+        ) as PositionComponent | undefined;
+        if(!messagePositionComponent) { throw new Error("TextPositionComponent cannot be found."); }
 
         messagePositionComponent.x = GUIConstants.PICKUPMESSAGE_POSITION.X;
         messagePositionComponent.y = GUIConstants.PICKUPMESSAGE_POSITION.Y;
@@ -329,7 +345,7 @@ export class InGameGUISystemLW {
      */
     private updateMessageContent(collectibleName: string): void {
         const textComponent = this.pickupMessage.components.get(ComponentID.GUI_TEXT) as GUITextComponent | undefined;
-        if (!textComponent) {
+        if(!textComponent) {
             throw new Error("TextComponent for PickupMessage not found.");
         }
 
@@ -337,17 +353,21 @@ export class InGameGUISystemLW {
     }
 
     /**
-     * Updates the image of the collectible in the pickup message according to the collectible which has been collected by the player.
+     * Updates the image of the collectible in the pickup message according to the collectible
+     * which has been collected by the player.
      */
     private updateMessageCollectibleImage(collectibleImageKey: string): void {
-        const collectibleIconComponent = this.pickupMessage.components.get(ComponentID.GUI_IMAGE) as GUIImageComponent | undefined;
-        if (!collectibleIconComponent) {
+        const collectibleIconComponent = this.pickupMessage.components.get(
+            ComponentID.GUI_IMAGE
+        ) as GUIImageComponent | undefined;
+        if(!collectibleIconComponent) {
             throw new Error("CollectibleIconComponent for PickupMessage not found.");
         }
 
         const collectibleIcon = collectibleIconComponent.image;
         collectibleIcon.setTexture(`${collectibleImageKey}`);
-        // hier evtl. Skalierungen noch anpassen (über .setScale(xxx)), da manche Collectibles zu groß sind und dann in den Text hinein ragen
+        // hier evtl. Skalierungen noch anpassen (über .setScale(xxx)),
+        // da manche Collectibles zu groß sind und dann in den Text hinein ragen
     }
 
     /**
@@ -362,10 +382,11 @@ export class InGameGUISystemLW {
     }
 
     /**
-     * Sets the required amount of collectibles in the quest display as progress text after the first interaction with an NPC.
+     * Sets the required amount of collectibles in the quest display as progress text
+     * after the first interaction with an NPC.
      */
     private setQuestAmount(currentQuest: CollectibleData[]): void {
-        if (!(this.amountOfCollectibleTypesInQuest === currentQuest.length)) {
+        if(!(this.amountOfCollectibleTypesInQuest === currentQuest.length)) {
             this.amountOfCollectibleTypesInQuest = currentQuest.length;
         }
         this.amountNeeded = currentQuest[this.currentCollectibleType].amount;
@@ -378,8 +399,8 @@ export class InGameGUISystemLW {
     }
 
     /**
-     * Replaces the invisible placeholder image with the visible image of the currently required collectible of the current quest
-     * after the first interaction with an NPC.
+     * Replaces the invisible placeholder image with the visible image of the currently required collectible of the
+     * current quest after the first interaction with an NPC.
      */
     private setQuestImage(currentQuest: CollectibleData[]): void {
         const collectibleIconComponent = this.getImageComponentFromQuestDisplayEntity();
@@ -391,7 +412,8 @@ export class InGameGUISystemLW {
     }
 
     /**
-     * Updates the number of collected collectibles in the progress text of the quest display after collecting a collectible.
+     * Updates the number of collected collectibles in the progress text of the quest display
+     * after collecting a collectible.
      */
     private updateQuestProgress(): void {
         const textComponent = this.getTextComponentFromQuestDisplayEntity();
@@ -400,8 +422,8 @@ export class InGameGUISystemLW {
         this.amountCollected++;
         progressText.setText(`${this.amountCollected}/${this.amountNeeded}`);
 
-        if (this.amountCollected >= this.amountNeeded) {
-            if (this.currentCollectibleType + 1 < this.amountOfCollectibleTypesInQuest) {
+        if(this.amountCollected >= this.amountNeeded) {
+            if(this.currentCollectibleType + 1 < this.amountOfCollectibleTypesInQuest) {
                 this.currentCollectibleType++;
                 this.amountNeeded = this.currentQuest[this.currentCollectibleType].amount;
                 this.currentCollectibleKey = this.currentQuest[this.currentCollectibleType].itemKey;
@@ -413,8 +435,8 @@ export class InGameGUISystemLW {
     }
 
     /**
-     * Resets the state of the quest display to an empty one after the player has returned to the npc after collecting the required
-     * amount of collectibles in the current quest.
+     * Resets the state of the quest display to an empty one after the player has returned to the npc
+     * after collecting the required amount of collectibles in the current quest.
     */
     private resetQuestDisplay(): void {
         const progressText = this.getTextComponentFromQuestDisplayEntity();
@@ -431,7 +453,8 @@ export class InGameGUISystemLW {
     /**
      * Makes the pickup message visible and animates its opacity.
      * Creates a fade-in and fade-out animation for the pickup message.
-     * Once the fade-in is complete, the message remains visible for 2 seconds, after which it fades out and is hidden again.
+     * Once the fade-in is complete, the message remains visible for 2 seconds,
+     * after which it fades out and is hidden again.
     */
     private animateMessage(): void {
         const containerComponent = this.getContainerComponentFromPickupMessageEntity();
@@ -461,7 +484,7 @@ export class InGameGUISystemLW {
     }
 
     /**
-     * Retrieves the NPC's current quest (including the collection item and the amount in question) using the quest helper.
+     * Retrieves the NPC's current quest (incl. the collection item and the amount in question) using the quest helper.
      * The quest helper can retrieve the data by using the NPC's key of the current interaction when issuing the event.
      *
      * @returns {CollectibleData[]} The quest data associated with the npc.
@@ -469,7 +492,7 @@ export class InGameGUISystemLW {
      */
     private getCurrentQuest(npcKey: string): CollectibleData[] {
         const quest = this.questHelper.getQuestData(npcKey);
-        if (!quest) {
+        if(!quest) {
             throw new Error(`No quest data found for NPC with key: ${npcKey}`);
         }
         return quest.collectiblesRequired;
@@ -483,7 +506,7 @@ export class InGameGUISystemLW {
      */
     private getImageComponentFromQuestDisplayEntity(): GUIImageComponent {
         const imageComponent = this.questDisplay.components.get(ComponentID.GUI_IMAGE) as GUIImageComponent | undefined;
-        if (!imageComponent) {
+        if(!imageComponent) {
             throw new Error("ImageComponent cannot be found.");
         }
         return imageComponent;
@@ -497,7 +520,7 @@ export class InGameGUISystemLW {
      */
     private getTextComponentFromQuestDisplayEntity(): GUITextComponent {
         const textComponent = this.questDisplay.components.get(ComponentID.GUI_TEXT) as GUITextComponent | undefined;
-        if (!textComponent) { throw new Error("GUIContainerComponent cannot be found."); }
+        if(!textComponent) { throw new Error("GUIContainerComponent cannot be found."); }
         return textComponent;
     }
 
@@ -508,8 +531,10 @@ export class InGameGUISystemLW {
      * @throws {Error} If the `VisibilityComponent` cannot be found.
      */
     private getVisibilityComponentFromPickupMessageEntity(): VisibilityComponent {
-        const visibilityComponent = this.pickupMessage.components.get(ComponentID.VISIBILITY) as VisibilityComponent | undefined;
-        if (!visibilityComponent) { throw new Error("VisibilityComponent cannot be found."); }
+        const visibilityComponent = this.pickupMessage.components.get(
+            ComponentID.VISIBILITY
+        ) as VisibilityComponent | undefined;
+        if(!visibilityComponent) { throw new Error("VisibilityComponent cannot be found."); }
         return visibilityComponent;
     }
 
@@ -520,8 +545,10 @@ export class InGameGUISystemLW {
      * @throws {Error} If the `ContainerComponent` cannot be found.
      */
     private getContainerComponentFromPickupMessageEntity(): GUIContainerComponent {
-        const containerComponent = this.pickupMessage.components.get(ComponentID.GUI_CONTAINER) as GUIContainerComponent | undefined;
-        if (!containerComponent) { throw new Error("GUIContainerComponent cannot be found."); }
+        const containerComponent = this.pickupMessage.components.get(
+            ComponentID.GUI_CONTAINER
+        ) as GUIContainerComponent | undefined;
+        if(!containerComponent) { throw new Error("GUIContainerComponent cannot be found."); }
         return containerComponent;
     }
 }

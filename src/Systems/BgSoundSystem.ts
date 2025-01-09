@@ -28,7 +28,7 @@ export class BgSoundSystem {
         const bgSoundEntity = this.entityManager.getEntitiesWithComponents([ComponentID.BG_SOUND])[0];
         const bgSoundComponent = bgSoundEntity.components.get(ComponentID.BG_SOUND) as BgSoundComponent | undefined;
 
-        if (!bgSoundComponent) {
+        if(!bgSoundComponent) {
             throw new Error("BgSoundComponent not found.");
         }
 
