@@ -4,6 +4,8 @@ import { LightWorldScene } from "./Scenes/LightWorldScene.ts";
 import { StartScreenScene } from "./Scenes/StartScreenScene.ts";
 import { MainMenuTestScene } from "./Scenes/MainMenuTestScene.ts";
 import { MainMenuScene } from "./Scenes/MainMenuScene.ts";
+import { PauseMenuLW } from "./Scenes/PauseMenuLW.ts";
+import { PauseMenuDW } from "./Scenes/PauseMenuDW.ts";
 
 const config: Types.Core.GameConfig = {
     type: Phaser.AUTO,
@@ -20,7 +22,9 @@ const config: Types.Core.GameConfig = {
         StartScreenScene,
         MainMenuTestScene,
         LightWorldScene,
-        MainMenuScene
+        MainMenuScene,
+        PauseMenuLW,
+        PauseMenuDW
     ],
     physics: {
         default: "matter",

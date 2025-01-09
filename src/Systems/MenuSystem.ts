@@ -164,9 +164,21 @@ export class MenuSystem {
                 break;
             case "Spiel fortsetzen":
                 this.scene.scene.start("LightWorldScene");
+                this.scene.scene.stop();
                 break;
             case "Einstellungen":
-                // Einstellungsmenü noch zu implementieren
+                break;
+            case "Play":
+                this.scene.scene.resume("LightWorldScene");
+                this.scene.scene.stop();
+                break;
+            case "Neustart":
+                this.scene.scene.start("LightWorldScene");
+                this.scene.scene.stop();
+                break;
+            case "Spiel beenden":
+                this.scene.scene.start("MainMenuScene");
+                this.scene.scene.stop();
                 break;
         }
     }

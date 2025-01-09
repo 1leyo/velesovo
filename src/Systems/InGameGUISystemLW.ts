@@ -100,6 +100,11 @@ export class InGameGUISystemLW {
                 this.resetQuestDisplay();
             }
         });
+
+        this.scene.events.on(GUIEvents.PRESSED_PAUSE, () => {
+            this.scene.scene.pause();
+            this.scene.scene.launch("PauseMenuLW");
+        });
     }
 
     /**
@@ -130,6 +135,7 @@ export class InGameGUISystemLW {
 
         this.pauseButton = tempEntity;
 
+        button.setInteractive();
         button.on("pointerdown", () => {
             this.scene.events.emit(GUIEvents.PRESSED_PAUSE);
         });
