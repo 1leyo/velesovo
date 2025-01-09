@@ -43,17 +43,17 @@ export class LightWorldScene extends Phaser.Scene {
 
     public create(): void {
         this.entityManager = new EntityManager();
-        this.initializeFactories();
-        // Befehl für playerFactory muss bereits hier platziert werden,
-        // da ansonsten initializePlayerEntityReference (benötigt für show pickupMessage-GUI Event) nicht funktioniert
-        this.playerFactory.create();
-        this.initializeSystems();
 
+        this.initializeFactories();
+
+        this.playerFactory.create();
         this.mapFactory.create();
         this.npcFactory.create();
         this.collectibleFactory.create();
         this.bgSoundFactory.create();
         this.soundEventFactory.create();
+
+        this.initializeSystems();
 
         this.dialogueInteractionSystem.create();
         this.tilemapRenderSystem.create();
