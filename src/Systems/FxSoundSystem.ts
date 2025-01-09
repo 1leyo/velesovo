@@ -31,8 +31,8 @@ export class FxSoundSystem {
             stepsSound.stop();
         });
 
-        this.scene.events.on(SoundEvents.COLLECT_ITEM, () => {
-            this.scene.sound.play("snd_Collect", {
+        this.scene.events.on(SoundEvents.COLLECT_COLLECTIBLE, () => {
+            this.scene.sound.play("snd_Collectible", {
                 volume: 1
             });
         });
