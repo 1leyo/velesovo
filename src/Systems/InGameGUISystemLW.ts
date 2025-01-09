@@ -34,6 +34,7 @@ export class InGameGUISystemLW {
     private pickupMessage: Entity;
     private questHelper: QuestHelper;
     private currentQuest: CollectibleData[];
+    private currentCollectibleKey: String;
     private amountOfCollectibleTypesInQuest = 0;
     private currentCollectibleType = 0;
     private amountCollected = 0;
@@ -78,12 +79,15 @@ export class InGameGUISystemLW {
 
         this.scene.events.on(GUIEvents.SET_QUESTDISPLAY, (npcKey: string) => {
             this.currentQuest = this.getCurrentQuest(npcKey);
+            this.currentCollectibleKey = this.currentQuest[this.currentCollectibleType].itemKey;
             this.setQuestImage(this.currentQuest);
             this.setQuestAmount(this.currentQuest);
         });
 
-        this.scene.events.on(GUIEvents.UPDATE_QUESTDISPLAY_PROGRESS, () => {
-            this.updateQuestProgress();
+        this.scene.events.on(GUIEvents.UPDATE_QUESTDISPLAY_PROGRESS, (collectibleKey: String) => {
+            if (this.currentCollectibleKey == collectibleKey) {
+                this.updateQuestProgress();
+            }
         });
 
         this.scene.events.on(GUIEvents.RESET_QUESTDISPLAY, () => {
@@ -400,6 +404,7 @@ export class InGameGUISystemLW {
             if (this.currentCollectibleType + 1 < this.amountOfCollectibleTypesInQuest) {
                 this.currentCollectibleType++;
                 this.amountNeeded = this.currentQuest[this.currentCollectibleType].amount;
+                this.currentCollectibleKey = this.currentQuest[this.currentCollectibleType].itemKey;
                 this.amountCollected = 0;
             } else {
                 return;

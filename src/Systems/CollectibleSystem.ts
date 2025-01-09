@@ -119,9 +119,9 @@ export class CollectibleSystem {
         this.scene.matter.world.remove(spriteComponent.sprite);
         
         const collectibleName = this.inventoryHelper.getCollectibleDisplayName(spriteComponent.spriteKey);
-        const collectibleImageKey = spriteComponent.spriteKey;
-        this.scene.events.emit(GUIEvents.SHOW_PICKUPMESSAGE, collectibleName, collectibleImageKey);
-        this.scene.events.emit(GUIEvents.UPDATE_QUESTDISPLAY_PROGRESS, collectibleImageKey);
+        const collectibleKey = spriteComponent.spriteKey;
+        this.scene.events.emit(GUIEvents.SHOW_PICKUPMESSAGE, collectibleName, collectibleKey);
+        this.scene.events.emit(GUIEvents.UPDATE_QUESTDISPLAY_PROGRESS, collectibleKey);
     }
 
     /**
