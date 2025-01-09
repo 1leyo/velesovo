@@ -43,14 +43,18 @@ export class InGameGUISystemLW {
     /**
      * Creates a new instance of the `DialogueGUISystem`.
      *
-     * Initializes GUI elements like buttons, quest displays, and messages. Sets up required entities.
-     *
      * @param {EntityManager} entityManager - Manages all entities and their components in the ECS pattern.
      * @param {Phaser.Scene} scene - The current scene in which the GUI is rendered.
      */
     constructor(entityManager: EntityManager, scene: Phaser.Scene) {
         this.entityManager = entityManager;
         this.scene = scene;
+    }
+
+    /**
+     * Initializes GUI elements like buttons, quest displays, and messages. Sets up required entities.
+     */
+    public create(): void {
         this.initializeButtons();
         this.initializeQuestDisplay();
         this.initializePickupMessage();
