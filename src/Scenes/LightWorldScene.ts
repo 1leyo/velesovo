@@ -62,6 +62,7 @@ export class LightWorldScene extends Phaser.Scene {
         this.bgSoundSystem.create();
         this.fxSoundManager.create();
         this.dialogueGUISystem.create();
+        this.inGameGUISystemLW.create();
     }
 
     public update(): void {
