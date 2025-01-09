@@ -8,10 +8,7 @@ export class PreloadScene extends Phaser.Scene {
     }
 
     public preload(): void {
-        this.preloadText = this.make.text({
-            text: "Preload"
-        });
-
+        this.loadPreloadText();
         this.loadBackgrounds();
         this.loadFonts();
         this.loadIcons();
@@ -20,6 +17,7 @@ export class PreloadScene extends Phaser.Scene {
         this.loadNPCs();
         this.loadCollectibles();
         this.loadDialogueGUI();
+        this.loadInGameGUI();
         this.loadAnimations();
 
         this.load.on("complete", () => {
@@ -28,10 +26,15 @@ export class PreloadScene extends Phaser.Scene {
     }
 
     public create(): void {
-        this.preloadText.setText("Press enter to start");
+        this.scene.start("StartScreenScene");
+    }
 
-        if(!this.input.keyboard) { throw new Error("Keyboard input not found or not properly initialized."); }
-        this.input.keyboard.on("keydown-ENTER", () => this.scene.start("MainMenuScene"));
+    private loadPreloadText(): void {
+        this.preloadText = this.add.text(960, 1000, "Magic is loading...", {
+            fontFamily: "serif",
+            fontSize: "45px",
+            color: "#ffffff"
+        }).setOrigin(0.5, 0.5);
     }
 
     private loadBackgrounds(): void {
@@ -128,6 +131,13 @@ export class PreloadScene extends Phaser.Scene {
         this.load.setPath(FilePaths.GUI_DIALOGUE);
         this.load.image("dialogue_background_dark", "dialogue_background_dark.png");
         this.load.image("dialogue_background_light", "dialogue_background_light.png");
+    }
+
+    private loadInGameGUI(): void {
+        this.load.setPath(FilePaths.GUI_INGAME);
+        this.load.image("pause_icon", "pause.png");
+        this.load.image("inventory_icon", "inventory.png");
+        this.load.image("quest_background", "quest_background.png");
     }
 
     private loadNPCs(): void {
