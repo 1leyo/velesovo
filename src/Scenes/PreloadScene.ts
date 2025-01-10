@@ -145,5 +145,6 @@ export class PreloadScene extends Phaser.Scene {
     private loadDarkWorldAssets(): void {
         this.load.setPath(FilePaths.ASSETS);
         this.load.image("enemy_placeholder", "enemies/placeholder.png");
+        this.load.image("enemy_placeholder_s", "enemies/placeholder_small.png");
     }
 }
