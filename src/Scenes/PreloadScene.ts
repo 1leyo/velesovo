@@ -41,6 +41,8 @@ export class PreloadScene extends Phaser.Scene {
         this.load.setPath(FilePaths.BACKGROUNDS);
 
         this.load.image("background", "main-menu.png");
+        this.load.image("pause_menu_lw", "pause_menu_lw.png");
+        this.load.image("pause_menu_dw", "pause_menu_dw.png");
     }
 
     private loadFonts(): void {
@@ -54,6 +56,7 @@ export class PreloadScene extends Phaser.Scene {
         this.load.setPath(FilePaths.ICONS);
 
         this.load.image("selector", "ornament_wt.png");
+        this.load.image("selector_pause_menu", "ornament_rd.png");
     }
 
     private loadAudio(): void {

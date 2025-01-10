@@ -101,6 +101,7 @@ export class DialogueInteractionSystem {
 
                 if(metCondition && currentInteraction.reward) {
                     this.moveRewardToInventory(currentInteraction.reward);
+                    this.scene.events.emit(GUIEvents.RESET_QUESTDISPLAY_2);
                     this.setDialogueInteractionCompleted(dialogueComponent.dialogueInteractions);
                 }
 

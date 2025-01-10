@@ -10,4 +10,6 @@ export class GUIConstants {
     public static readonly INVENTORY_BUTTON_ORIGIN: { X: number, Y: number } = { X: 495, Y: 226};
     public static readonly QUEST_DISPLAY_POSITION: { X: number, Y: number } = { X: 395, Y: 225};
     public static readonly PICKUPMESSAGE_POSITION: { X: number, Y: number } = { X: 960, Y: 540};
+    public static readonly INFOTEXT_PAUSE_POSITION: { X: number, Y: number } = { X: 1305, Y: 216};
+    public static readonly INFOTEXT_INVENTORY_POSITION: { X: number, Y: number } = { X: 535, Y: 214};
 }

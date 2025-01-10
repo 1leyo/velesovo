@@ -20,16 +20,16 @@ import Graphics = Phaser.GameObjects.Graphics;
 /**
  * Manages the graphical user interface (GUI) elements in the in-game graphical user interface (GUI).
  *
- * The `InGameGUISystemLW` handles visual components such as buttons, messages, and quest displays.
+ * The `InGameGUISystemLW` handles visual components such as buttons, messages, and the quest display.
  * It provides the player with all the necessary information during the game and listens for events,
  * which are induced by him to dynamically update the GUI.
  */
 export class InGameGUISystemLW {
     private entityManager: EntityManager;
     private scene: Phaser.Scene;
-    private playerEntity: Entity;
     private pauseButton: Entity;
     private inventoryButton: Entity;
+    private infoText: Entity;
     private questDisplay: Entity;
     private pickupMessage: Entity;
     private questHelper: QuestHelper;
@@ -59,6 +59,7 @@ export class InGameGUISystemLW {
         this.initializeQuestDisplay();
         this.initializePickupMessage();
         this.initializeQuestHelper();
+        this.initializeInfoText();
         this.registerEvents();
     }
 
@@ -72,7 +73,16 @@ export class InGameGUISystemLW {
      * - `UPDATE_QUESTDISPLAY`: Updates the progress text of the quest display after collecting a collectible so that 
      *    the player knows how many are left to collect (e.g. 0/5 -> 1/5).
      * - `RESET_QUESTDISPLAY`: Resets the quest display to the initial state (empty) to inform the player
-     *    that no quest is currently open.
+     *    that no quest is currently open. This event is used if the npc only requires one type
+     *    of collectible in his quest.
+     * -  `RESET_QUESTDISPLAY_2`: Resets the quest display to the initial state (empty) to inform the player
+     *    that no quest is currently open. This event is used if the npc only requires multiple types 
+     *    of collectibles in his quest.
+     * - `SHOW_INFOTEXT_PAUSE`: To inform the player which key to press to pause the game.
+     * - `HIDE_INFOTEXT_PAUSE`: To hide the info which key to press when he no longer needs the information.
+     * - `PRESSED_PAUSE`: To open the pause menu and pause the game.
+     * - `SHOW_INFOTEXT_INVENTORY`: To inform the player which key to press to open the inventory.
+     * - `HIDE_INFOTEXT_INVENTORY`: To hide the info which key to press when he no longer needs the information.
      */
     private registerEvents(): void {
         this.scene.events.on(GUIEvents.SHOW_PICKUPMESSAGE, (collectibleName: string, imageKey: string) => {
@@ -97,14 +107,36 @@ export class InGameGUISystemLW {
         });
 
         this.scene.events.on(GUIEvents.RESET_QUESTDISPLAY, () => {
-            if(this.amountOfCollectibleTypesInQuest > 1) {
-                if(this.currentCollectibleType == this.amountOfCollectibleTypesInQuest) {
-                    this.resetQuestDisplay();
-                }
-            }
-            else {
+            if(!(this.amountOfCollectibleTypesInQuest > 1)) {
                 this.resetQuestDisplay();
             }
+        });
+
+        this.scene.events.on(GUIEvents.RESET_QUESTDISPLAY_2, () => {
+            if(this.currentCollectibleType + 1 == this.amountOfCollectibleTypesInQuest) {
+                this.resetQuestDisplay();
+            }
+        });
+
+        this.scene.events.on(GUIEvents.SHOW_INFOTEXT_PAUSE, () => {
+            this.updateInfoText("Drücke ESC für Pause", true, GUIConstants.INFOTEXT_PAUSE_POSITION.X, GUIConstants.INFOTEXT_PAUSE_POSITION.Y);
+        });
+
+        this.scene.events.on(GUIEvents.HIDE_INFOTEXT_PAUSE, () => {
+            this.hideInfoText(false);
+        });
+
+        this.scene.events.on(GUIEvents.PRESSED_PAUSE, () => {
+            this.scene.scene.pause();
+            this.scene.scene.launch("PauseMenuLW");
+        });
+
+        this.scene.events.on(GUIEvents.SHOW_INFOTEXT_INVENTORY, () => {
+            this.updateInfoText("Drücke I für Inventar", true, GUIConstants.INFOTEXT_INVENTORY_POSITION.X, GUIConstants.INFOTEXT_INVENTORY_POSITION.Y);
+        });
+
+        this.scene.events.on(GUIEvents.HIDE_INFOTEXT_INVENTORY, () => {
+            this.hideInfoText(false);
         });
     }
 
@@ -119,6 +151,8 @@ export class InGameGUISystemLW {
 
     /**
      * Creates and initializes the pauseButton entity which consists of a GUIImage and position component.
+     * 
+     * @throws {Error} If the pause button could not be created.
      */
     private initializePauseButton(): void {
         const pauseButtonID = this.entityManager.addEntity();
@@ -132,17 +166,28 @@ export class InGameGUISystemLW {
         this.entityManager.addComponent(pauseButtonID, ComponentID.POSITION, positionComponent);
 
         const tempEntity = this.entityManager.getEntity(pauseButtonID);
-        if(!tempEntity) { throw new Error("Error when creating PauseButtonEntity."); }
+        if(!tempEntity) { throw new Error("Error when creating pauseButton Entity."); }
 
         this.pauseButton = tempEntity;
 
-        button.on("pointerdown", () => {
+        if(!this.scene.input.keyboard) { throw new Error("Keyboard input not found or not properly initialized."); }
+        this.scene.input.keyboard.on("keydown-ESC", () => {
             this.scene.events.emit(GUIEvents.PRESSED_PAUSE);
+        });
+
+        guiImageComponent.image.on("pointerover", () => {
+            this.scene.events.emit(GUIEvents.SHOW_INFOTEXT_PAUSE);
+        });
+
+        guiImageComponent.image.on("pointerout", () => {
+            this.scene.events.emit(GUIEvents.HIDE_INFOTEXT_PAUSE);
         });
     }
 
     /**
      * Creates and initializes the inventoryButton entity which consists of a GUIImage and position component.
+     * 
+     * @throws {Error} If the inventory button could not be created.
      */
     private initializeInventoryButton(): void {
         const pauseButtonID = this.entityManager.addEntity();
@@ -156,14 +201,24 @@ export class InGameGUISystemLW {
         this.entityManager.addComponent(pauseButtonID, ComponentID.POSITION, positionComponent);
 
         const tempEntity = this.entityManager.getEntity(pauseButtonID);
-        if(!tempEntity) { throw new Error("Error when creating PauseButtonEntity."); }
+        if(!tempEntity) { throw new Error("Error when creating inventoryButton Entity."); }
 
         this.inventoryButton = tempEntity;
+
+        guiImageComponent.image.on("pointerover", () => {
+            this.scene.events.emit(GUIEvents.SHOW_INFOTEXT_INVENTORY);
+        });
+
+        guiImageComponent.image.on("pointerout", () => {
+            this.scene.events.emit(GUIEvents.HIDE_INFOTEXT_INVENTORY);
+        });
     }
 
     /**
      * Creates and initializes the questDisplay entity which consists of a GUIContainer, position, GUIImage and
      * GUIText component.
+     * 
+     * @throws {Error} If the quest display could not be created.
      */
     private initializeQuestDisplay(): void {
         const questDisplayID = this.entityManager.addEntity();
@@ -181,9 +236,7 @@ export class InGameGUISystemLW {
         this.entityManager.addComponent(questDisplayID, ComponentID.GUI_TEXT, textComponent);
 
         const tempEntity = this.entityManager.getEntity(questDisplayID);
-        if(!tempEntity) {
-            throw new Error("Error when creating QuestDisplayEntity.");
-        }
+        if(!tempEntity) { throw new Error("Error when creating questDisplay Entity."); }
 
         this.questDisplay = tempEntity;
     }
@@ -191,6 +244,8 @@ export class InGameGUISystemLW {
     /**
      * Creates and initializes the pickupMessage entity which consists of a GUIContainer, position, GUIShape, GUIImage,
      * GUIText and visibility component.
+     * 
+     * @throws {Error} If the quest pickup message could not be created.
      */
     private initializePickupMessage(): void {
         const pickupMessageID = this.entityManager.addEntity();
@@ -212,14 +267,35 @@ export class InGameGUISystemLW {
         this.entityManager.addComponent(pickupMessageID, ComponentID.VISIBILITY, visibilityComponent);
 
         const tempEntity = this.entityManager.getEntity(pickupMessageID);
-        if(!tempEntity) {
-            throw new Error("Error when creating pickupMessageEntity.");
-        }
+        if(!tempEntity) { throw new Error("Error when creating pickupMessage Entity."); }
 
         message.setVisible(visibilityComponent.isVisible);
         this.pickupMessage = tempEntity;
     }
 
+    /**
+     * Creates and initializes the infoText entity which consists of a GUIText, position and visibility component.
+     * 
+     * @throws {Error} If the quest info text could not be created.
+     */
+    private initializeInfoText(): void {
+        const hoverTextID = this.entityManager.addEntity();
+
+        const hoverText = this.makeInfoText();
+
+        const textComponent = new GUITextComponent(hoverText);
+        const positionComponent = new PositionComponent(hoverText.x, hoverText.y);
+        const visibilityComponent = new VisibilityComponent(false);
+
+        this.entityManager.addComponent(hoverTextID, ComponentID.GUI_TEXT, textComponent);
+        this.entityManager.addComponent(hoverTextID, ComponentID.POSITION, positionComponent);
+        this.entityManager.addComponent(hoverTextID, ComponentID.VISIBILITY, visibilityComponent);
+
+        const tempEntity = this.entityManager.getEntity(hoverTextID);
+        if(!tempEntity) { throw new Error("Error when creating infoText Entity."); }
+
+        this.infoText = tempEntity;
+    }
 
     private initializeQuestHelper(): void {
         this.questHelper = new QuestHelper(this.entityManager);
@@ -305,7 +381,7 @@ export class InGameGUISystemLW {
         const messageContent = this.scene.add.text(0, 0, "... eingesammelt", {
             fontFamily: "Gurmukhi",
             fontSize: "35px",
-            color: "#000000",
+            color: "#0000000",
         });
         messageContent.setOrigin(0.5);
         messageContent.setName("messageContent");
@@ -323,32 +399,81 @@ export class InGameGUISystemLW {
     }
 
     /**
+     * Creates a Phaser text object.
+     *
+     * @returns {Phaser.GameObjects.Image} The Phaser text object created.
+     */
+    private makeInfoText(): Text {
+        const text = this.scene.add.text(
+            Constants.SPAWN_COORDINATES.X,
+            Constants.SPAWN_COORDINATES.Y,
+            " ", {
+                fontFamily: "Gurmukhi",
+                fontSize: "20px",
+                color: "#ffffff",
+            });
+        text.setAlpha(0);
+        text.setDepth(GUIConstants.GUI_DEPTH);
+        text.setScrollFactor(0);
+        return text;
+    }
+    
+    /**
+     * Updates the text content, position and visibility of the info text as soon as the player hovers 
+     * over the pause button or inventory button.
+     * Moves its position from the original initialization position (spawn point outside the game view)
+     * to the middle of the screen and makes it fully visible.
+     */
+    private updateInfoText(content: string, visible: boolean, positionX: number, positionY: number): void {
+        const infoTextComponent = this.getTextComponentFromInfoTextEntity();
+
+        infoTextComponent.text.setText(`${content}`);
+
+        const infoTextVisibilityComponent = this.getVisibilityComponentFromInfoTextEntity();
+
+        infoTextVisibilityComponent.isVisible = visible;
+        infoTextComponent.text.setVisible(visible);
+        infoTextComponent.text.setAlpha(1);
+
+        const infoTextPositionComponent = this.getPositionComponentFromInfoTextEntity();
+
+        infoTextPositionComponent.x = positionX;
+        infoTextPositionComponent.y = positionY;
+        infoTextComponent.text.setPosition(positionX, positionY);
+    }
+
+    /**
+     * Makes the info text fully invisible as soon as the player no longer hovers over the pause button
+     * or inventory button.
+     */
+    private hideInfoText(visible: boolean): void {
+        const infoTextComponent = this.getTextComponentFromInfoTextEntity();
+        const infoTextVisibilityComponent = this.getVisibilityComponentFromInfoTextEntity();
+
+        infoTextVisibilityComponent.isVisible = visible;
+        infoTextComponent.text.setVisible(visible);
+        infoTextComponent.text.setAlpha(0);
+    }
+
+    /**
      * Updates the position of the pickup message as soon as a collectible has been collected by the player.
      * Moves its position from the original initialization position (spawn point outside the game view)
      * to the middle of the screen.
      */
     private updateMessagePosition(): void {
-        const messagePositionComponent = this.pickupMessage.components.get(
-            ComponentID.POSITION
-        ) as PositionComponent | undefined;
-        if(!messagePositionComponent) { throw new Error("TextPositionComponent cannot be found."); }
-
-        messagePositionComponent.x = GUIConstants.PICKUPMESSAGE_POSITION.X;
-        messagePositionComponent.y = GUIConstants.PICKUPMESSAGE_POSITION.Y;
+        const messagePosition = this.getPositionComponentFromPickupMessageEntity();
+        messagePosition.x = GUIConstants.PICKUPMESSAGE_POSITION.X;
+        messagePosition.y = GUIConstants.PICKUPMESSAGE_POSITION.Y;
 
         const containerComponent = this.getContainerComponentFromPickupMessageEntity();
-        containerComponent.container.setPosition(messagePositionComponent.x, messagePositionComponent.y);
+        containerComponent.container.setPosition(messagePosition.x, messagePosition.y);
     }
 
     /**
      * Updates the content of the pickup message according to the collectible which has been collected by the player.
      */
     private updateMessageContent(collectibleName: string): void {
-        const textComponent = this.pickupMessage.components.get(ComponentID.GUI_TEXT) as GUITextComponent | undefined;
-        if(!textComponent) {
-            throw new Error("TextComponent for PickupMessage not found.");
-        }
-
+        const textComponent = this.getTextComponentFromPickupMessageEntity();
         textComponent.text.setText(`${collectibleName} eingesammelt`);
     }
 
@@ -357,14 +482,9 @@ export class InGameGUISystemLW {
      * which has been collected by the player.
      */
     private updateMessageCollectibleImage(collectibleImageKey: string): void {
-        const collectibleIconComponent = this.pickupMessage.components.get(
-            ComponentID.GUI_IMAGE
-        ) as GUIImageComponent | undefined;
-        if(!collectibleIconComponent) {
-            throw new Error("CollectibleIconComponent for PickupMessage not found.");
-        }
+        const imageComponent = this.getImageComponentFromPickupMessageEntity();
 
-        const collectibleIcon = collectibleIconComponent.image;
+        const collectibleIcon = imageComponent.image;
         collectibleIcon.setTexture(`${collectibleImageKey}`);
         // hier evtl. Skalierungen noch anpassen (über .setScale(xxx)),
         // da manche Collectibles zu groß sind und dann in den Text hinein ragen
@@ -507,7 +627,7 @@ export class InGameGUISystemLW {
     private getImageComponentFromQuestDisplayEntity(): GUIImageComponent {
         const imageComponent = this.questDisplay.components.get(ComponentID.GUI_IMAGE) as GUIImageComponent | undefined;
         if(!imageComponent) {
-            throw new Error("ImageComponent cannot be found.");
+            throw new Error("ImageComponent from questDisplay cannot be found.");
         }
         return imageComponent;
     }
@@ -520,7 +640,7 @@ export class InGameGUISystemLW {
      */
     private getTextComponentFromQuestDisplayEntity(): GUITextComponent {
         const textComponent = this.questDisplay.components.get(ComponentID.GUI_TEXT) as GUITextComponent | undefined;
-        if(!textComponent) { throw new Error("GUIContainerComponent cannot be found."); }
+        if(!textComponent) { throw new Error("GUIContainerComponent from questDisplay cannot be found."); }
         return textComponent;
     }
 
@@ -534,21 +654,96 @@ export class InGameGUISystemLW {
         const visibilityComponent = this.pickupMessage.components.get(
             ComponentID.VISIBILITY
         ) as VisibilityComponent | undefined;
-        if(!visibilityComponent) { throw new Error("VisibilityComponent cannot be found."); }
+        if(!visibilityComponent) { throw new Error("VisibilityComponent from pickupMessage cannot be found."); }
         return visibilityComponent;
+    }
+
+    /**
+     * Retrieves the `PositionComponent` from the pickup message entity.
+     *
+     * @returns {PositionComponent} The `PositionComponent` associated with the pickup message entity.
+     * @throws {Error} If the `PositionComponent` cannot be found.
+     */
+    private getPositionComponentFromPickupMessageEntity(): PositionComponent {
+        const positionComponent = this.pickupMessage.components.get(
+            ComponentID.POSITION) as PositionComponent | undefined;
+        if(!positionComponent) { throw new Error("PositionComponent from pickupMessage cannot be found."); }
+        return positionComponent;
+    }
+
+    /**
+     * Retrieves the `GUITextComponent` from the pickup message entity.
+     *
+     * @returns {GUITextComponent} The `GUITextComponent` associated with the pickup message entity.
+     * @throws {Error} If the `GUITextComponent` cannot be found.
+     */
+    private getTextComponentFromPickupMessageEntity(): GUITextComponent {
+        const textComponent = this.pickupMessage.components.get(ComponentID.GUI_TEXT) as GUITextComponent | undefined;
+        if(!textComponent) { throw new Error("TextComponent from PickupMessage not found."); }
+        return textComponent;
+    }
+
+    /**
+     * Retrieves the `GUIImageComponent` from the pickup message entity.
+     *
+     * @returns {GUIImageComponent} The `GUIImageComponent` associated with the pickup message entity.
+     * @throws {Error} If the `GUIImageComponent` cannot be found.
+     */
+    private getImageComponentFromPickupMessageEntity(): GUIImageComponent {
+        const imageComponent = this.pickupMessage.components.get(
+            ComponentID.GUI_IMAGE) as GUIImageComponent | undefined;
+        if(!imageComponent) { throw new Error("ImageComponent from PickupMessage not found.");}
+        return imageComponent;
     }
 
     /**
      * Retrieves the `GUIContainerComponent` from the pickup message entity.
      *
      * @returns {GUIContainerComponent} The `GUIContainerComponent` associated with the pickup message entity.
-     * @throws {Error} If the `ContainerComponent` cannot be found.
+     * @throws {Error} If the `GUIContainerComponent` cannot be found.
      */
     private getContainerComponentFromPickupMessageEntity(): GUIContainerComponent {
         const containerComponent = this.pickupMessage.components.get(
             ComponentID.GUI_CONTAINER
         ) as GUIContainerComponent | undefined;
-        if(!containerComponent) { throw new Error("GUIContainerComponent cannot be found."); }
+        if(!containerComponent) { throw new Error("GUIContainerComponent from pickupMessage cannot be found."); }
         return containerComponent;
+    }
+
+    /**
+     * Retrieves the `GUITextComponent` from the info text entity.
+     *
+     * @returns {GUITextComponent} The `GUITextComponent` associated with the info text entity.
+     * @throws {Error} If the `GUITextComponent` cannot be found.
+     */
+    private getTextComponentFromInfoTextEntity(): GUITextComponent {
+        const textComponent = this.infoText.components.get(ComponentID.GUI_TEXT) as GUITextComponent | undefined;
+        if(!textComponent) { throw new Error("TextComponent from infoText cannot be found."); }
+        return textComponent;
+    }
+
+    /**
+     * Retrieves the `VisibilityComponent` from the info text entity.
+     *
+     * @returns {VisibilityComponent} The `GUITextComponent` associated with the info text entity.
+     * @throws {Error} If the `VisibilityComponent` cannot be found.
+     */
+    private getVisibilityComponentFromInfoTextEntity(): VisibilityComponent {
+        const visibilityComponent = this.infoText.components.get(
+            ComponentID.VISIBILITY) as VisibilityComponent | undefined;
+        if(!visibilityComponent) { throw new Error("VisibilityComponent from infoText cannot be found"); }
+        return visibilityComponent;
+    }
+
+    /**
+     * Retrieves the `PositionComponent` from the info text entity.
+     *
+     * @returns {PositionComponent} The `PositionComponent` associated with the info text entity.
+     * @throws {Error} If the `PositionComponent` cannot be found.
+     */
+    private getPositionComponentFromInfoTextEntity(): PositionComponent {
+        const positionComponent = this.infoText.components.get(ComponentID.POSITION) as PositionComponent | undefined;
+        if(!positionComponent) { throw new Error("PositionComponent from infoText cannot be found"); }
+        return positionComponent;
     }
 }
