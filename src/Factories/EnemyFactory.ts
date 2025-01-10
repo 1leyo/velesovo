@@ -9,6 +9,7 @@ import { ComponentID } from "../Constants/ComponentID.ts";
 import { Constants } from "../Constants/Constants.ts";
 import { IDComponent } from "../Components/IDComponent.ts";
 import { PositionComponent } from "../Components/PositionComponent.ts";
+import { AttackDamageComponent } from "../Components/AttackDamageComponent.ts";
 
 export class EnemyFactory implements Factory {
     private entityManager: EntityManager;
@@ -62,10 +63,13 @@ export class EnemyFactory implements Factory {
 
                 const positionComponent = new PositionComponent(sprite.x, sprite.y);
 
+                const attackDamageComponent = new AttackDamageComponent(enemy.attackDamage);
+
                 this.entityManager.addComponent(entityID, ComponentID.SPRITE, spriteComponent);
                 this.entityManager.addComponent(entityID, ComponentID.HEALTH, healthComponent);
                 this.entityManager.addComponent(entityID, ComponentID.ID, idComponent);
                 this.entityManager.addComponent(entityID, ComponentID.POSITION, positionComponent);
+                this.entityManager.addComponent(entityID, ComponentID.ATTACK_DAMAGE, attackDamageComponent);
             }
         });
     }
