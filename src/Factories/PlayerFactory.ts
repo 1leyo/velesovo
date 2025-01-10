@@ -37,7 +37,7 @@ export class PlayerFactory implements Factory {
      * The player is instantiated using a predefined sprite and spawn location.
      */
     public create(): void {
-        this.createPlayer("mila_back", Constants.SPAWN_COORDINATES.X, Constants.SPAWN_COORDINATES.Y);
+        this.createPlayer("mila_front", Constants.SPAWN_COORDINATES.X, Constants.SPAWN_COORDINATES.Y);
     }
 
     /**
