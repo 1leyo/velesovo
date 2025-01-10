@@ -4,6 +4,7 @@ import { EntityManager } from "../Entity/EntityManager.ts";
 import { ComponentID } from "../Constants/ComponentID.ts";
 import { IDComponent } from "../Components/IDComponent.ts";
 import { EnemyFactory } from "../Factories/EnemyFactory.ts";
+import { PlayerRenderSystem } from "../Systems/DarkWorld/PlayerRenderSystem.ts";
 
 export class DarkWorldScene extends Phaser.Scene {
     private entityManager: EntityManager;
@@ -19,12 +20,13 @@ export class DarkWorldScene extends Phaser.Scene {
     }
 
     public create(): void {
-        this.make.text({
-            text: `Dark World - Level ${this.levelID}`,
-        });
+        this.make.text({ text: `Dark World - Level ${this.levelID}` });
 
         const enemyFactory = new EnemyFactory(this.entityManager, this);
         enemyFactory.create();
+
+        const playerRenderSystem = new PlayerRenderSystem(this.entityManager, this);
+        playerRenderSystem.create();
     }
 
     private initLevelID(): string {
