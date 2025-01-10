@@ -39,4 +39,5 @@ export enum ComponentID {
     TRIGGER = "Trigger",
     ID = "IDComponent",
     HEALTH = "Health",
+    ATTACK_DAMAGE = "AttackDamage"
 }
