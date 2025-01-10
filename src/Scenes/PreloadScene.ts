@@ -58,6 +58,7 @@ export class PreloadScene extends Phaser.Scene {
 
         this.load.image("selector", "ornament_wt.png");
         this.load.image("selector_pause_menu", "ornament_rd.png");
+        this.load.image("selector_level_menu", "ornament_gr.png");
     }
 
     private loadAudio(): void {
@@ -142,6 +143,7 @@ export class PreloadScene extends Phaser.Scene {
         this.load.image("pause_icon", "pause.png");
         this.load.image("inventory_icon", "inventory.png");
         this.load.image("quest_background", "quest_background.png");
+        this.load.image("home_icon", "home_wt.png");
     }
 
     private loadNPCs(): void {
