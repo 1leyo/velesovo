@@ -3,7 +3,9 @@
     {
       "id": "test_zone",
       "enemies": [
-        "enemy_placeholder"
+        "enemy_placeholder",
+        "enemy_placeholder_s",
+        "enemy_placeholder_s"
       ]
     }
   ]

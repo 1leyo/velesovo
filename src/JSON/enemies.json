@@ -3,6 +3,10 @@
     {
       "key": "enemy_placeholder",
       "maxHealth": 100
+    },
+    {
+      "key": "enemy_placeholder_s",
+      "maxHealth": 50
     }
   ]
 }
