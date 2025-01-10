@@ -73,9 +73,11 @@ export class InGameGUISystemLW {
      * - `UPDATE_QUESTDISPLAY`: Updates the progress text of the quest display after collecting a collectible so that 
      *    the player knows how many are left to collect (e.g. 0/5 -> 1/5).
      * - `RESET_QUESTDISPLAY`: Resets the quest display to the initial state (empty) to inform the player
-     *    that no quest is currently open. This event is used if the npc only requires one type of collectible in his quest.
+     *    that no quest is currently open. This event is used if the npc only requires one type
+     *    of collectible in his quest.
      * -  `RESET_QUESTDISPLAY_2`: Resets the quest display to the initial state (empty) to inform the player
-     *    that no quest is currently open. This event is used if the npc only requires multiple types of collectibles in his quest.
+     *    that no quest is currently open. This event is used if the npc only requires multiple types 
+     *    of collectibles in his quest.
      * - `SHOW_INFOTEXT_PAUSE`: To inform the player which key to press to pause the game.
      * - `HIDE_INFOTEXT_PAUSE`: To hide the info which key to press when he no longer needs the information.
      * - `PRESSED_PAUSE`: To open the pause menu and pause the game.
@@ -111,18 +113,18 @@ export class InGameGUISystemLW {
         });
 
         this.scene.events.on(GUIEvents.RESET_QUESTDISPLAY_2, () => {
-            if (this.currentCollectibleType + 1 == this.amountOfCollectibleTypesInQuest) {
+            if(this.currentCollectibleType + 1 == this.amountOfCollectibleTypesInQuest) {
                 this.resetQuestDisplay();
             }
-        })
+        });
 
         this.scene.events.on(GUIEvents.SHOW_INFOTEXT_PAUSE, () => {
             this.updateInfoText("Drücke ESC für Pause", true, GUIConstants.INFOTEXT_PAUSE_POSITION.X, GUIConstants.INFOTEXT_PAUSE_POSITION.Y);
-        })
+        });
 
         this.scene.events.on(GUIEvents.HIDE_INFOTEXT_PAUSE, () => {
             this.hideInfoText(false);
-        })
+        });
 
         this.scene.events.on(GUIEvents.PRESSED_PAUSE, () => {
             this.scene.scene.pause();
@@ -131,11 +133,11 @@ export class InGameGUISystemLW {
 
         this.scene.events.on(GUIEvents.SHOW_INFOTEXT_INVENTORY, () => {
             this.updateInfoText("Drücke I für Inventar", true, GUIConstants.INFOTEXT_INVENTORY_POSITION.X, GUIConstants.INFOTEXT_INVENTORY_POSITION.Y);
-        })
+        });
 
         this.scene.events.on(GUIEvents.HIDE_INFOTEXT_INVENTORY, () => {
             this.hideInfoText(false);
-        })
+        });
     }
 
     /**
@@ -179,7 +181,7 @@ export class InGameGUISystemLW {
 
         guiImageComponent.image.on("pointerout", () => {
             this.scene.events.emit(GUIEvents.HIDE_INFOTEXT_PAUSE);
-        })
+        });
     }
 
     /**
@@ -209,7 +211,7 @@ export class InGameGUISystemLW {
 
         guiImageComponent.image.on("pointerout", () => {
             this.scene.events.emit(GUIEvents.HIDE_INFOTEXT_INVENTORY);
-        })
+        });
     }
 
     /**
@@ -471,7 +473,7 @@ export class InGameGUISystemLW {
      * Updates the content of the pickup message according to the collectible which has been collected by the player.
      */
     private updateMessageContent(collectibleName: string): void {
-        const textComponent = this.getTextComponentFromPickupMessageEntity()
+        const textComponent = this.getTextComponentFromPickupMessageEntity();
         textComponent.text.setText(`${collectibleName} eingesammelt`);
     }
 
@@ -480,7 +482,7 @@ export class InGameGUISystemLW {
      * which has been collected by the player.
      */
     private updateMessageCollectibleImage(collectibleImageKey: string): void {
-        const imageComponent = this.getImageComponentFromPickupMessageEntity()
+        const imageComponent = this.getImageComponentFromPickupMessageEntity();
 
         const collectibleIcon = imageComponent.image;
         collectibleIcon.setTexture(`${collectibleImageKey}`);
@@ -663,7 +665,8 @@ export class InGameGUISystemLW {
      * @throws {Error} If the `PositionComponent` cannot be found.
      */
     private getPositionComponentFromPickupMessageEntity(): PositionComponent {
-        const positionComponent = this.pickupMessage.components.get(ComponentID.POSITION) as PositionComponent | undefined;
+        const positionComponent = this.pickupMessage.components.get(
+            ComponentID.POSITION) as PositionComponent | undefined;
         if(!positionComponent) { throw new Error("PositionComponent from pickupMessage cannot be found."); }
         return positionComponent;
     }
@@ -687,7 +690,8 @@ export class InGameGUISystemLW {
      * @throws {Error} If the `GUIImageComponent` cannot be found.
      */
     private getImageComponentFromPickupMessageEntity(): GUIImageComponent {
-        const imageComponent = this.pickupMessage.components.get(ComponentID.GUI_IMAGE) as GUIImageComponent | undefined;
+        const imageComponent = this.pickupMessage.components.get(
+            ComponentID.GUI_IMAGE) as GUIImageComponent | undefined;
         if(!imageComponent) { throw new Error("ImageComponent from PickupMessage not found.");}
         return imageComponent;
     }
@@ -725,8 +729,9 @@ export class InGameGUISystemLW {
      * @throws {Error} If the `VisibilityComponent` cannot be found.
      */
     private getVisibilityComponentFromInfoTextEntity(): VisibilityComponent {
-        const visibilityComponent = this.infoText.components.get(ComponentID.VISIBILITY) as VisibilityComponent | undefined;
-        if(!visibilityComponent) { throw new Error("VisibilityComponent from infoText cannot be found") }
+        const visibilityComponent = this.infoText.components.get(
+            ComponentID.VISIBILITY) as VisibilityComponent | undefined;
+        if(!visibilityComponent) { throw new Error("VisibilityComponent from infoText cannot be found"); }
         return visibilityComponent;
     }
 
