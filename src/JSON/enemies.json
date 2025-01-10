@@ -2,11 +2,13 @@
   "enemies": [
     {
       "key": "enemy_placeholder",
-      "maxHealth": 100
+      "maxHealth": 100,
+      "attackDamage": 10
     },
     {
       "key": "enemy_placeholder_s",
-      "maxHealth": 50
+      "maxHealth": 50,
+      "attackDamage": 5
     }
   ]
 }
