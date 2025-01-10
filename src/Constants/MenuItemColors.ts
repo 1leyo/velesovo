@@ -8,5 +8,5 @@ export class MenuItemColors {
     static readonly MAIN_MENU_SCENE: MenuItemColorScheme = new MenuItemColorScheme("#FFFFFF", "#FFFFFF");
     static readonly PAUSE_MENU_LW: MenuItemColorScheme = new MenuItemColorScheme("#849441", "#E36063");
     static readonly PAUSE_MENU_DW: MenuItemColorScheme = new MenuItemColorScheme ("#90B1BC", "#E36063");
-    static readonly LEVEL_MENU_SCENE: MenuItemColorScheme = new MenuItemColorScheme ("#E36063", "#E36063");
+    static readonly LEVEL_MENU_SCENE: MenuItemColorScheme = new MenuItemColorScheme ("#849441", "#849441");
 }
