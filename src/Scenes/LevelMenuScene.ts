@@ -56,7 +56,7 @@ export class LevelMenuScene extends Phaser.Scene {
 
     private makeLeftMenuItemSelector(): void {
         const leftMenuItemSelector = this.entityManager.addEntity();
-        this.entityManager.addComponent(leftMenuItemSelector, ComponentID.ICON, new IconComponent("selector", 60, 45, true));
+        this.entityManager.addComponent(leftMenuItemSelector, ComponentID.ICON, new IconComponent("selector_pause_menu", 60, 45, true));
         this.entityManager.addComponent(leftMenuItemSelector, ComponentID.POSITION, new PositionComponent(315, 773));
     }
 }
