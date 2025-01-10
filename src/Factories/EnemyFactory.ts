@@ -7,6 +7,8 @@ import { HealthComponent } from "../Components/HealthComponent.ts";
 import { SpriteComponent } from "../Components/SpriteComponent.ts";
 import { ComponentID } from "../Constants/ComponentID.ts";
 import { Constants } from "../Constants/Constants.ts";
+import { IDComponent } from "../Components/IDComponent.ts";
+import { PositionComponent } from "../Components/PositionComponent.ts";
 
 export class EnemyFactory implements Factory {
     private entityManager: EntityManager;
@@ -22,8 +24,8 @@ export class EnemyFactory implements Factory {
     public create(): void {
         const enemyTypes = this.getEnemyTypes();
 
-        enemyTypes.forEach((enemyType: string) => {
-            this.makeEnemyEntity(enemyType);
+        enemyTypes.forEach((enemyType: string, index: number) => {
+            this.makeEnemyEntity(enemyType, index);
         });
     }
 
@@ -39,22 +41,31 @@ export class EnemyFactory implements Factory {
         return result;
     }
 
-    private makeEnemyEntity(enemyType: string): void {
+    private makeEnemyEntity(enemyType: string, index: number): void {
         enemyData.enemies.forEach((enemy) => {
             if(enemy.key === enemyType) {
                 const entityID = this.entityManager.addEntity();
 
                 const healthComponent = new HealthComponent(enemy.maxHealth);
 
+                const horizontalOffset = 200 * index;
+
                 const sprite = this.scene.matter.add.sprite(
-                    Constants.DARK_WORLD_ENEMY_COORDINATES.X,
+                    Constants.DARK_WORLD_ENEMY_COORDINATES.X + horizontalOffset,
                     Constants.DARK_WORLD_ENEMY_COORDINATES.Y,
                     enemyType
                 );
+
                 const spriteComponent = new SpriteComponent(sprite);
+
+                const idComponent = new IDComponent(`${index + 1}`);
+
+                const positionComponent = new PositionComponent(sprite.x, sprite.y);
 
                 this.entityManager.addComponent(entityID, ComponentID.SPRITE, spriteComponent);
                 this.entityManager.addComponent(entityID, ComponentID.HEALTH, healthComponent);
+                this.entityManager.addComponent(entityID, ComponentID.ID, idComponent);
+                this.entityManager.addComponent(entityID, ComponentID.POSITION, positionComponent);
             }
         });
     }
