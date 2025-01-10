@@ -40,7 +40,8 @@ export class PreloadScene extends Phaser.Scene {
     private loadBackgrounds(): void {
         this.load.setPath(FilePaths.BACKGROUNDS);
 
-        this.load.image("background", "main-menu.png");
+        this.load.image("background", "main_menu.png");
+        this.load.image("bg_level", "level_menu.png");
         this.load.image("pause_menu_lw", "pause_menu_lw.png");
         this.load.image("pause_menu_dw", "pause_menu_dw.png");
     }
