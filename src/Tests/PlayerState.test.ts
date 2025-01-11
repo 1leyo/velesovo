@@ -10,14 +10,28 @@ describe("Testing: class PlayerState", () => {
         playerState = new PlayerState(mockPosition, mockKey);
     });
 
-    it("Contains correct data after being loaded from JSON", () => {
+    it("Should contains correct position after being loaded from JSON.", () => {
         const json = playerState.toJSONString();
 
         const loadedFromJson = PlayerState.fromJSONString(json);
 
         expect(loadedFromJson.position.x).toBe(mockPosition.x);
         expect(loadedFromJson.position.y).toBe(mockPosition.y);
+    });
+
+    it("Should contain correct assetKey after being loaded from JSON.", () => {
+        const json = playerState.toJSONString();
+
+        const loadedFromJson = PlayerState.fromJSONString(json);
+
         expect(loadedFromJson.assetKey).toBe(mockKey);
+    });
+
+    it("Should be correctly instantiated from JSON.", () => {
+        const json = playerState.toJSONString();
+
+        const loadedFromJson = PlayerState.fromJSONString(json);
+
         expect(loadedFromJson).toBeInstanceOf(PlayerState);
     });
 });
