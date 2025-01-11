@@ -18,17 +18,13 @@ import { InGameGUISystemLW } from "../Systems/InGameGUISystemLW.ts";
 import { TriggerzoneFactory } from "../Factories/TriggerzoneFactory.ts";
 import { TriggerzoneSystem } from "../Systems/TriggerzoneSystem.ts";
 import { SceneSwitchSystem } from "../Systems/SceneSwitchSystem.ts";
-import { PlayerState } from "../StateStorage/PlayerState.ts";
 import { ComponentID } from "../Constants/ComponentID.ts";
-import { SpriteComponent } from "../Components/SpriteComponent.ts";
-import { PositionComponent } from "../Components/PositionComponent.ts";
-import { PlayerStateRestoreHelper } from "../StateStorage/StateRestoreHelper/PlayerStateRestoreHelper.ts";
-import { SceneState } from "../StateStorage/SceneState.ts";
 import { GUIEvents } from "../Constants/GUIEvents.ts";
+import { PositionComponent } from "../Components/PositionComponent.ts";
+import { StateManager } from "../StateStorage/StateManager.ts";
 
 export class LightWorldScene extends Phaser.Scene {
     private entityManager: EntityManager;
-    private state: SceneState | undefined;
 
     private collectibleFactory: CollectibleFactory;
     private playerFactory: PlayerFactory;
@@ -54,10 +50,12 @@ export class LightWorldScene extends Phaser.Scene {
     constructor() { super({ key: "LightWorldScene" }); }
 
     public init(): void {
-        this.loadStateIfAvailable();
-
         this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
             this.events.off(GUIEvents.SHOW_PICKUPMESSAGE);
+
+            const playerPosition = this.getPlayerPosition();
+
+            StateManager.savePlayerPosition(playerPosition.x, playerPosition.y);
         });
     }
 
@@ -71,10 +69,6 @@ export class LightWorldScene extends Phaser.Scene {
         this.collectibleFactory.create();
         this.bgSoundFactory.create();
         this.triggerZoneFactory.create();
-
-        if(this.state) {
-            this.restoreFromSceneState(this.state);
-        }
 
         this.initializeSystems();
 
@@ -130,18 +124,7 @@ export class LightWorldScene extends Phaser.Scene {
         this.sceneSwitchSystem = new SceneSwitchSystem(this);
     }
 
-    public saveState(): void {
-        const sceneState = this.getState();
-        localStorage.setItem("State_LightWorldScene", sceneState.toJSONString());
-    }
-
-    private getState(): SceneState {
-        const playerState = this.getPlayerState();
-
-        return new SceneState(playerState);
-    }
-
-    private getPlayerState(): PlayerState {
+    private getPlayerPosition(): { x: number; y: number } {
         const entities = this.entityManager.getEntitiesWithComponents([
             ComponentID.INPUT,
             ComponentID.POSITION,
@@ -149,41 +132,12 @@ export class LightWorldScene extends Phaser.Scene {
             ComponentID.VELOCITY
         ]);
 
-        if(entities.length !== 1) { throw new Error("Player not initialized or too many."); }
-
         const player = entities[0];
 
-        const positionComponent = player.components.get(ComponentID.POSITION) as PositionComponent | undefined;
-        if(!positionComponent) { throw new Error("PositionComponent is not defined."); }
+        const positionComponent = player.getComponent<PositionComponent>(ComponentID.POSITION);
+        const posX = positionComponent.x;
+        const posY = positionComponent.y;
 
-        const spriteComponent = player.components.get(ComponentID.SPRITE) as SpriteComponent | undefined;
-        if(!spriteComponent) { throw new Error("SpriteComponent is not defined."); }
-
-        const key = spriteComponent.spriteKey;
-        const position = {
-            x: positionComponent.x,
-            y: positionComponent.y
-        };
-
-        return new PlayerState(position, key);
-    }
-
-    private loadStateIfAvailable(): void {
-        const jsonString = localStorage.getItem("State_LightWorldScene");
-
-        if(jsonString) {
-            this.state = SceneState.fromJSONString(jsonString);
-        } else {
-            this.state = undefined;
-        }
-    }
-
-    private restoreFromPlayerState(playerState: PlayerState): void {
-        const helper = new PlayerStateRestoreHelper(this.entityManager);
-        helper.restore(playerState);
-    }
-
-    private restoreFromSceneState(state: SceneState): void {
-        this.restoreFromPlayerState(state.playerState);
+        return { x: posX, y: posY };
     }
 }

@@ -8,6 +8,7 @@ import { PlayerAttackData } from "../../Data/PlayerAttackData.ts";
 import { IDComponent } from "../../Components/IDComponent.ts";
 import { SpriteComponent } from "../../Components/SpriteComponent.ts";
 import Text = Phaser.GameObjects.Text;
+import { StateManager } from "../../StateStorage/StateManager.ts";
 
 export class CombatSystem {
     private entityManager: EntityManager;
@@ -334,8 +335,18 @@ export class CombatSystem {
     }
 
     private sendPlayerToLightWorld(): void {
+        this.offsetPlayerPosition();
+
         this.scene.scene.stop();
         this.scene.scene.start("LightWorldScene");
+    }
+
+    private offsetPlayerPosition(): void {
+        const position = StateManager.loadPlayerPosition();
+
+        console.warn("Player position has been offset. To not re-trigger combat. This will be fixed in the future!");
+
+        StateManager.savePlayerPosition(position.x + 250, position.y);
     }
 
     private deleteEnemies(): void {
