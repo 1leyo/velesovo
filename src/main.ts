@@ -6,6 +6,7 @@ import { MainMenuTestScene } from "./Scenes/MainMenuTestScene.ts";
 import { MainMenuScene } from "./Scenes/MainMenuScene.ts";
 import { PauseMenuLW } from "./Scenes/PauseMenuLW.ts";
 import { PauseMenuDW } from "./Scenes/PauseMenuDW.ts";
+import {LevelMenuScene} from "./Scenes/LevelMenuScene.ts";
 
 const config: Types.Core.GameConfig = {
     type: Phaser.AUTO,
@@ -21,6 +22,7 @@ const config: Types.Core.GameConfig = {
         PreloadScene,
         StartScreenScene,
         MainMenuTestScene,
+        LevelMenuScene,
         LightWorldScene,
         MainMenuScene,
         PauseMenuLW,

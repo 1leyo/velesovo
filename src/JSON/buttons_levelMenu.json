@@ -1,0 +1,19 @@
+{
+  "buttons": [
+    {
+      "name": "button_home",
+      "x": 70,
+      "y": 70,
+      "key": "ESC",
+      "image": "home_icon",
+      "scale":  0.45,
+      "infoText": [
+        {
+          "text": "Drücke ESC",
+          "x": 130,
+          "y": 70
+        }
+      ]
+    }
+  ]
+}

@@ -160,7 +160,10 @@ export class MenuSystem {
         const selectedOption = this.options[this.selectedMenuIndex].component.content;
         switch (selectedOption) {
             case "Level":
-                // Levelübersicht noch zu implementieren
+                this.scene.scene.start("LevelMenuScene");
+                break;
+            case "Level starten":
+                this.scene.scene.start("LightWorldScene");
                 break;
             case "Spiel fortsetzen":
                 this.scene.scene.start("LightWorldScene");

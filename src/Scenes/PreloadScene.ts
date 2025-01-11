@@ -19,6 +19,7 @@ export class PreloadScene extends Phaser.Scene {
         this.loadDialogueGUI();
         this.loadInGameGUI();
         this.loadAnimations();
+        this.loadButtonsJson();
 
         this.load.on("complete", () => {
             this.makeAnimations();
@@ -40,7 +41,8 @@ export class PreloadScene extends Phaser.Scene {
     private loadBackgrounds(): void {
         this.load.setPath(FilePaths.BACKGROUNDS);
 
-        this.load.image("background", "main-menu.png");
+        this.load.image("background", "main_menu.png");
+        this.load.image("bg_level", "level_menu.png");
         this.load.image("pause_menu_lw", "pause_menu_lw.png");
         this.load.image("pause_menu_dw", "pause_menu_dw.png");
     }
@@ -57,6 +59,7 @@ export class PreloadScene extends Phaser.Scene {
 
         this.load.image("selector", "ornament_wt.png");
         this.load.image("selector_pause_menu", "ornament_rd.png");
+        this.load.image("selector_level_menu", "ornament_gr.png");
     }
 
     private loadAudio(): void {
@@ -141,6 +144,7 @@ export class PreloadScene extends Phaser.Scene {
         this.load.image("pause_icon", "pause.png");
         this.load.image("inventory_icon", "inventory.png");
         this.load.image("quest_background", "quest_background.png");
+        this.load.image("home_icon", "home_wt.png");
     }
 
     private loadNPCs(): void {
@@ -153,5 +157,10 @@ export class PreloadScene extends Phaser.Scene {
         this.load.image("npc_witch_closeup", "npc_witch_closeup.png");
         this.load.image("npc_fisher_closeup", "npc_fisher_closeup.png");
         this.load.image("npc_villager_closeup", "npc_villager_closeup.png");
+    }
+
+    private loadButtonsJson(): void {
+        this.load.json("buttons_levelMenu", "../src/JSON/buttons_levelMenu.json");
+        this.load.json("buttons_lightWorldScene", "../src/JSON/buttons_lightWorldScene.json");
     }
 }

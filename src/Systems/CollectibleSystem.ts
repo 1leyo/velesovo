@@ -7,7 +7,7 @@ import { CollectibleComponent } from "../Components/CollectibleComponent.ts";
 import { Constants } from "../Constants/Constants.ts";
 import { InventoryComponent } from "../Components/InventoryComponent.ts";
 import { VisibilityComponent } from "../Components/VisibilityComponent.ts";
-import {SoundEvents} from "../Constants/SoundEvents.ts";
+import { SoundEvents } from "../Constants/SoundEvents.ts";
 import { InventoryHelper } from "../Helper/InventoryHelper.ts";
 import { GUIEvents } from "../Constants/GUIEvents.ts";
 
@@ -22,6 +22,7 @@ export class CollectibleSystem {
     private scene: Phaser.Scene;
     private playerEntity: Entity;
     private inventoryHelper: InventoryHelper;
+
     /**
      * Creates a new instance of the `CollectibleSystem`.
      *
