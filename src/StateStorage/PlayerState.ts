@@ -18,11 +18,13 @@ export class PlayerState {
         };
     }
 
+
     /**
      * Deserializes a JSON object into a PlayerState instance.
-     * @param {object} data The JSON object to deserialize.
+     * @param data The JSON object to deserialize.
      * @returns {PlayerState} A new PlayerState instance.
      */
+    // @ts-expect-error("data: any is allowed here, because it is loaded from local storage.")
     public static fromJSON(data): PlayerState {
         return new PlayerState(data.position, data.assetKey);
     }

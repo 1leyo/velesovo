@@ -19,10 +19,11 @@ export class SceneState {
 
     /**
      * Deserializes a JSON object into a SceneState instance.
-     * @param {object} data The JSON object to deserialize.
+     * @param data The JSON object to deserialize.
      * @returns {SceneState} A new SceneState instance.
      */
-    public static fromJSON(data: any): SceneState {
+    // @ts-expect-error("data: any is allowed here, because it is loaded from local storage.")
+    public static fromJSON(data): SceneState {
         const playerState = PlayerState.fromJSON(data.playerState);
         return new SceneState(playerState);
     }
