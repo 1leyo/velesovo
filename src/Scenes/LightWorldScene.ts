@@ -51,11 +51,16 @@ export class LightWorldScene extends Phaser.Scene {
 
     public init(): void {
         this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
-            this.events.off(GUIEvents.SHOW_PICKUPMESSAGE);
+            this.deactivateEvents();
 
             const playerPosition = this.getPlayerPosition();
-
             StateManager.savePlayerPosition(playerPosition.x, playerPosition.y);
+        });
+    }
+
+    public deactivateEvents(): void {
+        Object.values(GUIEvents).forEach((eventName) => {
+            this.events.off(eventName);
         });
     }
 
