@@ -11,9 +11,9 @@ describe("Testing: class PlayerState", () => {
     });
 
     it("Contains correct data after being loaded from JSON", () => {
-        const json = playerState.toJSON();
+        const json = playerState.toJSONString();
 
-        const loadedFromJson = PlayerState.fromJSON(json);
+        const loadedFromJson = PlayerState.fromJSONString(json);
 
         expect(loadedFromJson.position.x).toBe(mockPosition.x);
         expect(loadedFromJson.position.y).toBe(mockPosition.y);

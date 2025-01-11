@@ -14,11 +14,9 @@ describe("Testing: class SceneState", () => {
     });
 
     it("Contains correct data after being loaded from JSON", () => {
-        const json = sceneState.toJSON();
-        const jsonString = JSON.stringify(json);
+        const jsonString = sceneState.toJSONString();
 
-        const jsonObject = JSON.parse(jsonString);
-        const sceneStateNew = SceneState.fromJSON(jsonObject);
+        const sceneStateNew = SceneState.fromJSONString(jsonString);
 
         expect(sceneStateNew.playerState.position.x).toBe(mockPosition.x);
         expect(sceneStateNew.playerState.position.y).toBe(mockPosition.y);

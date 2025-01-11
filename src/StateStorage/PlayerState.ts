@@ -7,25 +7,12 @@ export class PlayerState {
         this.position = position;
     }
 
-    /**
-     * Serializes the PlayerState to a JSON object.
-     * @returns {object} A JSON representation of the PlayerState.
-     */
-    public toJSON(): object {
-        return {
-            position: this.position,
-            assetKey: this.assetKey,
-        };
+    public toJSONString(): string {
+        return JSON.stringify(this);
     }
 
-
-    /**
-     * Deserializes a JSON object into a PlayerState instance.
-     * @param data The JSON object to deserialize.
-     * @returns {PlayerState} A new PlayerState instance.
-     */
-    // @ts-expect-error("data: any is allowed here, because it is loaded from local storage.")
-    public static fromJSON(data): PlayerState {
+    public static fromJSONString(jsonString: string): PlayerState {
+        const data = JSON.parse(jsonString);
         return new PlayerState(data.position, data.assetKey);
     }
 }

@@ -7,24 +7,14 @@ export class SceneState {
         this.playerState = playerState;
     }
 
-    /**
-     * Serializes the SceneState to a JSON object.
-     * @returns {object} A JSON representation of the SceneState.
-     */
-    public toJSON(): object {
-        return {
-            playerState: this.playerState.toJSON(),
-        };
+    public toJSONString(): string {
+        return JSON.stringify(this);
     }
 
-    /**
-     * Deserializes a JSON object into a SceneState instance.
-     * @param data The JSON object to deserialize.
-     * @returns {SceneState} A new SceneState instance.
-     */
-    // @ts-expect-error("data: any is allowed here, because it is loaded from local storage.")
-    public static fromJSON(data): SceneState {
-        const playerState = PlayerState.fromJSON(data.playerState);
+    public static fromJSONString(jsonString: string): SceneState {
+        const data = JSON.parse(jsonString);
+
+        const playerState = PlayerState.fromJSONString(JSON.stringify(data.playerState));
         return new SceneState(playerState);
     }
 }
