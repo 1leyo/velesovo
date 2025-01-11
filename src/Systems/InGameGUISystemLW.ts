@@ -27,9 +27,7 @@ import Graphics = Phaser.GameObjects.Graphics;
 export class InGameGUISystemLW {
     private entityManager: EntityManager;
     private scene: Phaser.Scene;
-    private pauseButton: Entity;
-    private inventoryButton: Entity;
-    private infoText: Entity;
+
     private questDisplay: Entity;
     private pickupMessage: Entity;
     private questHelper: QuestHelper;
@@ -55,11 +53,9 @@ export class InGameGUISystemLW {
      * Initializes GUI elements like buttons, quest displays, and messages. Sets up required entities.
      */
     public create(): void {
-        this.initializeButtons();
         this.initializeQuestDisplay();
         this.initializePickupMessage();
         this.initializeQuestHelper();
-        this.initializeInfoText();
         this.registerEvents();
     }
 
@@ -78,11 +74,6 @@ export class InGameGUISystemLW {
      * -  `RESET_QUESTDISPLAY_2`: Resets the quest display to the initial state (empty) to inform the player
      *    that no quest is currently open. This event is used if the npc only requires multiple types 
      *    of collectibles in his quest.
-     * - `SHOW_INFOTEXT_PAUSE`: To inform the player which key to press to pause the game.
-     * - `HIDE_INFOTEXT_PAUSE`: To hide the info which key to press when he no longer needs the information.
-     * - `PRESSED_PAUSE`: To open the pause menu and pause the game.
-     * - `SHOW_INFOTEXT_INVENTORY`: To inform the player which key to press to open the inventory.
-     * - `HIDE_INFOTEXT_INVENTORY`: To hide the info which key to press when he no longer needs the information.
      */
     private registerEvents(): void {
         this.scene.events.on(GUIEvents.SHOW_PICKUPMESSAGE, (collectibleName: string, imageKey: string) => {
@@ -116,101 +107,6 @@ export class InGameGUISystemLW {
             if(this.currentCollectibleType + 1 == this.amountOfCollectibleTypesInQuest) {
                 this.resetQuestDisplay();
             }
-        });
-
-        this.scene.events.on(GUIEvents.SHOW_INFOTEXT_PAUSE, () => {
-            this.updateInfoText("Drücke ESC für Pause", true, GUIConstants.INFOTEXT_PAUSE_POSITION.X, GUIConstants.INFOTEXT_PAUSE_POSITION.Y);
-        });
-
-        this.scene.events.on(GUIEvents.HIDE_INFOTEXT_PAUSE, () => {
-            this.hideInfoText(false);
-        });
-
-        this.scene.events.on(GUIEvents.PRESSED_PAUSE, () => {
-            this.scene.scene.pause();
-            this.scene.scene.launch("PauseMenuLW");
-        });
-
-        this.scene.events.on(GUIEvents.SHOW_INFOTEXT_INVENTORY, () => {
-            this.updateInfoText("Drücke I für Inventar", true, GUIConstants.INFOTEXT_INVENTORY_POSITION.X, GUIConstants.INFOTEXT_INVENTORY_POSITION.Y);
-        });
-
-        this.scene.events.on(GUIEvents.HIDE_INFOTEXT_INVENTORY, () => {
-            this.hideInfoText(false);
-        });
-    }
-
-    /**
-     * Initializes button GUI entities, including the pause and inventory buttons.
-     * Those are always visible to the player. 
-     */
-    private initializeButtons(): void {
-        this.initializePauseButton();
-        this.initializeInventoryButton();
-    }
-
-    /**
-     * Creates and initializes the pauseButton entity which consists of a GUIImage and position component.
-     * 
-     * @throws {Error} If the pause button could not be created.
-     */
-    private initializePauseButton(): void {
-        const pauseButtonID = this.entityManager.addEntity();
-
-        const button = this.makeButton(GUIConstants.PAUSE_BUTTON_ORIGIN.X, GUIConstants.PAUSE_BUTTON_ORIGIN.Y, "pause_icon");
-        button.setScale(0.30);
-        const guiImageComponent = new GUIImageComponent(button);
-        const positionComponent = new PositionComponent(button.x, button.y);
-
-        this.entityManager.addComponent(pauseButtonID, ComponentID.GUI_IMAGE, guiImageComponent);
-        this.entityManager.addComponent(pauseButtonID, ComponentID.POSITION, positionComponent);
-
-        const tempEntity = this.entityManager.getEntity(pauseButtonID);
-        if(!tempEntity) { throw new Error("Error when creating pauseButton Entity."); }
-
-        this.pauseButton = tempEntity;
-
-        if(!this.scene.input.keyboard) { throw new Error("Keyboard input not found or not properly initialized."); }
-        this.scene.input.keyboard.on("keydown-ESC", () => {
-            this.scene.events.emit(GUIEvents.PRESSED_PAUSE);
-        });
-
-        guiImageComponent.image.on("pointerover", () => {
-            this.scene.events.emit(GUIEvents.SHOW_INFOTEXT_PAUSE);
-        });
-
-        guiImageComponent.image.on("pointerout", () => {
-            this.scene.events.emit(GUIEvents.HIDE_INFOTEXT_PAUSE);
-        });
-    }
-
-    /**
-     * Creates and initializes the inventoryButton entity which consists of a GUIImage and position component.
-     * 
-     * @throws {Error} If the inventory button could not be created.
-     */
-    private initializeInventoryButton(): void {
-        const pauseButtonID = this.entityManager.addEntity();
-
-        const button = this.makeButton(GUIConstants.INVENTORY_BUTTON_ORIGIN.X, GUIConstants.INVENTORY_BUTTON_ORIGIN.Y, "inventory_icon");
-        button.setScale(0.28);
-        const guiImageComponent = new GUIImageComponent(button);
-        const positionComponent = new PositionComponent(button.x, button.y);
-
-        this.entityManager.addComponent(pauseButtonID, ComponentID.GUI_IMAGE, guiImageComponent);
-        this.entityManager.addComponent(pauseButtonID, ComponentID.POSITION, positionComponent);
-
-        const tempEntity = this.entityManager.getEntity(pauseButtonID);
-        if(!tempEntity) { throw new Error("Error when creating inventoryButton Entity."); }
-
-        this.inventoryButton = tempEntity;
-
-        guiImageComponent.image.on("pointerover", () => {
-            this.scene.events.emit(GUIEvents.SHOW_INFOTEXT_INVENTORY);
-        });
-
-        guiImageComponent.image.on("pointerout", () => {
-            this.scene.events.emit(GUIEvents.HIDE_INFOTEXT_INVENTORY);
         });
     }
 
@@ -273,45 +169,8 @@ export class InGameGUISystemLW {
         this.pickupMessage = tempEntity;
     }
 
-    /**
-     * Creates and initializes the infoText entity which consists of a GUIText, position and visibility component.
-     * 
-     * @throws {Error} If the quest info text could not be created.
-     */
-    private initializeInfoText(): void {
-        const hoverTextID = this.entityManager.addEntity();
-
-        const hoverText = this.makeInfoText();
-
-        const textComponent = new GUITextComponent(hoverText);
-        const positionComponent = new PositionComponent(hoverText.x, hoverText.y);
-        const visibilityComponent = new VisibilityComponent(false);
-
-        this.entityManager.addComponent(hoverTextID, ComponentID.GUI_TEXT, textComponent);
-        this.entityManager.addComponent(hoverTextID, ComponentID.POSITION, positionComponent);
-        this.entityManager.addComponent(hoverTextID, ComponentID.VISIBILITY, visibilityComponent);
-
-        const tempEntity = this.entityManager.getEntity(hoverTextID);
-        if(!tempEntity) { throw new Error("Error when creating infoText Entity."); }
-
-        this.infoText = tempEntity;
-    }
-
     private initializeQuestHelper(): void {
         this.questHelper = new QuestHelper(this.entityManager);
-    }
-
-    /**
-     * Creates a Phaser image object which acts as a button by setting it interactive.
-     *
-     * @returns {Phaser.GameObjects.Image} The Phaser image object created.
-     */
-    private makeButton(originX: number, originY: number, imageKey: string): Image {
-        const button = this.scene.add.image(originX, originY, imageKey);
-        button.setScrollFactor(0);
-        button.setDepth(GUIConstants.GUI_DEPTH);
-        button.setInteractive();
-        return button;
     }
 
     /**
@@ -396,63 +255,6 @@ export class InGameGUISystemLW {
         container.setScrollFactor(0);
 
         return container;
-    }
-
-    /**
-     * Creates a Phaser text object.
-     *
-     * @returns {Phaser.GameObjects.Image} The Phaser text object created.
-     */
-    private makeInfoText(): Text {
-        const text = this.scene.add.text(
-            Constants.SPAWN_COORDINATES.X,
-            Constants.SPAWN_COORDINATES.Y,
-            " ", {
-                fontFamily: "Gurmukhi",
-                fontSize: "20px",
-                color: "#ffffff",
-            });
-        text.setAlpha(0);
-        text.setDepth(GUIConstants.GUI_DEPTH);
-        text.setScrollFactor(0);
-        return text;
-    }
-    
-    /**
-     * Updates the text content, position and visibility of the info text as soon as the player hovers 
-     * over the pause button or inventory button.
-     * Moves its position from the original initialization position (spawn point outside the game view)
-     * to the middle of the screen and makes it fully visible.
-     */
-    private updateInfoText(content: string, visible: boolean, positionX: number, positionY: number): void {
-        const infoTextComponent = this.getTextComponentFromInfoTextEntity();
-
-        infoTextComponent.text.setText(`${content}`);
-
-        const infoTextVisibilityComponent = this.getVisibilityComponentFromInfoTextEntity();
-
-        infoTextVisibilityComponent.isVisible = visible;
-        infoTextComponent.text.setVisible(visible);
-        infoTextComponent.text.setAlpha(1);
-
-        const infoTextPositionComponent = this.getPositionComponentFromInfoTextEntity();
-
-        infoTextPositionComponent.x = positionX;
-        infoTextPositionComponent.y = positionY;
-        infoTextComponent.text.setPosition(positionX, positionY);
-    }
-
-    /**
-     * Makes the info text fully invisible as soon as the player no longer hovers over the pause button
-     * or inventory button.
-     */
-    private hideInfoText(visible: boolean): void {
-        const infoTextComponent = this.getTextComponentFromInfoTextEntity();
-        const infoTextVisibilityComponent = this.getVisibilityComponentFromInfoTextEntity();
-
-        infoTextVisibilityComponent.isVisible = visible;
-        infoTextComponent.text.setVisible(visible);
-        infoTextComponent.text.setAlpha(0);
     }
 
     /**
@@ -708,42 +510,5 @@ export class InGameGUISystemLW {
         ) as GUIContainerComponent | undefined;
         if(!containerComponent) { throw new Error("GUIContainerComponent from pickupMessage cannot be found."); }
         return containerComponent;
-    }
-
-    /**
-     * Retrieves the `GUITextComponent` from the info text entity.
-     *
-     * @returns {GUITextComponent} The `GUITextComponent` associated with the info text entity.
-     * @throws {Error} If the `GUITextComponent` cannot be found.
-     */
-    private getTextComponentFromInfoTextEntity(): GUITextComponent {
-        const textComponent = this.infoText.components.get(ComponentID.GUI_TEXT) as GUITextComponent | undefined;
-        if(!textComponent) { throw new Error("TextComponent from infoText cannot be found."); }
-        return textComponent;
-    }
-
-    /**
-     * Retrieves the `VisibilityComponent` from the info text entity.
-     *
-     * @returns {VisibilityComponent} The `GUITextComponent` associated with the info text entity.
-     * @throws {Error} If the `VisibilityComponent` cannot be found.
-     */
-    private getVisibilityComponentFromInfoTextEntity(): VisibilityComponent {
-        const visibilityComponent = this.infoText.components.get(
-            ComponentID.VISIBILITY) as VisibilityComponent | undefined;
-        if(!visibilityComponent) { throw new Error("VisibilityComponent from infoText cannot be found"); }
-        return visibilityComponent;
-    }
-
-    /**
-     * Retrieves the `PositionComponent` from the info text entity.
-     *
-     * @returns {PositionComponent} The `PositionComponent` associated with the info text entity.
-     * @throws {Error} If the `PositionComponent` cannot be found.
-     */
-    private getPositionComponentFromInfoTextEntity(): PositionComponent {
-        const positionComponent = this.infoText.components.get(ComponentID.POSITION) as PositionComponent | undefined;
-        if(!positionComponent) { throw new Error("PositionComponent from infoText cannot be found"); }
-        return positionComponent;
     }
 }
