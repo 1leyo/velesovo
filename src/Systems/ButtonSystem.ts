@@ -5,7 +5,6 @@ import { GUIEvents } from "../Constants/GUIEvents.ts";
 import { GUITextComponent } from "../Components/GUITextComponent.ts";
 import { IDComponent } from "../Components/IDComponent.ts";
 import { ActionKeyComponent } from "../Components/ActionKeyComponent.ts";
-import {PositionComponent} from "../Components/PositionComponent.ts";
 
 /**
  * A system that creates a button with its functionality.
