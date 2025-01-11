@@ -15,6 +15,8 @@ import { DialogueGUISystem } from "../Systems/DialogueGUISystem.ts";
 import { IsometricMapFactory } from "../Factories/IsometricMapFactory.ts";
 import { BgSoundFactory } from "../Factories/BgSoundFactory.ts";
 import { InGameGUISystemLW } from "../Systems/InGameGUISystemLW.ts";
+import { ButtonFactory } from "../Factories/ButtonFactory.ts";
+import { ButtonSystem } from "../Systems/ButtonSystem.ts";
 
 export class LightWorldScene extends Phaser.Scene {
     private entityManager: EntityManager;
@@ -24,6 +26,7 @@ export class LightWorldScene extends Phaser.Scene {
     private npcFactory: NPCFactory;
     private mapFactory: IsometricMapFactory;
     private bgSoundFactory: BgSoundFactory;
+    private buttonFactory: ButtonFactory;
 
     private tilemapRenderSystem: TilemapRenderSystem;
     private tilemapCollisionSystem: TilemapCollisionSystem;
@@ -36,6 +39,7 @@ export class LightWorldScene extends Phaser.Scene {
     private dialogueGUISystem: DialogueGUISystem;
     private fxSoundManager: FxSoundSystem;
     private inGameGUISystemLW: InGameGUISystemLW;
+    private buttonSystem: ButtonSystem;
 
     constructor() { super({ key: "LightWorldScene" }); }
 
@@ -49,6 +53,7 @@ export class LightWorldScene extends Phaser.Scene {
         this.npcFactory.create();
         this.collectibleFactory.create();
         this.bgSoundFactory.create();
+        this.buttonFactory.create();
 
         this.initializeSystems();
 
@@ -60,6 +65,7 @@ export class LightWorldScene extends Phaser.Scene {
         this.fxSoundManager.create();
         this.dialogueGUISystem.create();
         this.inGameGUISystemLW.create();
+        this.buttonSystem.create();
     }
 
     public update(): void {
@@ -80,6 +86,7 @@ export class LightWorldScene extends Phaser.Scene {
         this.collectibleFactory = new CollectibleFactory(this.entityManager, this);
         this.mapFactory = new IsometricMapFactory(this.entityManager, this);
         this.bgSoundFactory = new BgSoundFactory(this.entityManager);
+        this.buttonFactory = new ButtonFactory(this.entityManager, this, "buttons_lightWorldScene");
     }
 
     private initializeSystems(): void {
@@ -96,5 +103,6 @@ export class LightWorldScene extends Phaser.Scene {
 
         this.dialogueGUISystem = new DialogueGUISystem(this.entityManager, this);
         this.inGameGUISystemLW = new InGameGUISystemLW(this.entityManager, this);
+        this.buttonSystem = new ButtonSystem(this.entityManager, this);
     }
 }
