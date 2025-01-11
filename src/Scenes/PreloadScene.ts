@@ -67,6 +67,7 @@ export class PreloadScene extends Phaser.Scene {
 
         this.load.audio("snd_StartMenu", "bgSnd_StartMenu.mp3");
         this.load.audio("snd_LightWorld", "bgSnd_LightWorld.mp3");
+        this.load.audio("snd_DarkWorld", "bgSnd_DarkWorld.mp3");
         this.load.audio("snd_Selection", "fxSnd_selection.wav");
         this.load.audio("snd_Steps", "fxSnd_steps.wav");
         this.load.audio("snd_Dialogue", "fxSnd_dialogue.wav");
