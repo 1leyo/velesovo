@@ -17,6 +17,7 @@ import { BgSoundFactory } from "../Factories/BgSoundFactory.ts";
 import { InGameGUISystemLW } from "../Systems/InGameGUISystemLW.ts";
 import { ButtonFactory } from "../Factories/ButtonFactory.ts";
 import { ButtonSystem } from "../Systems/ButtonSystem.ts";
+import { SoundEvents } from "../Constants/SoundEvents.ts";
 
 export class LightWorldScene extends Phaser.Scene {
     private entityManager: EntityManager;
@@ -66,6 +67,8 @@ export class LightWorldScene extends Phaser.Scene {
         this.dialogueGUISystem.create();
         this.inGameGUISystemLW.create();
         this.buttonSystem.create();
+
+        this.events.emit(SoundEvents.BG_PLAY);
     }
 
     public update(): void {
@@ -85,7 +88,7 @@ export class LightWorldScene extends Phaser.Scene {
         this.npcFactory = new NPCFactory(this.entityManager, this);
         this.collectibleFactory = new CollectibleFactory(this.entityManager, this);
         this.mapFactory = new IsometricMapFactory(this.entityManager, this);
-        this.bgSoundFactory = new BgSoundFactory(this.entityManager);
+        this.bgSoundFactory = new BgSoundFactory(this.entityManager, "snd_LightWorld");
         this.buttonFactory = new ButtonFactory(this.entityManager, this, "buttons_lightWorldScene");
     }
 
@@ -97,8 +100,8 @@ export class LightWorldScene extends Phaser.Scene {
         this.cameraSystem = new CameraSystem(this.entityManager, this.cameras.main);
         this.dialogueInteractionSystem = new DialogueInteractionSystem(this.entityManager, this);
         this.collectibleSystem = new CollectibleSystem(this.entityManager, this);
-        this.bgSoundSystem = new BgSoundSystem(this.entityManager, this);
 
+        this.bgSoundSystem = new BgSoundSystem(this.entityManager, this);
         this.fxSoundManager = new FxSoundSystem(this);
 
         this.dialogueGUISystem = new DialogueGUISystem(this.entityManager, this);
