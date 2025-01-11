@@ -24,6 +24,7 @@ import { SpriteComponent } from "../Components/SpriteComponent.ts";
 import { PositionComponent } from "../Components/PositionComponent.ts";
 import { PlayerStateRestoreHelper } from "../StateStorage/StateRestoreHelper/PlayerStateRestoreHelper.ts";
 import { SceneState } from "../StateStorage/SceneState.ts";
+import { GUIEvents } from "../Constants/GUIEvents.ts";
 
 export class LightWorldScene extends Phaser.Scene {
     private entityManager: EntityManager;
@@ -54,6 +55,10 @@ export class LightWorldScene extends Phaser.Scene {
 
     public init(): void {
         this.loadStateIfAvailable();
+
+        this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
+            this.events.off(GUIEvents.SHOW_PICKUPMESSAGE);
+        });
     }
 
     public create(): void {
