@@ -18,4 +18,11 @@ export class Entity {
         this.id = id;
         this.components = new Map<ComponentID, Component>();
     }
+
+    public getComponent<T extends Component>(id: ComponentID): T {
+        const component = this.components.get(id) as T | undefined;
+        if(!component) { throw new Error("Component unavailable."); }
+
+        return component;
+    }
 }
