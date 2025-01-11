@@ -49,6 +49,22 @@ describe("Testing: class InventoryHelper", () => {
         inventoryHelper = new InventoryHelper(inventoryComponent);
     });
 
+    it("Should correctly generate a string array for the set inventory", () => {
+        const entityID1 = addEntityWithSprite();
+        const entity1 = entityManager.getEntity(entityID1)!;
+
+        const entityID2 = addEntityWithSprite();
+        const entity2 = entityManager.getEntity(entityID2)!;
+
+        inventoryComponent.inventory.set(entityID1, entity1);
+        inventoryComponent.inventory.set(entityID2, entity2);
+
+        const result = inventoryHelper.toStringArray();
+
+        expect(result.length).toBe(2);
+        expect(result).toStrictEqual(["collectible_mushroom", "collectible_mushroom"]);
+    });
+
     it("Should return right count of collectible entities", () => {
         const entityID1 = addEntityWithSprite();
         const entity1 = entityManager.getEntity(entityID1)!;
