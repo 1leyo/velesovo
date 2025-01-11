@@ -127,8 +127,7 @@ export class LightWorldScene extends Phaser.Scene {
 
     public saveState(): void {
         const sceneState = this.getState();
-
-        localStorage.setItem("State_LightWorldScene", JSON.stringify(sceneState));
+        localStorage.setItem("State_LightWorldScene", sceneState.toJSONString());
     }
 
     private getState(): SceneState {
@@ -168,7 +167,7 @@ export class LightWorldScene extends Phaser.Scene {
         const jsonString = localStorage.getItem("State_LightWorldScene");
 
         if(jsonString) {
-            this.state = SceneState.fromJSON(JSON.parse(jsonString));
+            this.state = SceneState.fromJSONString(jsonString);
         } else {
             this.state = undefined;
         }
