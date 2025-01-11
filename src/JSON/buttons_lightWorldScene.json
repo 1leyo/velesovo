@@ -1,0 +1,34 @@
+{
+  "buttons": [
+    {
+      "name": "button_pause",
+      "x": 1553,
+      "y": 226,
+      "key": "ESC",
+      "image": "pause_icon",
+      "scale":  0.30,
+      "infoText": [
+        {
+          "text": "Drücke ESC für Pause",
+          "x": 1305,
+          "y": 216
+        }
+      ]
+    },
+    {
+      "name": "button_inventory",
+      "x": 495,
+      "y": 226,
+      "key": "I",
+      "image": "inventory_icon",
+      "scale":  0.28,
+      "infoText": [
+        {
+          "text": "Drücke I für Inventar",
+          "x": 535,
+          "y": 216
+        }
+      ]
+    }
+  ]
+}

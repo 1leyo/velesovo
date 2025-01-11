@@ -19,6 +19,7 @@ export class PreloadScene extends Phaser.Scene {
         this.loadDialogueGUI();
         this.loadInGameGUI();
         this.loadAnimations();
+        this.loadButtonsJson();
 
         this.load.on("complete", () => {
             this.makeAnimations();
@@ -156,5 +157,10 @@ export class PreloadScene extends Phaser.Scene {
         this.load.image("npc_witch_closeup", "npc_witch_closeup.png");
         this.load.image("npc_fisher_closeup", "npc_fisher_closeup.png");
         this.load.image("npc_villager_closeup", "npc_villager_closeup.png");
+    }
+
+    private loadButtonsJson(): void {
+        this.load.json("buttons_levelMenu", "../src/JSON/buttons_levelMenu.json");
+        this.load.json("buttons_lightWorldScene", "../src/JSON/buttons_lightWorldScene.json");
     }
 }
