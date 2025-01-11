@@ -26,15 +26,10 @@ export class PauseMenuLW extends Phaser.Scene {
         this.entityManager = new EntityManager(); 
 
         this.makeBackground();
-
         this.makeMenuTitle();
-
         this.makeMenuOptions();
-
         this.makeLeftMenuItemSelector();
-
         this.makeRightMenuItemSelector();
-
         this.makeSound();
 
         this.menuSystem = new MenuSystem(this.entityManager, this, MenuItemColors.PAUSE_MENU_LW);
