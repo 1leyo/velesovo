@@ -322,6 +322,7 @@ export class CombatSystem {
         this.resetPlayerHealth();
 
         // Give rewards to player if necessary.
+        this.deleteEnemies();
 
         this.sendPlayerToLightWorld();
         this.scene.events.emit(CombatEvents.COMBAT_STOP);
@@ -337,5 +338,11 @@ export class CombatSystem {
     private sendPlayerToLightWorld(): void {
         this.scene.scene.stop();
         this.scene.scene.start("LightWorldScene");
+    }
+
+    private deleteEnemies(): void {
+        this.enemies.forEach((enemy) => {
+            this.entityManager.removeEntity(enemy);
+        });
     }
 }
