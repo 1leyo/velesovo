@@ -125,7 +125,19 @@ export class LightWorldScene extends Phaser.Scene {
         this.sceneSwitchSystem = new SceneSwitchSystem(this);
     }
 
-    public getPlayerState(): PlayerState {
+    public saveState(): void {
+        const sceneState = this.getState();
+
+        localStorage.setItem("State_LightWorldScene", JSON.stringify(sceneState));
+    }
+
+    private getState(): SceneState {
+        const playerState = this.getPlayerState();
+
+        return new SceneState(playerState);
+    }
+
+    private getPlayerState(): PlayerState {
         const entities = this.entityManager.getEntitiesWithComponents([
             ComponentID.INPUT,
             ComponentID.POSITION,
