@@ -18,9 +18,16 @@ import { InGameGUISystemLW } from "../Systems/InGameGUISystemLW.ts";
 import { TriggerzoneFactory } from "../Factories/TriggerzoneFactory.ts";
 import { TriggerzoneSystem } from "../Systems/TriggerzoneSystem.ts";
 import { SceneSwitchSystem } from "../Systems/SceneSwitchSystem.ts";
+import { PlayerState } from "../StateStorage/PlayerState.ts";
+import { ComponentID } from "../Constants/ComponentID.ts";
+import { SpriteComponent } from "../Components/SpriteComponent.ts";
+import { PositionComponent } from "../Components/PositionComponent.ts";
+import { PlayerStateRestoreHelper } from "../StateStorage/StateRestoreHelper/PlayerStateRestoreHelper.ts";
+import { SceneState } from "../StateStorage/SceneState.ts";
 
 export class LightWorldScene extends Phaser.Scene {
     private entityManager: EntityManager;
+    private state: SceneState | undefined;
 
     private collectibleFactory: CollectibleFactory;
     private playerFactory: PlayerFactory;
@@ -45,9 +52,12 @@ export class LightWorldScene extends Phaser.Scene {
 
     constructor() { super({ key: "LightWorldScene" }); }
 
+    public init(): void {
+        this.loadStateIfAvailable();
+    }
+
     public create(): void {
         this.entityManager = new EntityManager();
-
         this.initializeFactories();
 
         this.playerFactory.create();
@@ -56,6 +66,10 @@ export class LightWorldScene extends Phaser.Scene {
         this.collectibleFactory.create();
         this.bgSoundFactory.create();
         this.triggerZoneFactory.create();
+
+        if(this.state) {
+            this.restoreFromSceneState(this.state);
+        }
 
         this.initializeSystems();
 
@@ -109,5 +123,51 @@ export class LightWorldScene extends Phaser.Scene {
         this.inGameGUISystemLW = new InGameGUISystemLW(this.entityManager, this);
         this.triggerzoneSystem = new TriggerzoneSystem(this.entityManager, this);
         this.sceneSwitchSystem = new SceneSwitchSystem(this);
+    }
+
+    public getPlayerState(): PlayerState {
+        const entities = this.entityManager.getEntitiesWithComponents([
+            ComponentID.INPUT,
+            ComponentID.POSITION,
+            ComponentID.SPRITE,
+            ComponentID.VELOCITY
+        ]);
+
+        if(entities.length !== 1) { throw new Error("Player not initialized or too many."); }
+
+        const player = entities[0];
+
+        const positionComponent = player.components.get(ComponentID.POSITION) as PositionComponent | undefined;
+        if(!positionComponent) { throw new Error("PositionComponent is not defined."); }
+
+        const spriteComponent = player.components.get(ComponentID.SPRITE) as SpriteComponent | undefined;
+        if(!spriteComponent) { throw new Error("SpriteComponent is not defined."); }
+
+        const key = spriteComponent.spriteKey;
+        const position = {
+            x: positionComponent.x,
+            y: positionComponent.y
+        };
+
+        return new PlayerState(position, key);
+    }
+
+    private loadStateIfAvailable(): void {
+        const jsonString = localStorage.getItem("State_LightWorldScene");
+
+        if(jsonString) {
+            this.state = SceneState.fromJSON(JSON.parse(jsonString));
+        } else {
+            this.state = undefined;
+        }
+    }
+
+    private restoreFromPlayerState(playerState: PlayerState): void {
+        const helper = new PlayerStateRestoreHelper(this.entityManager);
+        helper.restore(playerState);
+    }
+
+    private restoreFromSceneState(state: SceneState): void {
+        this.restoreFromPlayerState(state.playerState);
     }
 }
