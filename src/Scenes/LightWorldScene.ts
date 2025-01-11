@@ -15,7 +15,6 @@ import { DialogueGUISystem } from "../Systems/DialogueGUISystem.ts";
 import { IsometricMapFactory } from "../Factories/IsometricMapFactory.ts";
 import { BgSoundFactory } from "../Factories/BgSoundFactory.ts";
 import { InGameGUISystemLW } from "../Systems/InGameGUISystemLW.ts";
-import { SoundEventFactory } from "../Factories/SoundEventFactory.ts";
 import { TriggerzoneFactory } from "../Factories/TriggerzoneFactory.ts";
 import { TriggerzoneSystem } from "../Systems/TriggerzoneSystem.ts";
 import { SceneSwitchSystem } from "../Systems/SceneSwitchSystem.ts";
@@ -28,7 +27,6 @@ export class LightWorldScene extends Phaser.Scene {
     private npcFactory: NPCFactory;
     private mapFactory: IsometricMapFactory;
     private bgSoundFactory: BgSoundFactory;
-    private soundEventFactory: SoundEventFactory;
     private triggerZoneFactory: TriggerzoneFactory;
 
     private tilemapRenderSystem: TilemapRenderSystem;
@@ -57,9 +55,7 @@ export class LightWorldScene extends Phaser.Scene {
         this.npcFactory.create();
         this.collectibleFactory.create();
         this.bgSoundFactory.create();
-        this.soundEventFactory.create();
         this.triggerZoneFactory.create();
-        this.sceneSwitchSystem.create();
 
         this.initializeSystems();
 
@@ -72,6 +68,7 @@ export class LightWorldScene extends Phaser.Scene {
         this.dialogueGUISystem.create();
         this.inGameGUISystemLW.create();
         this.triggerzoneSystem.create();
+        this.sceneSwitchSystem.create();
     }
 
     public update(): void {
@@ -92,7 +89,6 @@ export class LightWorldScene extends Phaser.Scene {
         this.collectibleFactory = new CollectibleFactory(this.entityManager, this);
         this.mapFactory = new IsometricMapFactory(this.entityManager, this);
         this.bgSoundFactory = new BgSoundFactory(this.entityManager);
-        this.soundEventFactory = new SoundEventFactory(this.entityManager);
         this.triggerZoneFactory = new TriggerzoneFactory(this.entityManager, this);
     }
 
@@ -108,7 +104,7 @@ export class LightWorldScene extends Phaser.Scene {
 
         this.fxSoundManager = new FxSoundSystem(this);
 
-        this.fxSoundManager = new FxSoundSystem(this.entityManager, this);
+        this.fxSoundManager = new FxSoundSystem(this);
         this.dialogueGUISystem = new DialogueGUISystem(this.entityManager, this);
         this.inGameGUISystemLW = new InGameGUISystemLW(this.entityManager, this);
         this.triggerzoneSystem = new TriggerzoneSystem(this.entityManager, this);

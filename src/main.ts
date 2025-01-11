@@ -26,7 +26,6 @@ const config: Types.Core.GameConfig = {
         MainMenuScene,
         PauseMenuLW,
         PauseMenuDW,
-        MainMenuScene,
         DarkWorldScene
     ],
     physics: {
