@@ -17,7 +17,7 @@ export class BgSoundFactory implements Factory {
     private makeBgSoundEntity(): string {
         const entityID = this.entityManager.addEntity();
 
-        this.entityManager.addComponent(entityID, ComponentID.BGSOUND, new BgSoundComponent("snd_LightWorld"));
+        this.entityManager.addComponent(entityID, ComponentID.BG_SOUND, new BgSoundComponent("snd_LightWorld"));
 
         return entityID;
     }

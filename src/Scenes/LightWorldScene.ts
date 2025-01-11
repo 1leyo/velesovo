@@ -14,6 +14,7 @@ import { FxSoundSystem } from "../Systems/FxSoundSystem.ts";
 import { DialogueGUISystem } from "../Systems/DialogueGUISystem.ts";
 import { IsometricMapFactory } from "../Factories/IsometricMapFactory.ts";
 import { BgSoundFactory } from "../Factories/BgSoundFactory.ts";
+import { InGameGUISystemLW } from "../Systems/InGameGUISystemLW.ts";
 import { SoundEventFactory } from "../Factories/SoundEventFactory.ts";
 import { TriggerzoneFactory } from "../Factories/TriggerzoneFactory.ts";
 import { TriggerzoneSystem } from "../Systems/TriggerzoneSystem.ts";
@@ -40,6 +41,7 @@ export class LightWorldScene extends Phaser.Scene {
     private bgSoundSystem: BgSoundSystem;
     private dialogueGUISystem: DialogueGUISystem;
     private fxSoundManager: FxSoundSystem;
+    private inGameGUISystemLW: InGameGUISystemLW;
     private triggerzoneSystem: TriggerzoneSystem;
     private sceneSwitchSystem: SceneSwitchSystem;
 
@@ -47,17 +49,19 @@ export class LightWorldScene extends Phaser.Scene {
 
     public create(): void {
         this.entityManager = new EntityManager();
-        this.initializeFactories();
-        this.initializeSystems();
 
-        this.mapFactory.create();
+        this.initializeFactories();
+
         this.playerFactory.create();
+        this.mapFactory.create();
         this.npcFactory.create();
         this.collectibleFactory.create();
         this.bgSoundFactory.create();
         this.soundEventFactory.create();
         this.triggerZoneFactory.create();
         this.sceneSwitchSystem.create();
+
+        this.initializeSystems();
 
         this.dialogueInteractionSystem.create();
         this.tilemapRenderSystem.create();
@@ -66,6 +70,7 @@ export class LightWorldScene extends Phaser.Scene {
         this.bgSoundSystem.create();
         this.fxSoundManager.create();
         this.dialogueGUISystem.create();
+        this.inGameGUISystemLW.create();
         this.triggerzoneSystem.create();
     }
 
@@ -94,14 +99,18 @@ export class LightWorldScene extends Phaser.Scene {
     private initializeSystems(): void {
         this.tilemapRenderSystem = new TilemapRenderSystem(this.entityManager);
         this.tilemapCollisionSystem = new TilemapCollisionSystem(this.entityManager);
-        this.playerMovementSystem = new PlayerMovementSystem(this.entityManager);
+        this.playerMovementSystem = new PlayerMovementSystem(this.entityManager, this);
         this.playerAnimationSystem = new PlayerAnimationSystem(this.entityManager);
         this.cameraSystem = new CameraSystem(this.entityManager, this.cameras.main);
         this.dialogueInteractionSystem = new DialogueInteractionSystem(this.entityManager, this);
         this.collectibleSystem = new CollectibleSystem(this.entityManager, this);
         this.bgSoundSystem = new BgSoundSystem(this.entityManager, this);
+
+        this.fxSoundManager = new FxSoundSystem(this);
+
         this.fxSoundManager = new FxSoundSystem(this.entityManager, this);
         this.dialogueGUISystem = new DialogueGUISystem(this.entityManager, this);
+        this.inGameGUISystemLW = new InGameGUISystemLW(this.entityManager, this);
         this.triggerzoneSystem = new TriggerzoneSystem(this.entityManager, this);
         this.sceneSwitchSystem = new SceneSwitchSystem(this);
     }

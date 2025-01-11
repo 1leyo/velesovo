@@ -9,4 +9,5 @@ export class FilePaths {
     public static readonly ICONS: string = "assets/icons";
     public static readonly FONTS: string = "assets/fonts";
     public static readonly BACKGROUNDS: string = "assets/backgrounds";
+    public static readonly GUI_INGAME: string = "assets/gui_inGame";
 }

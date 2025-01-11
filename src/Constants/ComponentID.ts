@@ -23,7 +23,7 @@ export enum ComponentID {
     TILEMAP = "Tilemap",
     TILESET = "Tileset",
     VELOCITY = "Velocity",
-    BGSOUND = "BgSound",
+    BG_SOUND = "BgSound",
     COLLECTIBLE = "Collectible",
     INVENTORY = "Inventory",
     COLLECTIBLE_TYPE = "CollectibleType",
@@ -31,7 +31,6 @@ export enum ComponentID {
     MENUITEM = "MenuItem",
     BGIMAGE = "BgImage",
     ICON = "Icon",
-    EVENT = "Event",
     DIALOGUE = "Dialogue",
     GUI_TEXT = "GUIText",
     IMAGE = "Image",
@@ -39,5 +38,8 @@ export enum ComponentID {
     TRIGGER = "Trigger",
     ID = "IDComponent",
     HEALTH = "Health",
-    ATTACK_DAMAGE = "AttackDamage"
+    ATTACK_DAMAGE = "AttackDamage",
+    GUI_CONTAINER = "GUIContainer",
+    GUI_IMAGE = "GUIImage",
+    GUI_SHAPE = "GUIShape"
 }

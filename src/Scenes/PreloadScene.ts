@@ -8,10 +8,7 @@ export class PreloadScene extends Phaser.Scene {
     }
 
     public preload(): void {
-        this.preloadText = this.make.text({
-            text: "Preload"
-        });
-
+        this.loadPreloadText();
         this.loadBackgrounds();
         this.loadFonts();
         this.loadIcons();
@@ -20,6 +17,7 @@ export class PreloadScene extends Phaser.Scene {
         this.loadNPCs();
         this.loadCollectibles();
         this.loadDialogueGUI();
+        this.loadInGameGUI();
         this.loadAnimations();
 
         this.loadDarkWorldAssets();
@@ -30,16 +28,23 @@ export class PreloadScene extends Phaser.Scene {
     }
 
     public create(): void {
-        this.preloadText.setText("Press enter to start");
+        this.scene.start("StartScreenScene");
+    }
 
-        if(!this.input.keyboard) { throw new Error("Keyboard input not found or not properly initialized."); }
-        this.input.keyboard.on("keydown-ENTER", () => this.scene.start("MainMenuScene"));
+    private loadPreloadText(): void {
+        this.preloadText = this.add.text(960, 1000, "Magic is loading...", {
+            fontFamily: "serif",
+            fontSize: "45px",
+            color: "#ffffff"
+        }).setOrigin(0.5, 0.5);
     }
 
     private loadBackgrounds(): void {
         this.load.setPath(FilePaths.BACKGROUNDS);
 
         this.load.image("background", "main-menu.png");
+        this.load.image("pause_menu_lw", "pause_menu_lw.png");
+        this.load.image("pause_menu_dw", "pause_menu_dw.png");
     }
 
     private loadFonts(): void {
@@ -53,6 +58,7 @@ export class PreloadScene extends Phaser.Scene {
         this.load.setPath(FilePaths.ICONS);
 
         this.load.image("selector", "ornament_wt.png");
+        this.load.image("selector_pause_menu", "ornament_rd.png");
     }
 
     private loadAudio(): void {
@@ -62,6 +68,8 @@ export class PreloadScene extends Phaser.Scene {
         this.load.audio("snd_LightWorld", "bgSnd_LightWorld.mp3");
         this.load.audio("snd_Selection", "fxSnd_selection.wav");
         this.load.audio("snd_Steps", "fxSnd_steps.wav");
+        this.load.audio("snd_Dialogue", "fxSnd_dialogue.wav");
+        this.load.audio("snd_Collectible", "fxSnd_collect.wav");
     }
 
     private loadIsometricMap(): void {
@@ -128,6 +136,13 @@ export class PreloadScene extends Phaser.Scene {
         this.load.setPath(FilePaths.GUI_DIALOGUE);
         this.load.image("dialogue_background_dark", "dialogue_background_dark.png");
         this.load.image("dialogue_background_light", "dialogue_background_light.png");
+    }
+
+    private loadInGameGUI(): void {
+        this.load.setPath(FilePaths.GUI_INGAME);
+        this.load.image("pause_icon", "pause.png");
+        this.load.image("inventory_icon", "inventory.png");
+        this.load.image("quest_background", "quest_background.png");
     }
 
     private loadNPCs(): void {
