@@ -116,9 +116,18 @@ export class EntityManager {
     /**
      * Removes an entity by its unique ID.
      *
-     * @param entityID - The unique ID of the entity to remove.
+     * @param {string} entityID - The unique ID of the entity to remove.
      */
-    public removeEntity(entityID: string): void {
+    public removeEntityByID(entityID: string): void {
         this.entities.delete(entityID);
+    }
+
+    /**
+     * Removes an entity from the EntityManager.
+     *
+     * @param {Entity} entity - The entity to be removed.
+     */
+    public removeEntity(entity: Entity): void {
+        this.entities.delete(entity.id);
     }
 }
