@@ -170,7 +170,6 @@ export class CombatSystem {
 
     private handleAttackOption(): void {
         this.startCombat();
-        console.log("Angriff gewählt...");
 
         const attackDamageComponent = this.player.components.get(
             ComponentID.ATTACK_DAMAGE
@@ -186,7 +185,6 @@ export class CombatSystem {
 
     private handlePotionOption(): void {
         this.startCombat();
-        console.log("Trank nehmen");
         this.logHealth();
     }
 
@@ -256,7 +254,7 @@ export class CombatSystem {
             this.gameOver = true;
             this.stopCombat();
         }
-        console.log("Done evaluating combat!");
+        console.log("Done: Evaluating combat!");
 
         /*
         console.log(`enemies alive: ${this.enemiesAlive} --- playerAlive: ${this.playerAlive}`);
