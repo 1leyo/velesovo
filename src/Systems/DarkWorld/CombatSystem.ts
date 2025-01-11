@@ -336,6 +336,6 @@ export class CombatSystem {
 
     private sendPlayerToLightWorld(): void {
         this.scene.scene.stop();
-        this.scene.scene.resume("LightWorldScene");
+        this.scene.scene.start("LightWorldScene");
     }
 }

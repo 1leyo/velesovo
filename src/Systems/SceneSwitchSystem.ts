@@ -10,7 +10,7 @@ export class SceneSwitchSystem {
 
     public create(): void {
         this.lightWorldScene.events.on(CombatEvents.COMBAT_START, (data: CombatStartEventData) => {
-            this.lightWorldScene.scene.pause();
+            this.lightWorldScene.scene.stop();
 
             this.lightWorldScene.scene.start("DarkWorldScene", data);
         });
