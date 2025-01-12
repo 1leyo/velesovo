@@ -17,6 +17,7 @@ import { Quest } from "../Data/Quest.ts";
 import { CollectibleData } from "../Data/CollectibleData.ts";
 import Image = Phaser.GameObjects.Image;
 import { QuestComponent } from "../Components/QuestComponent.ts";
+import { ActionPromptComponent } from "../Components/ActionPromptComponent.ts";
 
 /**
  * Factory class for creating NPC entities in the game.
@@ -74,6 +75,7 @@ export class NPCFactory implements Factory {
         this.entityManager.addComponent(entityID, ComponentID.DIALOGUE, new DialogueInteractionComponent(interactions));
         this.entityManager.addComponent(entityID, ComponentID.IMAGE, new ImageComponent(image));
         this.entityManager.addComponent(entityID, ComponentID.QUEST, new QuestComponent(quests));
+        this.entityManager.addComponent(entityID, ComponentID.ACTION_PROMPT, new ActionPromptComponent("actionPrompt", sprite.x, sprite.y, 60));
 
         return entityID;
     }
