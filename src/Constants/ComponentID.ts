@@ -39,5 +39,6 @@ export enum ComponentID {
     GUI_IMAGE = "GUIImage",
     GUI_SHAPE = "GUIShape",
     ID = "IDComponent",
-    ACTION_KEY = "ActionKey"
+    ACTION_KEY = "ActionKey",
+    ACTION_PROMPT = "ActionPrompt "
 }
