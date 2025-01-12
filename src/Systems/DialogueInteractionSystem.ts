@@ -186,6 +186,8 @@ export class DialogueInteractionSystem {
             this.entityManager.addComponent(rewardEntityID, ComponentID.VISIBILITY, visibilityComponent);
 
             inventoryComponent.inventory.set(rewardEntityID, entity);
+
+            this.scene.events.emit(GUIEvents.ADD_REWARD_TO_INVENTORY, spriteComponent.spriteKey);
         }
     }
 
