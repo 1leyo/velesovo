@@ -7,6 +7,7 @@ import { CollectibleType } from "../Constants/CollectibleType.ts";
 import { CollectibleTypeComponent } from "../Components/CollectibleTypeComponent.ts";
 import { VisibilityComponent } from "../Components/VisibilityComponent.ts";
 import { Factory } from "./Factory.ts";
+import {ActionPromptComponent} from "../Components/ActionPromptComponent.ts";
 
 /**
  * Factory class for creating collectible entities in the game.
@@ -91,6 +92,8 @@ export class CollectibleFactory implements Factory {
         this.entityManager.addComponent(entityID, ComponentID.VISIBILITY, new VisibilityComponent(isVisible));
         this.entityManager.addComponent(entityID, ComponentID.SPRITE, new SpriteComponent(sprite));
         this.entityManager.addComponent(entityID, ComponentID.COLLECTIBLE, new CollectibleComponent(false));
+        const visibleHeight = sprite.height * sprite.scaleY;
+        this.entityManager.addComponent(entityID, ComponentID.ACTION_PROMPT, new ActionPromptComponent("actionPrompt", sprite.x, sprite.y, visibleHeight*1.25));
     }
 
     /**
