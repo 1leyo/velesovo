@@ -13,6 +13,8 @@ export class DarkWorldScene extends Phaser.Scene {
     private triggerZoneEntity: Entity;
     private levelID: string;
 
+    private combatSystem: CombatSystem;
+
     constructor() { super({ key: "DarkWorldScene" }); }
 
     public init(data: CombatStartEventData): void {
@@ -33,8 +35,12 @@ export class DarkWorldScene extends Phaser.Scene {
         const enemyInformationRenderSystem = new EnemyInformationRenderSystem(this.entityManager, this);
         enemyInformationRenderSystem.create();
 
-        const combatSystem = new CombatSystem(this.entityManager, this);
-        combatSystem.create();
+        this.combatSystem = new CombatSystem(this.entityManager, this);
+        this.combatSystem.create();
+    }
+
+    public update(): void {
+        this.combatSystem.update();
     }
 
     private initLevelID(): string {

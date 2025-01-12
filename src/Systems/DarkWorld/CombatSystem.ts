@@ -7,8 +7,10 @@ import { CombatEvents } from "../../Constants/CombatEvents.ts";
 import { PlayerAttackData } from "../../Data/PlayerAttackData.ts";
 import { IDComponent } from "../../Components/IDComponent.ts";
 import { SpriteComponent } from "../../Components/SpriteComponent.ts";
-import Text = Phaser.GameObjects.Text;
 import { StateManager } from "../../StateStorage/StateManager.ts";
+import { Combat } from "../../Constants/Combat.ts";
+import { InputComponent } from "../../Components/InputComponent.ts";
+import Text = Phaser.GameObjects.Text;
 
 export class CombatSystem {
     private entityManager: EntityManager;
@@ -27,6 +29,9 @@ export class CombatSystem {
 
     private selectedEnemy: string;
 
+    private reactionKeyVisible: boolean;
+    private reactionKeyHit: boolean;
+
     constructor(entityManager: EntityManager, scene: Phaser.Scene) {
         this.entityManager = entityManager;
         this.scene = scene;
@@ -35,6 +40,9 @@ export class CombatSystem {
         this.enemiesAlive = true;
         this.combatRunning = false;
         this.gameOver = !this.playerAlive && !this.enemiesAlive;
+
+        this.reactionKeyVisible = false;
+        this.reactionKeyHit = false;
 
         this.selectedEnemy = "1";
     }
@@ -70,15 +78,27 @@ export class CombatSystem {
         });
 
         this.scene.events.on(CombatEvents.ROUND_START, () => {
-            //TODO: Buttons wieder aktivieren
             this.setButtonState(true);
         });
+
+        this.scene.events.on(CombatEvents.TRIGGER_REACTION_KEY, () => {
+            this.onTriggerReactionKey();
+        });
+
+        this.scene.events.on(CombatEvents.REACTION_KEY_DONE, (multiplier: number) => {
+            this.onReactionKeyDone(multiplier);
+        });
+    }
+
+    public update(): void {
+        if(this.reactionKeyVisible) {
+            this.handleReactionInput();
+        }
     }
 
     /*
     TODO:
         - Trank Button implementieren (inkl. deaktivierung für die Runde, wenn benutzt)
-        - Zurück in die helle Welt wenn GameOver
      */
 
     private initializePlayerEntity(): void {
@@ -172,15 +192,53 @@ export class CombatSystem {
     private handleAttackOption(): void {
         this.startCombat();
 
-        const attackDamageComponent = this.player.components.get(
-            ComponentID.ATTACK_DAMAGE
-        ) as AttackDamageComponent | undefined;
-        if(!attackDamageComponent) { throw new Error("AttackDamageComponent not found"); }
+        this.scene.events.emit(CombatEvents.TRIGGER_REACTION_KEY);
+    }
 
-        //TODO: Auswahl abhandeln
+    private onTriggerReactionKey(): void {
+        let multiplierValue = 1;
+        const text = this.showReactionKey();
+
+        this.scene.time.delayedCall(1000, () => {
+            if(this.reactionKeyHit) {
+                multiplierValue = Combat.DAMAGE_MULTIPLIER;
+                console.log("Multiplier lol!");
+            }
+
+            this.scene.events.emit(CombatEvents.REACTION_KEY_DONE, multiplierValue);
+            this.hideReactionKey(text);
+        });
+    }
+
+    private hideReactionKey(text: Text): void {
+        text.destroy();
+
+        this.reactionKeyHit = false;
+        this.reactionKeyVisible = false;
+    }
+
+    private showReactionKey(): Text {
+        const letter = "E";
+
+        const textStyle = {
+            font: "48px Arial",
+            fill: "#770000",
+            stroke: "#ffffff",
+            strokeThickness: 6,
+        };
+
+        const x = this.scene.cameras.main.width / 2;
+        const y = this.scene.cameras.main.height / 2;
+
+        this.reactionKeyVisible = true;
+        return this.scene.add.text(x, y, letter, textStyle).setOrigin(0.5);
+    }
+
+    private onReactionKeyDone(multiplier: number): void {
+        const attackDamageComponent = this.player.getComponent<AttackDamageComponent>(ComponentID.ATTACK_DAMAGE);
         const id = this.getEntityIDbyAttackNumber(this.selectedEnemy);
 
-        const attackData = new PlayerAttackData(attackDamageComponent.attackDamage, id);
+        const attackData = new PlayerAttackData(attackDamageComponent.attackDamage, id, multiplier);
         this.scene.events.emit(CombatEvents.PLAYER_ATTACKS, attackData);
     }
 
@@ -228,10 +286,10 @@ export class CombatSystem {
     private executePlayerAttack(data: PlayerAttackData): void {
         const enemy = this.entityManager.getEntity(data.attackedEnemyID)!;
 
-        const healthComponent = enemy.components.get(ComponentID.HEALTH) as HealthComponent | undefined;
-        if(!healthComponent) { throw new Error("No HealthComponent found."); }
+        const enemyHealthComponent = enemy.components.get(ComponentID.HEALTH) as HealthComponent | undefined;
+        if(!enemyHealthComponent) { throw new Error("No HealthComponent found."); }
 
-        healthComponent.currentHealth -= data.attackDamage;
+        enemyHealthComponent.currentHealth -= data.attackDamage;
     }
 
     private executeEnemyAttack(attackDamage: number): void {
@@ -353,5 +411,19 @@ export class CombatSystem {
         this.enemies.forEach((enemy) => {
             this.entityManager.removeEntity(enemy);
         });
+    }
+
+    private handleReactionInput(): void {
+        const inputComponent = this.player.getComponent<InputComponent>(ComponentID.INPUT);
+        const eKey = inputComponent.keys["E"];
+
+        if(this.scene.input.keyboard) {
+            this.scene.input.keyboard.addKey(eKey);
+        }
+
+        if(!Phaser.Input.Keyboard.JustDown(eKey)) { return; }
+
+        console.log("Key hit!");
+        this.reactionKeyHit = true;
     }
 }
