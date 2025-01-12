@@ -18,6 +18,7 @@ import { InGameGUISystemLW } from "../Systems/InGameGUISystemLW.ts";
 import { ButtonFactory } from "../Factories/ButtonFactory.ts";
 import { ButtonSystem } from "../Systems/ButtonSystem.ts";
 import { SoundEvents } from "../Constants/SoundEvents.ts";
+import { GUIEvents } from "../Constants/GUIEvents.ts";
 
 export class LightWorldScene extends Phaser.Scene {
     private entityManager: EntityManager;
@@ -43,6 +44,12 @@ export class LightWorldScene extends Phaser.Scene {
     private buttonSystem: ButtonSystem;
 
     constructor() { super({ key: "LightWorldScene" }); }
+
+    public init(): void {
+        this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
+            this.deactivateEvents();
+        });
+    }
 
     public create(): void {
         this.entityManager = new EntityManager();
@@ -107,5 +114,11 @@ export class LightWorldScene extends Phaser.Scene {
         this.dialogueGUISystem = new DialogueGUISystem(this.entityManager, this);
         this.inGameGUISystemLW = new InGameGUISystemLW(this.entityManager, this);
         this.buttonSystem = new ButtonSystem(this.entityManager, this);
+    }
+
+    public deactivateEvents(): void {
+        Object.values(GUIEvents).forEach((eventName) => {
+            this.events.off(eventName);
+        });
     }
 }
