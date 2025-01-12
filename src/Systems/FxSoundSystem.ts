@@ -17,18 +17,21 @@ export class FxSoundSystem {
             });
         });
 
-        const stepsSound: Phaser.Sound.BaseSound = this.scene.sound.add("snd_Steps", {
-            volume: 1,
-            loop: true,
-            rate: 1.5
-        });
-
         this.scene.events.on(SoundEvents.STEPS, () => {
-            stepsSound.play();
+            if(!this.scene.sound.get("snd_Steps")) {
+                const stepsSound = this.scene.sound.add("snd_Steps", {
+                    volume: 1,
+                    loop: true,
+                    rate: 1.5
+                });
+                stepsSound.play();
+            }
         });
 
         this.scene.events.on(SoundEvents.STEPS_STOP, () => {
-            stepsSound.stop();
+            const sound = this.scene.sound.get("snd_Steps");
+            sound.stop();
+            sound.destroy();
         });
 
         this.scene.events.on(SoundEvents.COLLECT_COLLECTIBLE, () => {
