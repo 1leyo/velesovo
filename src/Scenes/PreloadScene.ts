@@ -1,5 +1,5 @@
 import { FilePaths } from "../Constants/FilePaths.ts";
-import { StateManager } from "../State/StateManager.ts";
+import { StateManager } from "../StateStorage/StateManager.ts";
 
 export class PreloadScene extends Phaser.Scene {
     private preloadText: Phaser.GameObjects.Text;

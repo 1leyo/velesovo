@@ -8,7 +8,7 @@ import { ComponentID } from "../Constants/ComponentID.ts";
 import Key = Phaser.Input.Keyboard.Key;
 import { InventoryComponent } from "../Components/InventoryComponent.ts";
 import { Factory } from "./Factory.ts";
-import { StateManager } from "../State/StateManager.ts";
+import { StateManager } from "../StateStorage/StateManager.ts";
 
 /**
  * Factory class for creating player entities in the game.
