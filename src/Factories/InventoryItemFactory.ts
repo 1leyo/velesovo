@@ -6,7 +6,6 @@ import { GUIImageComponent } from "../Components/GUIImageComponent.ts";
 import { GUIContainerComponent } from "../Components/GUIContainerComponent.ts";
 import { GUITextComponent } from "../Components/GUITextComponent.ts";
 import { PositionComponent } from "../Components/PositionComponent.ts";
-// import { VisibilityComponent } from "../Components/VisibilityComponent.ts";
 import { IDComponent } from "../Components/IDComponent.ts";
 import inventoryItems from "../JSON/inventoryItems.json";
 import Image = Phaser.GameObjects.Image;
@@ -22,7 +21,6 @@ export class InventoryItemFactory implements Factory {
      *
      * @param {EntityManager} entityManager - The entity manager responsible for managing game entities and components.
      * @param {Scene} scene - The Phaser scene where button entities will be created.
-     * @param {string} buttons - The name of the  json file that should be used.
      */
     constructor(entityManager: EntityManager, scene: Phaser.Scene) {
         this.entityManager = entityManager;
@@ -51,6 +49,7 @@ export class InventoryItemFactory implements Factory {
 
     private makeItemContainer(containerPositionX: number, containerPositionY: number): Container {
         const itemContainer = this.scene.add.container(containerPositionX, containerPositionY);
+        itemContainer.setDepth(GUIConstants.GUI_DEPTH + 1);
 
         return itemContainer;
     }
@@ -88,14 +87,12 @@ export class InventoryItemFactory implements Factory {
         const positionComponent = new PositionComponent(container.x, container.y);
         const guiImageComponent = new GUIImageComponent(inventoryItemImage);
         const guiTextComponent = new GUITextComponent(amountInInventory);
-        // const visibilityComponent = new VisibilityComponent(false); kann evtl entfernt werden, da es sowieso eine separate szene ist, die nicht immer sichtbar ist sondern nur geswitched wird, wenn Spieler I drückt. Vllt. reichts dann auch nur aus, wenn Position immer außerhalb Sichtfeld gesetzt wird
 
         this.entityManager.addComponent(inventoryItemID, ComponentID.ID, idComponent);
         this.entityManager.addComponent(inventoryItemID, ComponentID.GUI_CONTAINER, guiContainerComponent);
         this.entityManager.addComponent(inventoryItemID, ComponentID.POSITION, positionComponent);
         this.entityManager.addComponent(inventoryItemID, ComponentID.GUI_IMAGE, guiImageComponent);
         this.entityManager.addComponent(inventoryItemID, ComponentID.GUI_TEXT, guiTextComponent);
-        // this.entityManager.addComponent(inventoryItemID, ComponentID.VISIBILITY, visibilityComponent);
 
         const tempEntity = this.entityManager.getEntity(inventoryItemID);
         if(!tempEntity) { throw new Error("Error when creating inventoryItem Entity."); }
