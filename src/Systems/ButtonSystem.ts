@@ -97,7 +97,7 @@ export class ButtonSystem {
                     break;
                 case "button_inventory":
                     this.scene.scene.pause();
-                    this.scene.scene.launch("...");
+                    this.scene.scene.launch("InventoryScene");
                     break;
                 case "button_back":
                     this.scene.scene.resume("LightWorldScene");
