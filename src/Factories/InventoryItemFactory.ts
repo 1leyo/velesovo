@@ -8,6 +8,7 @@ import { GUITextComponent } from "../Components/GUITextComponent.ts";
 import { PositionComponent } from "../Components/PositionComponent.ts";
 // import { VisibilityComponent } from "../Components/VisibilityComponent.ts";
 import { IDComponent } from "../Components/IDComponent.ts";
+import inventoryItems from "../JSON/inventoryItems.json";
 import Image = Phaser.GameObjects.Image;
 import Container = Phaser.GameObjects.Container;
 import Text = Phaser.GameObjects.Text;
@@ -16,23 +17,19 @@ export class InventoryItemFactory implements Factory {
     private entityManager: EntityManager;
     private scene: Phaser.Scene;
 
-    private inventoryItems: string;
-
     /**
-     * Creates an instance of the ButtonFactory.
+     * Creates an instance of the InventoryItemFactory.
      *
      * @param {EntityManager} entityManager - The entity manager responsible for managing game entities and components.
      * @param {Scene} scene - The Phaser scene where button entities will be created.
      * @param {string} buttons - The name of the  json file that should be used.
      */
-    constructor(entityManager: EntityManager, scene: Phaser.Scene, inventoryItems: string) {
+    constructor(entityManager: EntityManager, scene: Phaser.Scene) {
         this.entityManager = entityManager;
         this.scene = scene;
-        this.inventoryItems = inventoryItems;
     }
 
     public create(): void {
-        const inventoryItems = this.scene.cache.json.get(this.inventoryItems);
         inventoryItems.inventoryItems.forEach(inventoryItem => {
             const inventoryItemContainer = this.makeItemContainer(
                 inventoryItem.containerPositionX, inventoryItem.containerPositionY);
@@ -48,7 +45,7 @@ export class InventoryItemFactory implements Factory {
 
             // eigenartig hier ist, dass return Wert in Methode makeInventoryItemsEntity, aber dieser nie genutzt wird (an Button System orientiert)
             this.makeInventoryItemEntity(
-                inventoryItem.name, inventoryItem.inventoryItemContainer, inventoryItem.image, inventoryItem.text);
+                inventoryItem.name, inventoryItemContainer, image, text);
         });
     }
 
