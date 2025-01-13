@@ -1,11 +1,23 @@
 import { Constants } from "../Constants/Constants.ts";
 
 export class StateManager {
-    public static initializeDefaults(): void {
+    private static instance: StateManager;
+
+    private constructor() { }
+
+    public static getInstance(): StateManager {
+        if(!StateManager.instance) {
+            return new StateManager();
+        } else {
+            return StateManager.instance;
+        }
+    }
+
+    public initializeDefaults(): void {
         this.initializePlayerPositionDefault();
     }
 
-    private static initializePlayerPositionDefault(): void {
+    private initializePlayerPositionDefault(): void {
         const storageContent = localStorage.getItem("State_Player_Position");
 
         if(storageContent === null) {
@@ -16,7 +28,7 @@ export class StateManager {
         }
     }
 
-    public static savePlayerPosition(x: number, y: number): void {
+    public savePlayerPosition(x: number, y: number): void {
         const position: {x: number, y: number } = { x, y };
 
         const jsonString: string = JSON.stringify(position);
@@ -24,7 +36,7 @@ export class StateManager {
         localStorage.setItem("State_Player_Position", jsonString);
     };
 
-    public static loadPlayerPosition(): { x: number, y: number } {
+    public loadPlayerPosition(): { x: number, y: number } {
         let position: { x: number, y: number } | undefined = undefined;
         const data = localStorage.getItem("State_Player_Position");
 

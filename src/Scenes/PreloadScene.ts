@@ -9,7 +9,8 @@ export class PreloadScene extends Phaser.Scene {
     }
 
     public preload(): void {
-        StateManager.initializeDefaults();
+        const stateManager = StateManager.getInstance();
+        stateManager.initializeDefaults();
 
         this.loadPreloadText();
         this.loadBackgrounds();

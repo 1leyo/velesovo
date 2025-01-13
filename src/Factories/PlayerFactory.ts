@@ -37,7 +37,7 @@ export class PlayerFactory implements Factory {
      * The player is instantiated using a predefined sprite and spawn location.
      */
     public create(): void {
-        const position = StateManager.loadPlayerPosition();
+        const position = StateManager.getInstance().loadPlayerPosition();
         this.createPlayer("mila_back", position.x, position.y);
     }
 
