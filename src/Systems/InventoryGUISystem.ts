@@ -7,35 +7,41 @@ import { ActionKeyComponent } from "../Components/ActionKeyComponent.ts";
 import { IDComponent } from "../Components/IDComponent.ts";
 import { InventoryComponent } from "../Components/InventoryComponent.ts";
 import { PositionComponent } from "../Components/PositionComponent.ts";
+import { InputComponent } from "../Components/InputComponent.ts";
 import { InventoryRenderData } from "../Data/InventoryRenderData.ts";
 import inventoryItemPositions from "../JSON/inventoryItem_positions.json"
 import { InventoryHelper } from "../Helper/InventoryHelper.ts";
 import { GUIEvents } from "../Constants/GUIEvents.ts";
 import { GUIContainerComponent } from "../Components/GUIContainerComponent.ts";
 import { GUITextComponent } from "../Components/GUITextComponent.ts";
+import { GUIConstants } from "../Constants/GUIConstants.ts";
 
 export class InventoryGUISystem {
     private entityManager: EntityManager;
     private scene: Phaser.Scene;
 
+    private entityManagerLW: EntityManager;
+
     private playerEntity: Entity;
     private inventoryHelper: InventoryHelper;
 
     private background: Entity;
-    private availableCollectibles: Map<string, Entity>;
-    private itemsInInventory: InventoryRenderData[];
+    private availableCollectibles: Map<string, Entity> = new Map();
+    private itemsInInventory: InventoryRenderData[] = [];
 
-    constructor(entityManager: EntityManager, scene: Phaser.Scene) {
+    constructor(entityManager: EntityManager, entityManagerLW: EntityManager, scene: Phaser.Scene) {
         this.entityManager = entityManager;
+        this.entityManagerLW = entityManagerLW;
         this.scene = scene;
     }
 
     public create(): void {
         this.initializePlayerEntityReference();
         this.initializeInventoryHelper();
-        this.initializeInventoryFrame();
         this.initializeAvailableCollectibles();
         this.initializeItemsInInventory();
+        this.initializeInventoryFrame();
+        // this.emitEvent();
         this.registerEvents();
     }
 
@@ -45,7 +51,7 @@ export class InventoryGUISystem {
      * @throws {Error} - If the player entity does not exist or required components are missing.
      */
     private initializePlayerEntityReference(): void {
-        this.playerEntity = this.entityManager.getEntitiesWithComponents([
+        this.playerEntity = this.entityManagerLW.getEntitiesWithComponents([
             ComponentID.VELOCITY,
             ComponentID.POSITION,
             ComponentID.SPRITE,
@@ -73,6 +79,7 @@ export class InventoryGUISystem {
 
         const backgroundImage = this.scene.add.image(this.scene.scale.width / 2, this.scene.scale.height / 2, "inventory_frame");
         backgroundImage.setScale(0.75);
+        backgroundImage.setDepth(GUIConstants.GUI_DEPTH);
 
         const guiImageComponent = new GUIImageComponent(backgroundImage);
         const visibilityComponent = new VisibilityComponent(true);
@@ -80,7 +87,7 @@ export class InventoryGUISystem {
 
         this.entityManager.addComponent(backgroundID, ComponentID.GUI_IMAGE, guiImageComponent);
         this.entityManager.addComponent(backgroundID, ComponentID.VISIBILITY, visibilityComponent);
-        this.entityManager.addComponent(backgroundID, ComponentID.ACTION_KEY, actionKeyComponent);
+        this.entityManager.addComponent(backgroundID, ComponentID.ACTION_KEY, actionKeyComponent); // evtl. unnötig
 
         const tempEntity = this.entityManager.getEntity(backgroundID);
         if (!tempEntity) { throw new Error("Error when creating background Entity."); }
@@ -96,7 +103,6 @@ export class InventoryGUISystem {
             ComponentID.POSITION,
             ComponentID.GUI_IMAGE,
             ComponentID.GUI_TEXT,
-            ComponentID.VISIBILITY
         ]);
 
         inventoryItemEntities.forEach((entity: Entity) => {
@@ -110,9 +116,10 @@ export class InventoryGUISystem {
     }
 
     private initializeItemsInInventory(): void {
-        const itemIndex = 1;
+        let itemIndex = 1;
         inventoryItemPositions.positions.forEach((position) => {
-            this.itemsInInventory.push(new InventoryRenderData(itemIndex + 1, position, false, ""));
+            this.itemsInInventory.push(new InventoryRenderData(itemIndex, position, false, ""));
+            itemIndex++;
         });
     }
 
@@ -125,9 +132,30 @@ export class InventoryGUISystem {
                 const newIndexInInventory = this.findFirstEmptySlot();
                 this.updateItemPosition(newIndexInInventory, collectibleName);
                 this.updateItemAmount(collectibleName);
+                this.setSlotOccupied(newIndexInInventory);
             }
         });
+
+/*         this.scene.events.on(GUIEvents.OPEN_INVENTORY, () => {
+            this.scene.scene.launch("InventoryScene");
+        }); */
     }
+
+    // wahrscheinlich hinfällig, da Event bereits über ButtonSystem geregelt ist! Siehe Button Factory und Button System
+    /**
+     * Emits the event responsible for opening the inventory when the player pressed the input key "I".
+     */
+/*     private emitEvent(): void {
+        const playerInputComponent = this.playerEntity.components.get(ComponentID.INPUT) as InputComponent | undefined;
+        if(!playerInputComponent) { throw new Error("Player input component does not exist."); }
+
+        const iKey = playerInputComponent.keys["I"];
+        if (!iKey) { throw new Error("Player input not properly initialized"); }
+    
+        this.scene.input.keyboard?.on(`keydown-${iKey}`, () => {
+            this.scene.events.emit(GUIEvents.OPEN_INVENTORY);
+        });
+    } */
 
     private findFirstEmptySlot(): number {
         for (const slot of this.itemsInInventory) {
@@ -165,6 +193,17 @@ export class InventoryGUISystem {
 
         const itemTextComponent = this.getTextComponentFromInventoryItemEntity(collectibleName);
         itemTextComponent.text.setText(`${amountInInventory}x`);
+    }
+
+    private setSlotOccupied(newIndexInInventory: number): void  {
+        const inventoryItem = this.itemsInInventory.find(
+            (item) => item.itemIndex === newIndexInInventory
+        );
+
+        if (!inventoryItem) {
+            throw new Error(`No inventory render data found for index ${newIndexInInventory}.`);
+        }
+        inventoryItem.isOccupied = true;
     }
 
     private checkInventory(collectibleName: string): boolean {
