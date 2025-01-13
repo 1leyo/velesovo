@@ -2,8 +2,8 @@
     "inventoryItems": [
       {
         "name": "collectible_branches",
-        "containerPositionX": -2300,
-        "containerPositionY": 4444,
+        "containerPositionX": 500,
+        "containerPositionY": 500,
         "imagePositionX": 0, 
         "imagePositionY": 0,
         "imageKey": "collectible_branches",
