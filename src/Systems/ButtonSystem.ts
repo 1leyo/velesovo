@@ -34,6 +34,7 @@ export class ButtonSystem {
             ComponentID.GUI_TEXT
         ]);
 
+        this.registerEvents(); // Bug Fix: register Events außerhalb von for schleife
         for(const entity of buttonEntities) {
             const idComponent = entity.components.get(ComponentID.ID) as IDComponent;
             const guiImageComponent = entity.components.get(ComponentID.GUI_IMAGE) as GUIImageComponent;
@@ -41,7 +42,6 @@ export class ButtonSystem {
             const guiTextComponent = entity.components.get(ComponentID.GUI_TEXT) as GUITextComponent;
 
             this.emitEvents(idComponent, guiImageComponent, guiTextComponent, actionKeyComponent);
-            this.registerEvents();
         }
     }
 
@@ -96,8 +96,22 @@ export class ButtonSystem {
                     this.scene.scene.launch("PauseMenuLW");
                     break;
                 case "button_inventory":
+                    // neu - für Tests und evtl. später, sobald mehr Funktionalität implementiert
+/*                     const inventoryScene = this.scene.scene.get("InventoryScene");
+                    if (inventoryScene && (this.scene.scene.isActive("InventoryScene") || this.scene.scene.isPaused("InventoryScene"))) {
+                        console.log("InventoryScene ist aktiv oder pausiert, bringe sie nach vorne...");
+                        this.scene.scene.bringToTop(inventoryScene);
+                    } else {
+                        console.log("Starte InventoryScene...");
+                        this.scene.scene.pause();
+                        this.scene.scene.launch("InventoryScene", { entityManagerLW: this.entityManager });
+                    } */
+
+                    // alt
                     this.scene.scene.pause();
-                    this.scene.scene.launch("InventoryScene");
+                    this.scene.scene.launch("InventoryScene", {
+                        entityManagerLW: this.entityManager,
+                    });
                     break;
                 case "button_back":
                     this.scene.scene.resume("LightWorldScene");
