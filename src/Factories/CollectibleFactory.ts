@@ -61,6 +61,7 @@ export class CollectibleFactory implements Factory {
 
             if(collectible.isPickedUp) {
                 this.addToPlayerInventory(entity);
+                this.removeFromWorld(entity);
             }
         });
     }
@@ -137,8 +138,12 @@ export class CollectibleFactory implements Factory {
         const inventoryComponent = playerEntity.getComponent<InventoryComponent>(ComponentID.INVENTORY);
 
         inventoryComponent.inventory.set(entity.id, entity);
+    }
 
+    private removeFromWorld(entity: Entity): void {
         const collectibleSpriteComponent = entity.getComponent<SpriteComponent>(ComponentID.SPRITE);
         this.scene.matter.world.remove(collectibleSpriteComponent.sprite);
+
+        entity.components.delete(ComponentID.ACTION_PROMPT);
     }
 }
