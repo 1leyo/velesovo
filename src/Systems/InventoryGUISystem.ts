@@ -8,11 +8,15 @@ import { InventoryComponent } from "../Components/InventoryComponent.ts";
 import { PositionComponent } from "../Components/PositionComponent.ts";
 import { GUIContainerComponent } from "../Components/GUIContainerComponent.ts";
 import { GUITextComponent } from "../Components/GUITextComponent.ts";
+import { GUIShapeComponent } from "../Components/GUIShapeComponent.ts";
 import { InventoryRenderData } from "../Data/InventoryRenderData.ts";
 import inventoryItemPositions from "../JSON/inventoryItem_positions.json"
 import { InventoryHelper } from "../Helper/InventoryHelper.ts";
 import { GUIEvents } from "../Constants/GUIEvents.ts";
 import { GUIConstants } from "../Constants/GUIConstants.ts";
+import Text = Phaser.GameObjects.Text;
+import Graphics = Phaser.GameObjects.Graphics;
+import Container = Phaser.GameObjects.Container;
 
 export class InventoryGUISystem {
     private entityManager: EntityManager;
@@ -22,6 +26,7 @@ export class InventoryGUISystem {
     private inventoryHelper: InventoryHelper;
 
     private background: Entity;
+    private itemDescription: Entity;
     private availableCollectibles: Map<string, Entity> = new Map();
     private itemsInInventory: InventoryRenderData[] = [];
 
@@ -36,8 +41,9 @@ export class InventoryGUISystem {
         this.initializeAvailableCollectibles();
         this.initializeItemsInInventory();
         this.initializeInventoryFrame();
+        this.initializeItemDescription();
         this.registerEvents();
-        this.emitEvent();
+        this.emitEvents();
     }
 
     /**
@@ -77,10 +83,9 @@ export class InventoryGUISystem {
         backgroundImage.setScrollFactor(0);
         backgroundImage.setScale(0.50);
         backgroundImage.setDepth(GUIConstants.GUI_DEPTH);
-        backgroundImage.setAlpha(0); // für Test obs funktioniert auf setAlpha(1) setzen ums anzuzeigen
+        backgroundImage.setAlpha(0);
 
         const guiImageComponent = new GUIImageComponent(backgroundImage);
-        // const visibilityComponent = new VisibilityComponent(true); zum Testen
         const visibilityComponent = new VisibilityComponent(false);
 
         this.entityManager.addComponent(backgroundID, ComponentID.GUI_IMAGE, guiImageComponent);
@@ -119,6 +124,59 @@ export class InventoryGUISystem {
         });
     }
 
+    private initializeItemDescription(): void {
+        const itemDescriptionID = this.entityManager.addEntity();
+
+        const itemDescription = this.makeItemDescription();
+
+        const containerComponent = new GUIContainerComponent(itemDescription);
+        const positionComponent = new PositionComponent(itemDescription.x, itemDescription.y);
+        const backgroundWindowComponent = new GUIShapeComponent(itemDescription.getByName("descriptionBackground") as Graphics);
+        const textComponent = new GUITextComponent(itemDescription.getByName("descriptionText") as Text);
+        const visibilityComponent = new VisibilityComponent(false);
+
+        this.entityManager.addComponent(itemDescriptionID, ComponentID.GUI_CONTAINER, containerComponent);
+        this.entityManager.addComponent(itemDescriptionID, ComponentID.POSITION, positionComponent);
+        this.entityManager.addComponent(itemDescriptionID, ComponentID.GUI_SHAPE, backgroundWindowComponent);
+        this.entityManager.addComponent(itemDescriptionID, ComponentID.GUI_TEXT, textComponent);
+        this.entityManager.addComponent(itemDescriptionID, ComponentID.VISIBILITY, visibilityComponent);
+
+        const tempEntity = this.entityManager.getEntity(itemDescriptionID);
+        if(!tempEntity) { throw new Error("Error when creating itemDescription entity."); }
+
+        itemDescription.setVisible(visibilityComponent.isVisible);
+        this.itemDescription = tempEntity;
+    }
+
+    private makeItemDescription(): Container {
+        const container = this.scene.add.container(960, 732);
+
+        const descriptionBackground = this.scene.add.graphics();
+
+        const rectWidth = 270;
+        const rectHeight = 50;
+        const originX = -rectWidth / 2;
+        const originY = -rectHeight / 2;
+
+        descriptionBackground.setName("descriptionBackground");
+        descriptionBackground.fillStyle(0xFFFFFF);
+        descriptionBackground.fillRoundedRect(originX, originY, rectWidth, rectHeight, 15);
+
+        const descriptionText = this.scene.add.text(0, 0, "", {
+            fontFamily: "Gurmukhi",
+            fontSize: "25px",
+            color: "#0000000",
+        });
+        descriptionText.setOrigin(0.5);
+        descriptionText.setName("descriptionText");
+
+        container.add([descriptionBackground, descriptionText]);
+        container.setDepth(GUIConstants.GUI_DEPTH + 2);
+        container.setScrollFactor(0);
+
+        return container;
+    }
+
     private registerEvents(): void {
         this.scene.events.on(GUIEvents.OPEN_INVENTORY, () => {
             this.setInventoryFrameVisible();
@@ -152,7 +210,7 @@ export class InventoryGUISystem {
                 this.updateItemAmount(collectibleName);
                 this.setSlotOccupied(newIndexInInventory, collectibleName);
             }
-        })
+        });
 
         this.scene.events.on(GUIEvents.UPDATE_INVENTORY, (collectibleName: string) => {
             const isInInventory = this.checkInventory(collectibleName);
@@ -160,17 +218,41 @@ export class InventoryGUISystem {
                 this.removeItems(collectibleName);
                 this.setRemovedItemsInvisible(collectibleName);
             }
-        })
+        });
+
+        this.registerHoverEventsForInventoryItems();
     }
 
     /**
      * Emits the event responsible for closing the inventory when the player pressed the input key "U".
      */
-    private emitEvent(): void {
+    private emitEvents(): void {
         // nur für Testzwecke - Logik für Event emitten kommt in ButtonSystem rein
         this.scene.input.keyboard?.on("keydown-U", () => {
             this.scene.events.emit(GUIEvents.CLOSE_INVENTORY);
-        })
+        });
+    }
+
+    private registerHoverEventsForInventoryItems(): void {
+        this.availableCollectibles.forEach((entity, collectibleName) => {
+            const containerComponent = entity.components.get(ComponentID.GUI_CONTAINER) as GUIContainerComponent | undefined;
+    
+            if (containerComponent) {
+                const container = containerComponent.container;
+                
+                const hoverAreaWidth = 140;
+                const hoverAreaHeight = 140;
+                container.setSize(hoverAreaWidth, hoverAreaHeight);
+                container.setInteractive();
+                container.on('pointerover', () => {
+                    this.showItemDescription(collectibleName, containerComponent);
+                });
+    
+                container.on('pointerout', () => {
+                    this.hideItemDescription();
+                });
+            }
+        });
     }
 
     private setInventoryFrameVisible(): void {
@@ -311,6 +393,37 @@ export class InventoryGUISystem {
 
         itemToRemove.isOccupied = false;
         itemToRemove.collectibleName = "";
+    }
+
+    private showItemDescription(collectibleName: string, colltectibleContainerComponent: GUIContainerComponent): void {
+        const textComponent = this.itemDescription.components.get(ComponentID.GUI_TEXT) as GUITextComponent | undefined;
+        const visibilityComponent = this.itemDescription.components.get(ComponentID.VISIBILITY) as VisibilityComponent | undefined;
+        const containerComponent = this.itemDescription.components.get(ComponentID.GUI_CONTAINER) as GUIContainerComponent | undefined;
+    
+        if (!textComponent || !visibilityComponent || !containerComponent) {
+            throw new Error("Required components of item description entity cannot be found.");
+        }
+
+        const newPositionX = colltectibleContainerComponent.container.x;
+        const newPositionY = colltectibleContainerComponent.container.y + 92;
+        containerComponent.container.setPosition(newPositionX, newPositionY);
+
+        const displayName = this.inventoryHelper.getCollectibleDisplayName(collectibleName);
+        textComponent.text.setText(`${displayName}`);
+        containerComponent.container.setVisible(true);
+        visibilityComponent.isVisible = true;
+    }
+
+    private hideItemDescription(): void {
+        const visibilityComponent = this.itemDescription.components.get(ComponentID.VISIBILITY) as VisibilityComponent | undefined;
+        const containerComponent = this.itemDescription.components.get(ComponentID.GUI_CONTAINER) as GUIContainerComponent | undefined;
+    
+        if (!visibilityComponent || !containerComponent) {
+            throw new Error("Required components of item description entity cannot be found.");
+        }
+    
+        containerComponent.container.setVisible(false);
+        visibilityComponent.isVisible = false;
     }
 
     private getImageComponentFromBackgroundEntity(): GUIImageComponent {
