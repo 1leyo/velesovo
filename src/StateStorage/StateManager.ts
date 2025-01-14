@@ -1,4 +1,13 @@
 import { Constants } from "../Constants/Constants.ts";
+import { State } from "../Constants/State.ts";
+
+/* TODO:
+ *  - Inventar speichern
+ *  - NPCs speichern
+ *  - Collectibles speichern
+ *  - Triggerzone speichern (bzw. speichern ob diese aktiv ist)
+ *  - ?vollen Save erlauben?
+ */
 
 export class StateManager {
     private static instance: StateManager;
@@ -18,7 +27,7 @@ export class StateManager {
     }
 
     private initializePlayerPositionDefault(): void {
-        const storageContent = localStorage.getItem("State_Player_Position");
+        const storageContent = localStorage.getItem(State.PLAYER_POSITION);
 
         if(storageContent === null) {
             this.savePlayerPosition(
@@ -38,7 +47,7 @@ export class StateManager {
 
     public loadPlayerPosition(): { x: number, y: number } {
         let position: { x: number, y: number } | undefined = undefined;
-        const data = localStorage.getItem("State_Player_Position");
+        const data = localStorage.getItem(State.PLAYER_POSITION);
 
         if(data) { position = JSON.parse(data); }
 
