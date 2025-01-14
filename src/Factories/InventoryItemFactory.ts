@@ -67,7 +67,7 @@ export class InventoryItemFactory implements Factory {
     private makeItemText(textPositionX: number, textPositionY: number, text: string): Text {
         const amount = this.scene.add.text(textPositionX, textPositionY, text, {
             fontFamily: "Gurmukhi",
-            fontSize: "20px",
+            fontSize: "35px",
             color: "#000000",
         });
         amount.setOrigin(0.5);
