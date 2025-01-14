@@ -16,9 +16,6 @@ const mockSprite = {
     texture: { key: "mockedTextureKey" },
 } as unknown as Phaser.Physics.Matter.Sprite;
 
-
-
-
 describe("Testing: class CollectibleStateHelper", () => {
     beforeEach(() => {
         entityManager = new EntityManager();
