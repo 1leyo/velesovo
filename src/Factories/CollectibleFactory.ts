@@ -9,6 +9,8 @@ import { Factory } from "./Factory.ts";
 import { ActionPromptComponent } from "../Components/ActionPromptComponent.ts";
 import { StateManager } from "../StateStorage/StateManager.ts";
 import { PositionComponent } from "../Components/PositionComponent.ts";
+import { Entity } from "../Entity/Entity.ts";
+import { InventoryComponent } from "../Components/InventoryComponent.ts";
 
 /**
  * Factory class for creating collectible entities in the game.
@@ -47,7 +49,7 @@ export class CollectibleFactory implements Factory {
         const stateData = stateManager.loadCollectibleState();
 
         stateData.collectibles.forEach((collectible) => {
-            this.makeSingleCollectible(
+            const entity = this.makeSingleCollectible(
                 collectible.x,
                 collectible.y,
                 collectible.assetKey,
@@ -56,6 +58,10 @@ export class CollectibleFactory implements Factory {
                 collectible.isVisible,
                 collectible.isPickedUp
             );
+
+            if(collectible.isPickedUp) {
+                this.addToPlayerInventory(entity);
+            }
         });
     }
 
@@ -82,7 +88,7 @@ export class CollectibleFactory implements Factory {
         type: string,
         isVisible: boolean,
         isPickedUp: boolean
-    ): void {
+    ): Entity {
         const entityID = this.entityManager.addEntity();
         const sprite = this.scene.matter.add.sprite(x, y, assetKey);
 
@@ -102,6 +108,8 @@ export class CollectibleFactory implements Factory {
         this.entityManager.addComponent(entityID, ComponentID.COLLECTIBLE, new CollectibleComponent(isPickedUp));
         const visibleHeight = sprite.height * sprite.scaleY;
         this.entityManager.addComponent(entityID, ComponentID.ACTION_PROMPT, new ActionPromptComponent("actionPrompt", sprite.x, sprite.y, visibleHeight*1.25));
+
+        return this.entityManager.getEntity(entityID)!;
     }
 
     /**
@@ -122,5 +130,15 @@ export class CollectibleFactory implements Factory {
         }
 
         return new CollectibleTypeComponent(newType);
+    }
+
+    private addToPlayerInventory(entity: Entity): void {
+        const playerEntity = this.entityManager.getEntitiesWithComponent(ComponentID.INVENTORY)[0];
+        const inventoryComponent = playerEntity.getComponent<InventoryComponent>(ComponentID.INVENTORY);
+
+        inventoryComponent.inventory.set(entity.id, entity);
+
+        const collectibleSpriteComponent = entity.getComponent<SpriteComponent>(ComponentID.SPRITE);
+        this.scene.matter.world.remove(collectibleSpriteComponent.sprite);
     }
 }
