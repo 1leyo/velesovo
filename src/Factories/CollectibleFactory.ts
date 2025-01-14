@@ -2,12 +2,12 @@ import { EntityManager } from "../Entity/EntityManager.ts";
 import { ComponentID } from "../Constants/ComponentID.ts";
 import { SpriteComponent } from "../Components/SpriteComponent.ts";
 import { CollectibleComponent } from "../Components/CollectibleComponent.ts";
-import collectiblePositions from "../JSON/collectible_positions.json";
 import { CollectibleType } from "../Constants/CollectibleType.ts";
 import { CollectibleTypeComponent } from "../Components/CollectibleTypeComponent.ts";
 import { VisibilityComponent } from "../Components/VisibilityComponent.ts";
 import { Factory } from "./Factory.ts";
 import { ActionPromptComponent } from "../Components/ActionPromptComponent.ts";
+import { StateManager } from "../StateStorage/StateManager.ts";
 
 /**
  * Factory class for creating collectible entities in the game.
@@ -42,7 +42,10 @@ export class CollectibleFactory implements Factory {
      * `makeSingleCollectible` method.
      */
     public create(): void {
-        collectiblePositions.collectibles.forEach((collectible) => {
+        const stateManager = StateManager.getInstance();
+        const stateData = stateManager.loadCollectibleState();
+
+        stateData.collectibles.forEach((collectible) => {
             this.makeSingleCollectible(
                 collectible.x,
                 collectible.y,
