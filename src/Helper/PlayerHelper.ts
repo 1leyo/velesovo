@@ -3,7 +3,7 @@ import { Entity } from "../Entity/Entity.ts";
 import { ComponentID } from "../Constants/ComponentID.ts";
 import { PositionComponent } from "../Components/PositionComponent.ts";
 
-export class PlayerPositionHelper {
+export class PlayerHelper {
     private entityManager: EntityManager;
 
     constructor(entityManager: EntityManager) {
@@ -17,7 +17,7 @@ export class PlayerPositionHelper {
         return { x: positionComponent.x, y: positionComponent.y };
     }
 
-    private getPlayerEntity(): Entity {
+    public getPlayerEntity(): Entity {
         const playerEntity = this.entityManager.getEntitiesWithComponents([
             ComponentID.INPUT,
             ComponentID.POSITION
