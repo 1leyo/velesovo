@@ -6,6 +6,7 @@ import { GUIImageComponent } from "../Components/GUIImageComponent.ts";
 import { GUIContainerComponent } from "../Components/GUIContainerComponent.ts";
 import { GUITextComponent } from "../Components/GUITextComponent.ts";
 import { PositionComponent } from "../Components/PositionComponent.ts";
+import { VisibilityComponent } from "../Components/VisibilityComponent.ts";
 import { IDComponent } from "../Components/IDComponent.ts";
 import inventoryItems from "../JSON/inventoryItems.json";
 import Image = Phaser.GameObjects.Image;
@@ -50,6 +51,9 @@ export class InventoryItemFactory implements Factory {
     private makeItemContainer(containerPositionX: number, containerPositionY: number): Container {
         const itemContainer = this.scene.add.container(containerPositionX, containerPositionY);
         itemContainer.setDepth(GUIConstants.GUI_DEPTH + 1);
+        itemContainer.setScrollFactor(0);
+        itemContainer.setVisible(false);
+        // itemContainer.setVisible(true); // für Testzwecke
 
         return itemContainer;
     }
@@ -67,7 +71,7 @@ export class InventoryItemFactory implements Factory {
     private makeItemText(textPositionX: number, textPositionY: number, text: string): Text {
         const amount = this.scene.add.text(textPositionX, textPositionY, text, {
             fontFamily: "Gurmukhi",
-            fontSize: "35px",
+            fontSize: "25px",
             color: "#000000",
         });
         amount.setOrigin(0.5);
@@ -87,12 +91,14 @@ export class InventoryItemFactory implements Factory {
         const positionComponent = new PositionComponent(container.x, container.y);
         const guiImageComponent = new GUIImageComponent(inventoryItemImage);
         const guiTextComponent = new GUITextComponent(amountInInventory);
+        const visibilityComponent = new VisibilityComponent(container.visible);
 
         this.entityManager.addComponent(inventoryItemID, ComponentID.ID, idComponent);
         this.entityManager.addComponent(inventoryItemID, ComponentID.GUI_CONTAINER, guiContainerComponent);
         this.entityManager.addComponent(inventoryItemID, ComponentID.POSITION, positionComponent);
         this.entityManager.addComponent(inventoryItemID, ComponentID.GUI_IMAGE, guiImageComponent);
         this.entityManager.addComponent(inventoryItemID, ComponentID.GUI_TEXT, guiTextComponent);
+        this.entityManager.addComponent(inventoryItemID, ComponentID.VISIBILITY, visibilityComponent);
 
         const tempEntity = this.entityManager.getEntity(inventoryItemID);
         if(!tempEntity) { throw new Error("Error when creating inventoryItem Entity."); }
