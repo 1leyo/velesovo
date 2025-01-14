@@ -1,6 +1,6 @@
 import { Constants } from "../Constants/Constants.ts";
 import { State } from "../Constants/State.ts";
-import collectibleData from "../JSON/collectible_positions.json"
+import collectibleData from "../JSON/collectible_positions.json";
 import { CollectibleState } from "./CollectibleState/CollectibleState.ts";
 
 /* TODO:
