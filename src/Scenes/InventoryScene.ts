@@ -26,7 +26,5 @@ export class InventoryScene extends Phaser.Scene {
 
         this.inventoryGUISystem = new InventoryGUISystem(this.entityManager, this.entityManagerLW, this);
         this.inventoryGUISystem.create();
-
-        console.log("InventoryScene create aufgerufen");
     }
 }
