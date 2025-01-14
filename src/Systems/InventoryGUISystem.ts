@@ -153,6 +153,14 @@ export class InventoryGUISystem {
                 this.setSlotOccupied(newIndexInInventory, collectibleName);
             }
         })
+
+        this.scene.events.on(GUIEvents.UPDATE_INVENTORY, (collectibleName: string) => {
+            const isInInventory = this.checkInventory(collectibleName);
+            if (isInInventory) {
+                this.removeItems(collectibleName);
+                this.setRemovedItemsInvisible(collectibleName);
+            }
+        })
     }
 
     /**
@@ -201,6 +209,7 @@ export class InventoryGUISystem {
         imageComponent.image.setAlpha(0);
     }
 
+    // hier noch Bedingung einbauen, dass es nur für die Items gemacht wird, die sich in den Slots 1-8 befinden
     private setInventoryItemsInvisible(): void {
         const occupiedItems = this.itemsInInventory.filter(item => item.isOccupied);
     
@@ -219,6 +228,21 @@ export class InventoryGUISystem {
                 console.warn(`Collectible "${collectibleName}" cannot be found in availableCollectibles.`);
             }
         });
+    }
+
+    private setRemovedItemsInvisible(collectibleName: string): void {
+        const inventoryItem = this.availableCollectibles.get(collectibleName);
+    
+        if (!inventoryItem) {
+            console.warn(`Entity with key '${collectibleName}' cannot be found availableCollectibles.`);
+            return;
+        }
+
+        const visibilityComponent = this.getVisibilityComponentFromInventoryItemEntity(collectibleName);
+        visibilityComponent.isVisible = false;
+    
+        const containerComponent = this.getContainerComponentFromInventoryItemEntity(collectibleName);
+        containerComponent.container.setVisible(false);
     }
 
     private findFirstEmptySlot(): number {
@@ -276,6 +300,19 @@ export class InventoryGUISystem {
         return this.itemsInInventory.some((item) => item.collectibleName === collectibleName);
     }
 
+    private removeItems(collectibleName: string): void  {
+        const itemToRemove = this.itemsInInventory.find(
+            (item) => item.collectibleName === collectibleName
+        );
+
+        if (!itemToRemove) {
+            throw new Error(`No inventory render data found for item ${collectibleName}.`);
+        }
+
+        itemToRemove.isOccupied = false;
+        itemToRemove.collectibleName = "";
+    }
+
     private getImageComponentFromBackgroundEntity(): GUIImageComponent {
         const imageComponent = this.background.components.get(ComponentID.GUI_IMAGE) as GUIImageComponent | undefined;
         if(!imageComponent) {
@@ -297,7 +334,7 @@ export class InventoryGUISystem {
         if(!inventoryItem) { throw new Error(`Entity with key '${collectibleName}' not found in availableCollectibles.`); }
 
         const textComponent = inventoryItem.components.get(ComponentID.GUI_TEXT) as GUITextComponent | undefined;
-        if(!textComponent) { throw new Error("TextComponent from PickupMessage not found."); }
+        if(!textComponent) { throw new Error("TextComponent from inventory item entity cannot be found."); }
         return textComponent;
     }
 
@@ -306,7 +343,7 @@ export class InventoryGUISystem {
         if(!inventoryItem) { throw new Error(`Entity with key '${collectibleName}' not found in availableCollectibles.`); }
         
         const positionComponent = inventoryItem.components.get(ComponentID.POSITION) as PositionComponent | undefined;
-        if(!positionComponent) { throw new Error("PositionComponent from inventoryItem cannot be found."); }
+        if(!positionComponent) { throw new Error("PositionComponent from inventory item entity cannot be found."); }
         return positionComponent;
     }
 
@@ -315,7 +352,16 @@ export class InventoryGUISystem {
         if(!inventoryItem) { throw new Error(`Entity with key '${collectibleName}' not found in availableCollectibles.`); }
 
         const containerComponent = inventoryItem.components.get(ComponentID.GUI_CONTAINER) as GUIContainerComponent | undefined;
-        if(!containerComponent) { throw new Error("GUIContainerComponent from inventory item cannot be found."); }
+        if(!containerComponent) { throw new Error("GUIContainerComponent from inventory item entity annot be found."); }
         return containerComponent;
+    }
+
+    private getVisibilityComponentFromInventoryItemEntity(collectibleName: string): VisibilityComponent {
+        const inventoryItem = this.availableCollectibles.get(collectibleName);
+        if(!inventoryItem) { throw new Error(`Entity with key '${collectibleName}' not found in availableCollectibles.`); }
+
+        const visibilityComponent = inventoryItem.components.get(ComponentID.VISIBILITY) as VisibilityComponent | undefined;
+        if(!visibilityComponent) { throw new Error("GUIContainerComponent from inventory item entity cannot be found."); }
+        return visibilityComponent;
     }
 }

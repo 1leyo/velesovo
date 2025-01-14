@@ -154,6 +154,7 @@ export class DialogueInteractionSystem {
         const type = condition.collectibleKey;
 
         this.inventoryHelper.removeEntitiesOfType(type, amount);
+        this.scene.events.emit(GUIEvents.UPDATE_INVENTORY, type);
     }
 
     /**
