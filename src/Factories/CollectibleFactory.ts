@@ -7,7 +7,7 @@ import { CollectibleType } from "../Constants/CollectibleType.ts";
 import { CollectibleTypeComponent } from "../Components/CollectibleTypeComponent.ts";
 import { VisibilityComponent } from "../Components/VisibilityComponent.ts";
 import { Factory } from "./Factory.ts";
-import {ActionPromptComponent} from "../Components/ActionPromptComponent.ts";
+import { ActionPromptComponent } from "../Components/ActionPromptComponent.ts";
 
 /**
  * Factory class for creating collectible entities in the game.
@@ -49,7 +49,8 @@ export class CollectibleFactory implements Factory {
                 collectible.assetKey,
                 collectible.scale,
                 collectible.type,
-                collectible.isVisible
+                collectible.isVisible,
+                collectible.isPickedUp
             );
         });
     }
@@ -65,6 +66,7 @@ export class CollectibleFactory implements Factory {
      * @param {number} scale - The scale of the collectible sprite.
      * @param {string} type - The type of the collectible (e.g., "STORY", "NPC_QUEST").
      * @param {boolean} isVisible - Whether the collectible should be visible or not.
+     * @param {boolean} isPickedUp - Whether the collectible has been picked up or not.
      *
      * @throws {Error} Throws an error if the collectible type is invalid.
      */
@@ -74,7 +76,8 @@ export class CollectibleFactory implements Factory {
         assetKey: string,
         scale: number,
         type: string,
-        isVisible: boolean
+        isVisible: boolean,
+        isPickedUp: boolean
     ): void {
         const entityID = this.entityManager.addEntity();
         const sprite = this.scene.matter.add.sprite(x, y, assetKey);
@@ -91,7 +94,7 @@ export class CollectibleFactory implements Factory {
         this.entityManager.addComponent(entityID, ComponentID.COLLECTIBLE_TYPE, typeComponent);
         this.entityManager.addComponent(entityID, ComponentID.VISIBILITY, new VisibilityComponent(isVisible));
         this.entityManager.addComponent(entityID, ComponentID.SPRITE, new SpriteComponent(sprite));
-        this.entityManager.addComponent(entityID, ComponentID.COLLECTIBLE, new CollectibleComponent(false));
+        this.entityManager.addComponent(entityID, ComponentID.COLLECTIBLE, new CollectibleComponent(isPickedUp));
         const visibleHeight = sprite.height * sprite.scaleY;
         this.entityManager.addComponent(entityID, ComponentID.ACTION_PROMPT, new ActionPromptComponent("actionPrompt", sprite.x, sprite.y, visibleHeight*1.25));
     }
