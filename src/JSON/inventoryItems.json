@@ -2,14 +2,14 @@
     "inventoryItems": [
       {
         "name": "collectible_branches",
-        "containerPositionX": 500,
-        "containerPositionY": 500,
-        "imagePositionX": 0, 
+        "containerPositionX": -2300,
+        "containerPositionY": 4444,
+        "imagePositionX": 2, 
         "imagePositionY": 0,
         "imageKey": "collectible_branches",
-        "scale": 0.15,
-        "textPositionX": 0,
-        "textPositionY": 80,
+        "scale": 0.10,
+        "textPositionX": 2,
+        "textPositionY": 50,
         "text": "0x"
       },
       {
@@ -19,9 +19,9 @@
         "imagePositionX": 0,
         "imagePositionY": 0,
         "imageKey": "collectible_mushroom",
-        "scale": 0.15,
-        "textPositionX": 0,
-        "textPositionY": 80,
+        "scale": 0.10,
+        "textPositionX": 2,
+        "textPositionY": 50,
         "text": "0x"
       },
       {
@@ -31,9 +31,9 @@
         "imagePositionX": 0,
         "imagePositionY": 0,
         "imageKey": "collectible_potion_attack",
-        "scale": 0.19,
-        "textPositionX": 0,
-        "textPositionY": 80,
+        "scale": 0.12,
+        "textPositionX": 2,
+        "textPositionY": 50,
         "text": "0x"
       },
       {
@@ -43,9 +43,9 @@
         "imagePositionX": 0,
         "imagePositionY": 0,
         "imageKey": "collectible_potion_defense",
-        "scale": 0.19,
-        "textPositionX": 0,
-        "textPositionY": 80,
+        "scale": 0.11,
+        "textPositionX": 2,
+        "textPositionY": 50,
         "text": "0x"
       },
       {
@@ -55,9 +55,9 @@
         "imagePositionX": 0,
         "imagePositionY": 0,
         "imageKey": "collectible_potion_health",
-        "scale": 0.18,
-        "textPositionX": 0,
-        "textPositionY": 80,
+        "scale": 0.12,
+        "textPositionX": 2,
+        "textPositionY": 50,
         "text": "0x"
       },
       {
@@ -68,8 +68,8 @@
         "imagePositionY": 0,
         "imageKey": "collectible_potion_attack_strong",
         "scale": 0.19,
-        "textPositionX": 0,
-        "textPositionY": 80,
+        "textPositionX": 2,
+        "textPositionY": 50,
         "text": "0x"
       },
       {
@@ -80,8 +80,8 @@
         "imagePositionY": 0,
         "imageKey": "collectible_potion_defense_strong",
         "scale": 0.19,
-        "textPositionX": 0,
-        "textPositionY": 80,
+        "textPositionX": 2,
+        "textPositionY": 50,
         "text": "0x"
       },
       {
@@ -92,8 +92,8 @@
         "imagePositionY": 0,
         "imageKey": "collectible_potion_health",
         "scale": 0.18,
-        "textPositionX": 0,
-        "textPositionY": 80,
+        "textPositionX": 2,
+        "textPositionY": 50,
         "text": "0x"
       },
       {
@@ -103,9 +103,9 @@
         "imagePositionX": 0,
         "imagePositionY": 0,
         "imageKey": "collectible_skull",
-        "scale": 0.22,
-        "textPositionX": 0,
-        "textPositionY": 80,
+        "scale": 0.14,
+        "textPositionX": 2,
+        "textPositionY": 50,
         "text": "0x"
       },
       {
@@ -115,9 +115,9 @@
         "imagePositionX": 0,
         "imagePositionY": 0, 
         "imageKey": "collectible_waterbucket",
-        "scale": 0.14,
-        "textPositionX": 0,
-        "textPositionY": 80,
+        "scale": 0.08,
+        "textPositionX": 2,
+        "textPositionY": 50,
         "text": "0x"
       },
       {
@@ -127,9 +127,9 @@
         "imagePositionX": 0,
         "imagePositionY": 0,
         "imageKey": "collectible_wool",
-        "scale": 0.20,
-        "textPositionX": 0,
-        "textPositionY": 80,
+        "scale": 0.13,
+        "textPositionX": 2,
+        "textPositionY": 50,
         "text": "0x"
       },
       {
@@ -139,9 +139,9 @@
         "imagePositionX": 0,
         "imagePositionY": 0,
         "imageKey": "collectible_worms",
-        "scale": 0.22,
-        "textPositionX": 0,
-        "textPositionY": 80,
+        "scale": 0.14,
+        "textPositionX": 2,
+        "textPositionY": 50,
         "text": "0x"
       }
     ]
