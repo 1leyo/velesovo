@@ -8,6 +8,7 @@ import { VisibilityComponent } from "../Components/VisibilityComponent.ts";
 import { Factory } from "./Factory.ts";
 import { ActionPromptComponent } from "../Components/ActionPromptComponent.ts";
 import { StateManager } from "../StateStorage/StateManager.ts";
+import { PositionComponent } from "../Components/PositionComponent.ts";
 
 /**
  * Factory class for creating collectible entities in the game.
@@ -94,6 +95,7 @@ export class CollectibleFactory implements Factory {
 
         if(!typeComponent) { throw new Error("Collectible could not be created due to invalid type."); }
 
+        this.entityManager.addComponent(entityID, ComponentID.POSITION, new PositionComponent(sprite.x, sprite.y));
         this.entityManager.addComponent(entityID, ComponentID.COLLECTIBLE_TYPE, typeComponent);
         this.entityManager.addComponent(entityID, ComponentID.VISIBILITY, new VisibilityComponent(isVisible));
         this.entityManager.addComponent(entityID, ComponentID.SPRITE, new SpriteComponent(sprite));
