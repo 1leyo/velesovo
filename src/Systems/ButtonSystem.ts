@@ -96,22 +96,7 @@ export class ButtonSystem {
                     this.scene.scene.launch("PauseMenuLW");
                     break;
                 case "button_inventory":
-                    // neu - für Tests und evtl. später, sobald mehr Funktionalität implementiert
-/*                     const inventoryScene = this.scene.scene.get("InventoryScene");
-                    if (inventoryScene && (this.scene.scene.isActive("InventoryScene") || this.scene.scene.isPaused("InventoryScene"))) {
-                        console.log("InventoryScene ist aktiv oder pausiert, bringe sie nach vorne...");
-                        this.scene.scene.bringToTop(inventoryScene);
-                    } else {
-                        console.log("Starte InventoryScene...");
-                        this.scene.scene.pause();
-                        this.scene.scene.launch("InventoryScene", { entityManagerLW: this.entityManager });
-                    } */
-
-                    // alt
-                    this.scene.scene.pause();
-                    this.scene.scene.launch("InventoryScene", {
-                        entityManagerLW: this.entityManager,
-                    });
+                    this.scene.events.emit(GUIEvents.OPEN_INVENTORY);
                     break;
                 case "button_back":
                     this.scene.scene.resume("LightWorldScene");

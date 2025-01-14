@@ -126,6 +126,7 @@ export class CollectibleSystem {
         const collectibleKey = spriteComponent.spriteKey;
         this.scene.events.emit(GUIEvents.SHOW_PICKUPMESSAGE, collectibleName, collectibleKey);
         this.scene.events.emit(GUIEvents.UPDATE_QUESTDISPLAY_PROGRESS, collectibleKey);
+        this.scene.events.emit(GUIEvents.ADD_COLLECTIBLE_TO_INVENTORY, collectibleKey);
     }
 
     /**

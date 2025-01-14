@@ -3,24 +3,20 @@ import { Entity } from "../Entity/Entity.ts";
 import { ComponentID } from "../Constants/ComponentID.ts";
 import { GUIImageComponent } from "../Components/GUIImageComponent.ts";
 import { VisibilityComponent } from "../Components/VisibilityComponent.ts";
-import { ActionKeyComponent } from "../Components/ActionKeyComponent.ts";
 import { IDComponent } from "../Components/IDComponent.ts";
 import { InventoryComponent } from "../Components/InventoryComponent.ts";
 import { PositionComponent } from "../Components/PositionComponent.ts";
-import { InputComponent } from "../Components/InputComponent.ts";
+import { GUIContainerComponent } from "../Components/GUIContainerComponent.ts";
+import { GUITextComponent } from "../Components/GUITextComponent.ts";
 import { InventoryRenderData } from "../Data/InventoryRenderData.ts";
 import inventoryItemPositions from "../JSON/inventoryItem_positions.json"
 import { InventoryHelper } from "../Helper/InventoryHelper.ts";
 import { GUIEvents } from "../Constants/GUIEvents.ts";
-import { GUIContainerComponent } from "../Components/GUIContainerComponent.ts";
-import { GUITextComponent } from "../Components/GUITextComponent.ts";
 import { GUIConstants } from "../Constants/GUIConstants.ts";
 
 export class InventoryGUISystem {
     private entityManager: EntityManager;
     private scene: Phaser.Scene;
-
-    private entityManagerLW: EntityManager;
 
     private playerEntity: Entity;
     private inventoryHelper: InventoryHelper;
@@ -29,9 +25,8 @@ export class InventoryGUISystem {
     private availableCollectibles: Map<string, Entity> = new Map();
     private itemsInInventory: InventoryRenderData[] = [];
 
-    constructor(entityManager: EntityManager, entityManagerLW: EntityManager, scene: Phaser.Scene) {
+    constructor(entityManager: EntityManager, scene: Phaser.Scene) {
         this.entityManager = entityManager;
-        this.entityManagerLW = entityManagerLW;
         this.scene = scene;
     }
 
@@ -41,8 +36,8 @@ export class InventoryGUISystem {
         this.initializeAvailableCollectibles();
         this.initializeItemsInInventory();
         this.initializeInventoryFrame();
-        // this.emitEvent();
         this.registerEvents();
+        this.emitEvent();
     }
 
     /**
@@ -51,7 +46,7 @@ export class InventoryGUISystem {
      * @throws {Error} - If the player entity does not exist or required components are missing.
      */
     private initializePlayerEntityReference(): void {
-        this.playerEntity = this.entityManagerLW.getEntitiesWithComponents([
+        this.playerEntity = this.entityManager.getEntitiesWithComponents([
             ComponentID.VELOCITY,
             ComponentID.POSITION,
             ComponentID.SPRITE,
@@ -77,22 +72,23 @@ export class InventoryGUISystem {
     private initializeInventoryFrame(): void {
         const backgroundID = this.entityManager.addEntity();
 
-        const backgroundImage = this.scene.add.image(this.scene.scale.width / 2, this.scene.scale.height / 2, "inventory_frame");
-        backgroundImage.setScale(0.75);
+        const backgroundImage = this.scene.add.image(960, 540, "inventory_frame");
+        backgroundImage.setOrigin(0.5);
+        backgroundImage.setScrollFactor(0);
+        backgroundImage.setScale(0.50);
         backgroundImage.setDepth(GUIConstants.GUI_DEPTH);
+        backgroundImage.setAlpha(0); // für Test obs funktioniert auf setAlpha(1) setzen ums anzuzeigen
 
         const guiImageComponent = new GUIImageComponent(backgroundImage);
-        const visibilityComponent = new VisibilityComponent(true);
-        const actionKeyComponent = new ActionKeyComponent("I");
+        // const visibilityComponent = new VisibilityComponent(true); zum Testen
+        const visibilityComponent = new VisibilityComponent(false);
 
         this.entityManager.addComponent(backgroundID, ComponentID.GUI_IMAGE, guiImageComponent);
         this.entityManager.addComponent(backgroundID, ComponentID.VISIBILITY, visibilityComponent);
-        this.entityManager.addComponent(backgroundID, ComponentID.ACTION_KEY, actionKeyComponent); // evtl. unnötig
 
         const tempEntity = this.entityManager.getEntity(backgroundID);
         if (!tempEntity) { throw new Error("Error when creating background Entity."); }
 
-        backgroundImage.setVisible(visibilityComponent.isVisible);
         this.background = tempEntity;
     }
 
@@ -124,6 +120,16 @@ export class InventoryGUISystem {
     }
 
     private registerEvents(): void {
+        this.scene.events.on(GUIEvents.OPEN_INVENTORY, () => {
+            this.setInventoryFrameVisible();
+            this.setInventoryItemsVisible();
+        });
+
+        this.scene.events.on(GUIEvents.CLOSE_INVENTORY, () => {
+            this.setInventoryFrameInvisible();
+            this.setInventoryItemsInvisible();
+        });
+
         this.scene.events.on(GUIEvents.ADD_REWARD_TO_INVENTORY, (collectibleName: string) => {
             const isInInventory = this.checkInventory(collectibleName);
             if (isInInventory) {
@@ -132,30 +138,88 @@ export class InventoryGUISystem {
                 const newIndexInInventory = this.findFirstEmptySlot();
                 this.updateItemPosition(newIndexInInventory, collectibleName);
                 this.updateItemAmount(collectibleName);
-                this.setSlotOccupied(newIndexInInventory);
+                this.setSlotOccupied(newIndexInInventory, collectibleName);
             }
         });
 
-/*         this.scene.events.on(GUIEvents.OPEN_INVENTORY, () => {
-            this.scene.scene.launch("InventoryScene");
-        }); */
+        this.scene.events.on(GUIEvents.ADD_COLLECTIBLE_TO_INVENTORY, (collectibleName: string) => {
+            const isInInventory = this.checkInventory(collectibleName);
+            if (isInInventory) {
+                this.updateItemAmount(collectibleName);
+            } else {
+                const newIndexInInventory = this.findFirstEmptySlot();
+                this.updateItemPosition(newIndexInInventory, collectibleName);
+                this.updateItemAmount(collectibleName);
+                this.setSlotOccupied(newIndexInInventory, collectibleName);
+            }
+        })
     }
 
-    // wahrscheinlich hinfällig, da Event bereits über ButtonSystem geregelt ist! Siehe Button Factory und Button System
     /**
-     * Emits the event responsible for opening the inventory when the player pressed the input key "I".
+     * Emits the event responsible for closing the inventory when the player pressed the input key "U".
      */
-/*     private emitEvent(): void {
-        const playerInputComponent = this.playerEntity.components.get(ComponentID.INPUT) as InputComponent | undefined;
-        if(!playerInputComponent) { throw new Error("Player input component does not exist."); }
+    private emitEvent(): void {
+        // nur für Testzwecke - Logik für Event emitten kommt in ButtonSystem rein
+        this.scene.input.keyboard?.on("keydown-U", () => {
+            this.scene.events.emit(GUIEvents.CLOSE_INVENTORY);
+        })
+    }
 
-        const iKey = playerInputComponent.keys["I"];
-        if (!iKey) { throw new Error("Player input not properly initialized"); }
+    private setInventoryFrameVisible(): void {
+        const visibilityComponent = this.getVisibilityComponentFromBackgroundEntity();
+        const imageComponent = this.getImageComponentFromBackgroundEntity();
+
+        visibilityComponent.isVisible = true;
+        imageComponent.image.setAlpha(1);
+    }
+
+    private setInventoryItemsVisible(): void {
+        const occupiedItems = this.itemsInInventory.filter(item => item.isOccupied);
     
-        this.scene.input.keyboard?.on(`keydown-${iKey}`, () => {
-            this.scene.events.emit(GUIEvents.OPEN_INVENTORY);
+        occupiedItems.forEach(item => {
+            const collectibleName = item.collectibleName;
+            const inventoryItemEntity = this.availableCollectibles.get(collectibleName);
+    
+            if (inventoryItemEntity) {
+                const containerComponent = inventoryItemEntity.components.get(ComponentID.GUI_CONTAINER) as GUIContainerComponent | undefined;
+                const visibilityComponent = inventoryItemEntity.components.get(ComponentID.VISIBILITY) as VisibilityComponent | undefined;
+                if (containerComponent && visibilityComponent) {
+                    containerComponent.container.setVisible(true);
+                    visibilityComponent.isVisible = true;
+                }
+            } else {
+                console.warn(`Collectible "${collectibleName}" cannot be found in availableCollectibles.`);
+            }
         });
-    } */
+    }
+
+    private setInventoryFrameInvisible(): void {
+        const visibilityComponent = this.getVisibilityComponentFromBackgroundEntity();
+        const imageComponent = this.getImageComponentFromBackgroundEntity();
+
+        visibilityComponent.isVisible = false;
+        imageComponent.image.setAlpha(0);
+    }
+
+    private setInventoryItemsInvisible(): void {
+        const occupiedItems = this.itemsInInventory.filter(item => item.isOccupied);
+    
+        occupiedItems.forEach(item => {
+            const collectibleName = item.collectibleName;
+            const inventoryItemEntity = this.availableCollectibles.get(collectibleName);
+    
+            if (inventoryItemEntity) {
+                const containerComponent = inventoryItemEntity.components.get(ComponentID.GUI_CONTAINER) as GUIContainerComponent | undefined;
+                const visibilityComponent = inventoryItemEntity.components.get(ComponentID.VISIBILITY) as VisibilityComponent | undefined;
+                if (containerComponent && visibilityComponent) {
+                    containerComponent.container.setVisible(false);
+                    visibilityComponent.isVisible = false;
+                }
+            } else {
+                console.warn(`Collectible "${collectibleName}" cannot be found in availableCollectibles.`);
+            }
+        });
+    }
 
     private findFirstEmptySlot(): number {
         for (const slot of this.itemsInInventory) {
@@ -195,7 +259,7 @@ export class InventoryGUISystem {
         itemTextComponent.text.setText(`${amountInInventory}x`);
     }
 
-    private setSlotOccupied(newIndexInInventory: number): void  {
+    private setSlotOccupied(newIndexInInventory: number, collectibleName: string): void  {
         const inventoryItem = this.itemsInInventory.find(
             (item) => item.itemIndex === newIndexInInventory
         );
@@ -203,11 +267,29 @@ export class InventoryGUISystem {
         if (!inventoryItem) {
             throw new Error(`No inventory render data found for index ${newIndexInInventory}.`);
         }
+        
         inventoryItem.isOccupied = true;
+        inventoryItem.collectibleName = collectibleName;
     }
 
     private checkInventory(collectibleName: string): boolean {
         return this.itemsInInventory.some((item) => item.collectibleName === collectibleName);
+    }
+
+    private getImageComponentFromBackgroundEntity(): GUIImageComponent {
+        const imageComponent = this.background.components.get(ComponentID.GUI_IMAGE) as GUIImageComponent | undefined;
+        if(!imageComponent) {
+            throw new Error("ImageComponent from background cannot be found.");
+        }
+        return imageComponent;
+    }
+
+    private getVisibilityComponentFromBackgroundEntity(): VisibilityComponent {
+        const visibilityComponent = this.background.components.get(ComponentID.VISIBILITY) as VisibilityComponent | undefined;
+        if(!visibilityComponent) {
+            throw new Error("VisibilityComponent from background cannot be found.");
+        }
+        return visibilityComponent;
     }
 
     private getTextComponentFromInventoryItemEntity(collectibleName: string): GUITextComponent {
@@ -233,7 +315,7 @@ export class InventoryGUISystem {
         if(!inventoryItem) { throw new Error(`Entity with key '${collectibleName}' not found in availableCollectibles.`); }
 
         const containerComponent = inventoryItem.components.get(ComponentID.GUI_CONTAINER) as GUIContainerComponent | undefined;
-        if(!containerComponent) { throw new Error("GUIContainerComponent from pickupMessage cannot be found."); }
+        if(!containerComponent) { throw new Error("GUIContainerComponent from inventory item cannot be found."); }
         return containerComponent;
     }
 }
