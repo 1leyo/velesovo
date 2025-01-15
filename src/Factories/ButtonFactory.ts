@@ -7,6 +7,7 @@ import { PositionComponent } from "../Components/PositionComponent.ts";
 import { GUITextComponent } from "../Components/GUITextComponent.ts";
 import { IDComponent } from "../Components/IDComponent.ts";
 import { ActionKeyComponent } from "../Components/ActionKeyComponent.ts";
+import { VisibilityComponent } from "../Components/VisibilityComponent.ts";
 import Image = Phaser.GameObjects.Image;
 
 export class ButtonFactory implements Factory {
@@ -35,9 +36,9 @@ export class ButtonFactory implements Factory {
     public create(): void {
         const buttons = this.scene.cache.json.get(this.buttons);
         buttons.buttons.forEach(button => {
-            const buttonImage = this.makeButton(button.x, button.y, button.image, button.scale);
+            const buttonImage = this.makeButton(button.x, button.y, button.image, button.scale, button.isVisible);
             const infoText = this.makeButtonText(button.infoText[0].text, button.infoText[0].x, button.infoText[0].y);
-            this.makeButtonEntity(button.name, buttonImage, infoText, button.key);
+            this.makeButtonEntity(button.name, buttonImage, infoText, button.key, button.isVisible);
         });
     }
 
@@ -48,10 +49,17 @@ export class ButtonFactory implements Factory {
      * @param {Image} button - The image of the button icon.
      * @param {Phaser.GameObjects.Text} infoText - The info text of the button.
      * @param {string} key - The key to trigger the buttons' event.
+     * @param {boolean} isVisible - If the button is visible or not.
      *
      * @returns {string} - The unique ID of the created button entity.
      */
-    private makeButtonEntity(name: string, button: Image, infoText: Phaser.GameObjects.Text, key: string): string {
+    private makeButtonEntity(
+        name: string,
+        button: Image,
+        infoText: Phaser.GameObjects.Text,
+        key: string,
+        isVisible: boolean
+    ): string {
         const buttonID = this.entityManager.addEntity();
 
         const idComponent = new IDComponent(name);
@@ -59,12 +67,14 @@ export class ButtonFactory implements Factory {
         const positionComponent = new PositionComponent(button.x, button.y);
         const actionKeyComponent = new ActionKeyComponent(key);
         const guiTextComponent = new GUITextComponent(infoText);
+        const visibilityComponent = new VisibilityComponent(isVisible);
 
         this.entityManager.addComponent(buttonID, ComponentID.ID, idComponent);
         this.entityManager.addComponent(buttonID, ComponentID.GUI_IMAGE, guiImageComponent);
         this.entityManager.addComponent(buttonID, ComponentID.POSITION, positionComponent);
         this.entityManager.addComponent(buttonID, ComponentID.ACTION_KEY, actionKeyComponent);
         this.entityManager.addComponent(buttonID, ComponentID.GUI_TEXT, guiTextComponent);
+        this.entityManager.addComponent(buttonID, ComponentID.VISIBILITY, visibilityComponent);
 
         const tempEntity = this.entityManager.getEntity(buttonID);
         if(!tempEntity) { throw new Error("Error when creating button Entity."); }
@@ -77,12 +87,13 @@ export class ButtonFactory implements Factory {
      *
      * @returns {Phaser.GameObjects.Image} The Phaser image object created.
      */
-    private makeButton(originX: number, originY: number, imageKey: string, scale: number): Image {
+    private makeButton(originX: number, originY: number, imageKey: string, scale: number, isVisible: boolean): Image {
         const button = this.scene.add.image(originX, originY, imageKey);
         button.setScrollFactor(0);
         button.setDepth(GUIConstants.GUI_DEPTH);
         button.setInteractive();
         button.setScale(scale);
+        button.setVisible(isVisible);
         return button;
     }
 

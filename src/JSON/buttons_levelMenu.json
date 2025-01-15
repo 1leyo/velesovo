@@ -7,6 +7,7 @@
       "key": "ESC",
       "image": "home_icon",
       "scale":  0.45,
+      "isVisible": true,
       "infoText": [
         {
           "text": "Drücke ESC",

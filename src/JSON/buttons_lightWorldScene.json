@@ -7,6 +7,7 @@
       "key": "ESC",
       "image": "pause_icon",
       "scale":  0.30,
+      "isVisible": true,
       "infoText": [
         {
           "text": "Drücke ESC für Pause",
@@ -22,11 +23,28 @@
       "key": "I",
       "image": "inventory_icon",
       "scale":  0.28,
+      "isVisible": true,
       "infoText": [
         {
           "text": "Drücke I für Inventar",
           "x": 535,
           "y": 216
+        }
+      ]
+    },
+    {
+      "name": "button_back",
+      "x": 960,
+      "y": 900,
+      "key": "ESC",
+      "image": "quest_background",
+      "scale":  0.2,
+      "isVisible": false,
+      "infoText": [
+        {
+          "text": "Drücke ESC für Zurück",
+          "x": 1090,
+          "y": 900
         }
       ]
     }

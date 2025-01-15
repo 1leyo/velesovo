@@ -5,6 +5,7 @@ import { GUIEvents } from "../Constants/GUIEvents.ts";
 import { GUITextComponent } from "../Components/GUITextComponent.ts";
 import { IDComponent } from "../Components/IDComponent.ts";
 import { ActionKeyComponent } from "../Components/ActionKeyComponent.ts";
+import { VisibilityComponent } from "../Components/VisibilityComponent.ts";
 
 /**
  * A system that creates a button with its functionality.
@@ -31,7 +32,8 @@ export class ButtonSystem {
             ComponentID.GUI_IMAGE,
             ComponentID.POSITION,
             ComponentID.ACTION_KEY,
-            ComponentID.GUI_TEXT
+            ComponentID.GUI_TEXT,
+            ComponentID.VISIBILITY
         ]);
 
         for(const entity of buttonEntities) {
@@ -39,8 +41,9 @@ export class ButtonSystem {
             const guiImageComponent = entity.components.get(ComponentID.GUI_IMAGE) as GUIImageComponent;
             const actionKeyComponent = entity.components.get(ComponentID.ACTION_KEY) as ActionKeyComponent;
             const guiTextComponent = entity.components.get(ComponentID.GUI_TEXT) as GUITextComponent;
+            const visibilityComponent = entity.components.get(ComponentID.VISIBILITY) as VisibilityComponent;
 
-            this.emitEvents(idComponent, guiImageComponent, guiTextComponent, actionKeyComponent);
+            this.emitEvents(idComponent, guiImageComponent, guiTextComponent, actionKeyComponent, visibilityComponent);
             this.registerEvents();
         }
     }
@@ -53,16 +56,21 @@ export class ButtonSystem {
      * @param {GUIImageComponent} guiImageComponent - The image over which the user hovers for info text.
      * @param {GUITextComponent} guiTextComponent - The info text for the buttonEntity.
      * @param {ActionKeyComponent} actionKeyComponent - The input key to emit the event for this button.
+     * @param {VisibilityComponent} visibilityComponent - If the button is visible or not.
      */
     private emitEvents(
         idComponent: IDComponent,
         guiImageComponent: GUIImageComponent,
         guiTextComponent: GUITextComponent,
-        actionKeyComponent: ActionKeyComponent
+        actionKeyComponent: ActionKeyComponent,
+        visibilityComponent: VisibilityComponent
     ): void {
 
         this.scene.input.keyboard.on(`keydown-${actionKeyComponent.key}`, () => {
-                this.scene.events.emit(GUIEvents.PRESSED, idComponent.id);
+            let id;
+            //if (inventory.isVisible) {id = "button_back"} else {id = idComponent.id}
+            id = idComponent.id;
+            this.scene.events.emit( GUIEvents.PRESSED, id, visibilityComponent);
         });
 
         guiImageComponent.image.on("pointerover", () => {
@@ -97,13 +105,34 @@ export class ButtonSystem {
                     break;
                 case "button_inventory":
                     this.scene.scene.pause();
-                    this.scene.scene.launch("...");
+                    //Inventory visibility auf true setzen
+                    this.setVisibilityBackButton(true);
                     break;
                 case "button_back":
+                    this.setVisibilityBackButton(false);
                     this.scene.scene.resume("LightWorldScene");
                     this.scene.scene.stop();
                     break;
             }
         });
+    }
+
+    private setVisibilityBackButton(isVisible: boolean): void {
+        const buttonEntities = this.entityManager.getEntitiesWithComponents([
+            ComponentID.ID,
+            ComponentID.GUI_IMAGE,
+            ComponentID.VISIBILITY
+        ]);
+
+        for(const entity of buttonEntities) {
+            const idComponent = entity.components.get(ComponentID.ID) as IDComponent;
+            const guiImageComponent = entity.components.get(ComponentID.GUI_IMAGE) as GUIImageComponent;
+            const visibilityComponent = entity.components.get(ComponentID.VISIBILITY) as VisibilityComponent;
+
+            if(idComponent.id === "button_back") {
+                visibilityComponent.isVisible = isVisible;
+                guiImageComponent.image.setVisible(isVisible);
+            }
+        }
     }
 }
