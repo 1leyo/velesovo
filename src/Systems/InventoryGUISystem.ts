@@ -43,7 +43,6 @@ export class InventoryGUISystem {
         this.initializeInventoryFrame();
         this.initializeItemDescription();
         this.registerEvents();
-        this.emitEvents();
     }
 
     /**
@@ -82,7 +81,7 @@ export class InventoryGUISystem {
         backgroundImage.setOrigin(0.5);
         backgroundImage.setScrollFactor(0);
         backgroundImage.setScale(0.50);
-        backgroundImage.setDepth(GUIConstants.GUI_DEPTH);
+        backgroundImage.setDepth(GUIConstants.GUI_DEPTH - 2);
         backgroundImage.setAlpha(0);
 
         const guiImageComponent = new GUIImageComponent(backgroundImage);
@@ -131,13 +130,13 @@ export class InventoryGUISystem {
 
         const containerComponent = new GUIContainerComponent(itemDescription);
         const positionComponent = new PositionComponent(itemDescription.x, itemDescription.y);
-        const backgroundWindowComponent = new GUIShapeComponent(itemDescription.getByName("descriptionBackground") as Graphics);
+        const shapeComponent = new GUIShapeComponent(itemDescription.getByName("descriptionBackground") as Graphics);
         const textComponent = new GUITextComponent(itemDescription.getByName("descriptionText") as Text);
         const visibilityComponent = new VisibilityComponent(false);
 
         this.entityManager.addComponent(itemDescriptionID, ComponentID.GUI_CONTAINER, containerComponent);
         this.entityManager.addComponent(itemDescriptionID, ComponentID.POSITION, positionComponent);
-        this.entityManager.addComponent(itemDescriptionID, ComponentID.GUI_SHAPE, backgroundWindowComponent);
+        this.entityManager.addComponent(itemDescriptionID, ComponentID.GUI_SHAPE, shapeComponent);
         this.entityManager.addComponent(itemDescriptionID, ComponentID.GUI_TEXT, textComponent);
         this.entityManager.addComponent(itemDescriptionID, ComponentID.VISIBILITY, visibilityComponent);
 
@@ -221,16 +220,6 @@ export class InventoryGUISystem {
         });
 
         this.registerHoverEventsForInventoryItems();
-    }
-
-    /**
-     * Emits the event responsible for closing the inventory when the player pressed the input key "U".
-     */
-    private emitEvents(): void {
-        // nur für Testzwecke - Logik für Event emitten kommt in ButtonSystem rein
-        this.scene.input.keyboard?.on("keydown-U", () => {
-            this.scene.events.emit(GUIEvents.CLOSE_INVENTORY);
-        });
     }
 
     private registerHoverEventsForInventoryItems(): void {
@@ -395,6 +384,9 @@ export class InventoryGUISystem {
         itemToRemove.collectibleName = "";
     }
 
+    /**
+     * Shows the item description text that is displayed under the inventory item.
+     */
     private showItemDescription(collectibleName: string, colltectibleContainerComponent: GUIContainerComponent): void {
         const textComponent = this.itemDescription.components.get(ComponentID.GUI_TEXT) as GUITextComponent | undefined;
         const visibilityComponent = this.itemDescription.components.get(ComponentID.VISIBILITY) as VisibilityComponent | undefined;
@@ -414,11 +406,14 @@ export class InventoryGUISystem {
         visibilityComponent.isVisible = true;
     }
 
+    /**
+     * Hides the item description text that is displayed under the inventory item.
+     */
     private hideItemDescription(): void {
         const visibilityComponent = this.itemDescription.components.get(ComponentID.VISIBILITY) as VisibilityComponent | undefined;
         const containerComponent = this.itemDescription.components.get(ComponentID.GUI_CONTAINER) as GUIContainerComponent | undefined;
     
-        if (!visibilityComponent || !containerComponent) {
+        if(!visibilityComponent || !containerComponent) {
             throw new Error("Required components of item description entity cannot be found.");
         }
     
@@ -426,6 +421,12 @@ export class InventoryGUISystem {
         visibilityComponent.isVisible = false;
     }
 
+    /**
+     * Retrieves the `GUIImageComponent` from the background entity.
+     *
+     * @returns {GUIImageComponent} The `GUIImageComponent` associated with the background entity.
+     * @throws {Error} If the `GUIImageComponent` cannot be found.
+     */
     private getImageComponentFromBackgroundEntity(): GUIImageComponent {
         const imageComponent = this.background.components.get(ComponentID.GUI_IMAGE) as GUIImageComponent | undefined;
         if(!imageComponent) {
@@ -434,6 +435,12 @@ export class InventoryGUISystem {
         return imageComponent;
     }
 
+    /**
+     * Retrieves the `VisibilityComponent` from the background entity.
+     *
+     * @returns {VisibilityComponent} The `VisibilityComponent` associated with the background entity.
+     * @throws {Error} If the `VisibilityComponent` cannot be found.
+     */
     private getVisibilityComponentFromBackgroundEntity(): VisibilityComponent {
         const visibilityComponent = this.background.components.get(ComponentID.VISIBILITY) as VisibilityComponent | undefined;
         if(!visibilityComponent) {
@@ -442,6 +449,13 @@ export class InventoryGUISystem {
         return visibilityComponent;
     }
 
+    /**
+     * Retrieves the `GUITextComponent` from an inventory item entity specified by passing the key.
+     *
+     * @returns {GUITextComponent} The `GUITextComponent` associated with the inventory item entity.
+     * @throws {Error} If the entity cannot be retrieved via the passed key.
+     * @throws {Error} If the `PositionComponent` cannot be found.
+     */
     private getTextComponentFromInventoryItemEntity(collectibleName: string): GUITextComponent {
         const inventoryItem = this.availableCollectibles.get(collectibleName);
         if(!inventoryItem) { throw new Error(`Entity with key '${collectibleName}' not found in availableCollectibles.`); }
@@ -451,6 +465,13 @@ export class InventoryGUISystem {
         return textComponent;
     }
 
+    /**
+     * Retrieves the `PositionComponent` from an inventory item entity specified by passing the key.
+     *
+     * @returns {PositionComponent} The `PositionComponent` associated with the inventory item entity.
+     * @throws {Error} If the entity cannot be retrieved via the passed key.
+     * @throws {Error} If the `PositionComponent` cannot be found.
+     */
     private getPositionComponentFromInventoryItemEntity(collectibleName: string): PositionComponent {
         const inventoryItem = this.availableCollectibles.get(collectibleName);
         if(!inventoryItem) { throw new Error(`Entity with key '${collectibleName}' not found in availableCollectibles.`); }
@@ -460,15 +481,29 @@ export class InventoryGUISystem {
         return positionComponent;
     }
 
+    /**
+     * Retrieves the `GUIContainerComponent` from an inventory item entity specified by passing the key.
+     *
+     * @returns {GUIContainerComponent} The `GUIContainerComponent` associated with the inventory item entity.
+     * @throws {Error} If the entity cannot be retrieved via the passed key.
+     * @throws {Error} If the `GUIContainerComponent` cannot be found.
+     */
     private getContainerComponentFromInventoryItemEntity(collectibleName: string): GUIContainerComponent {
         const inventoryItem = this.availableCollectibles.get(collectibleName);
         if(!inventoryItem) { throw new Error(`Entity with key '${collectibleName}' not found in availableCollectibles.`); }
 
         const containerComponent = inventoryItem.components.get(ComponentID.GUI_CONTAINER) as GUIContainerComponent | undefined;
-        if(!containerComponent) { throw new Error("GUIContainerComponent from inventory item entity annot be found."); }
+        if(!containerComponent) { throw new Error("GUIContainerComponent from inventory item entity cannot be found."); }
         return containerComponent;
     }
 
+    /**
+     * Retrieves the `VisibilityComponent` from an inventory item entity specified by passing the key.
+     *
+     * @returns {VisibilityComponent} The `VisibilityComponent` associated with the inventory item entity.
+     * @throws {Error} If the entity cannot be retrieved via the passed key.
+     * @throws {Error} If the `VisibilityComponent` cannot be found.
+     */
     private getVisibilityComponentFromInventoryItemEntity(collectibleName: string): VisibilityComponent {
         const inventoryItem = this.availableCollectibles.get(collectibleName);
         if(!inventoryItem) { throw new Error(`Entity with key '${collectibleName}' not found in availableCollectibles.`); }
