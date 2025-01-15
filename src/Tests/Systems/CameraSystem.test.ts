@@ -1,8 +1,8 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { EntityManager } from "../Entity/EntityManager.ts";
-import { CameraSystem } from "../Systems/CameraSystem.ts";
-import { Constants } from "../Constants/Constants.ts";
-import { ComponentID } from "../Constants/ComponentID.ts";
+import { EntityManager } from "../../Entity/EntityManager.ts";
+import { CameraSystem } from "../../Systems/CameraSystem.ts";
+import { Constants } from "../../Constants/Constants.ts";
+import { ComponentID } from "../../Constants/ComponentID.ts";
 
 class MockCamera {
     setZoom = vi.fn();
