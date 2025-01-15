@@ -54,7 +54,7 @@ class MockInputComponent implements Component {
     };
 }
 
-describe("Testing: system class CollectibleSystem", () => {
+describe("system class CollectibleSystem", () => {
     let entityManager: EntityManager;
     let system: CollectibleSystem;
     let scene: MockScene;

@@ -9,7 +9,7 @@ class MockCamera {
     startFollow = vi.fn();
 }
 
-describe("Testing: system class CameraSystem", () => {
+describe("system class CameraSystem", () => {
     let entityManager: EntityManager;
     let cameraSystem: CameraSystem;
     let mockCamera: MockCamera;
@@ -31,7 +31,7 @@ describe("Testing: system class CameraSystem", () => {
         cameraSystem = new CameraSystem(entityManager, mockCamera as never);
     });
 
-    it("Should set the camera zoom on create.", () => {
+    it("Should properly set the camera zoom on create.", () => {
         cameraSystem.create();
 
         expect(mockCamera.setZoom).toHaveBeenCalledWith(Constants.CAMERA_ZOOM);

@@ -17,7 +17,7 @@ class MockSprite {
     };
 }
 
-describe("Testing: system class PlayerAnimationSystem", () => {
+describe("system class PlayerAnimationSystem", () => {
     let entityManager: EntityManager;
     let system: PlayerAnimationSystem;
     const sprite = new MockSprite();

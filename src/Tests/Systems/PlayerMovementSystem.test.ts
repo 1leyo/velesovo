@@ -44,7 +44,7 @@ class MockInputComponent implements Component {
     };
 }
 
-describe("Testing: system class PlayerMovementSystem", () => {
+describe("system class PlayerMovementSystem", () => {
     let entityManager: EntityManager;
     let system: PlayerMovementSystem;
     let scene: MockScene;
@@ -71,7 +71,7 @@ describe("Testing: system class PlayerMovementSystem", () => {
         entityManager.addComponent(id, ComponentID.INPUT, mockInput);
     });
 
-    it("Should move up when key W is pressed.", () => {
+    it("Should move up when key 'W' is pressed.", () => {
         mockInput.keys.W.isDown = true;
 
         system.update();
@@ -79,7 +79,7 @@ describe("Testing: system class PlayerMovementSystem", () => {
         expect(velocityComponent.velocityY).toBe(-Constants.MOVEMENT_SPEED);
     });
 
-    it("Should move down when key S is pressed.", () => {
+    it("Should move down when key 'S' is pressed.", () => {
         mockInput.keys.S.isDown = true;
 
         system.update();
@@ -87,7 +87,7 @@ describe("Testing: system class PlayerMovementSystem", () => {
         expect(velocityComponent.velocityY).toBe(Constants.MOVEMENT_SPEED);
     });
 
-    it("Should move right when key D is pressed.", () => {
+    it("Should move right when key 'D' is pressed.", () => {
         mockInput.keys.D.isDown = true;
 
         system.update();
@@ -95,7 +95,7 @@ describe("Testing: system class PlayerMovementSystem", () => {
         expect(velocityComponent.velocityX).toBe(Constants.MOVEMENT_SPEED);
     });
 
-    it("Should move left when key A is pressed.", () => {
+    it("Should move left when key 'A' is pressed.", () => {
         mockInput.keys.A.isDown = true;
 
         system.update();
@@ -103,7 +103,7 @@ describe("Testing: system class PlayerMovementSystem", () => {
         expect(velocityComponent.velocityX).toBe(-Constants.MOVEMENT_SPEED);
     });
 
-    it("Should move up-left when key A and W is pressed.", () => {
+    it("Should move up-left when key 'A' and 'W' is pressed.", () => {
         mockInput.keys.A.isDown = true;
         mockInput.keys.W.isDown = true;
 
@@ -113,7 +113,7 @@ describe("Testing: system class PlayerMovementSystem", () => {
         expect(velocityComponent.velocityY).toBe(-Constants.MOVEMENT_SPEED * Constants.DIAGONAL_SLOWDOWN);
     });
 
-    it("Should move up-right when key D and W is pressed.", () => {
+    it("Should move up-right when key 'D' and 'W' is pressed.", () => {
         mockInput.keys.D.isDown = true;
         mockInput.keys.W.isDown = true;
 
@@ -123,7 +123,7 @@ describe("Testing: system class PlayerMovementSystem", () => {
         expect(velocityComponent.velocityY).toBe(-Constants.MOVEMENT_SPEED * Constants.DIAGONAL_SLOWDOWN);
     });
 
-    it("Should move down-left when key A and S is pressed.", () => {
+    it("Should move down-left when key 'A' and 'S' is pressed.", () => {
         mockInput.keys.S.isDown = true;
         mockInput.keys.A.isDown = true;
 
@@ -133,7 +133,7 @@ describe("Testing: system class PlayerMovementSystem", () => {
         expect(velocityComponent.velocityY).toBe(Constants.MOVEMENT_SPEED * Constants.DIAGONAL_SLOWDOWN);
     });
 
-    it("Should move down-right when key D and S is pressed.", () => {
+    it("Should move down-right when key 'D' and 'S' is pressed.", () => {
         mockInput.keys.S.isDown = true;
         mockInput.keys.D.isDown = true;
 
@@ -143,7 +143,7 @@ describe("Testing: system class PlayerMovementSystem", () => {
         expect(velocityComponent.velocityY).toBe(Constants.MOVEMENT_SPEED * Constants.DIAGONAL_SLOWDOWN);
     });
 
-    it("Should emit SoundEvents.STEPS when moving.", () => {
+    it("Should emit 'SoundEvents.STEPS' when moving.", () => {
         mockInput.keys.S.isDown = true;
         mockInput.keys.D.isDown = true;
 
@@ -152,7 +152,7 @@ describe("Testing: system class PlayerMovementSystem", () => {
         expect(scene.events.emit).toHaveBeenCalledWith(SoundEvents.STEPS);
     });
 
-    it("Should emit SoundEvents.STEPS_STOP when not moving and step sound is currently playing.", () => {
+    it("Should emit 'SoundEvents.STEPS_STOP' when not moving and step sound is currently playing.", () => {
         system["isStepSoundPlaying"] = true;
 
         system.update();
