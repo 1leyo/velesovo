@@ -49,7 +49,7 @@ function makeMockNPCEntity(): string {
     return entityID;
 }
 
-describe("Testing: class QuestHelper", () => {
+describe("helper class QuestHelper", () => {
     beforeEach(() => {
         entityManager = new EntityManager();
         questHelper = new QuestHelper(entityManager);
