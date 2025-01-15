@@ -28,7 +28,7 @@ describe("Testing: system class CameraSystem", () => {
         ]);
 
         mockCamera = new MockCamera();
-        cameraSystem = new CameraSystem(entityManager, mockCamera as any);
+        cameraSystem = new CameraSystem(entityManager, mockCamera as never);
     });
 
     it("Should set the camera zoom on create.", () => {
