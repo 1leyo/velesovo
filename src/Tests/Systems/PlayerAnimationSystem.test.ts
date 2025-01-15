@@ -25,7 +25,6 @@ describe("Testing: system class PlayerAnimationSystem", () => {
     const positionComponent = new PositionComponent(20, 49);
     const velocityComponent = new VelocityComponent(0, 0);
 
-
     beforeEach(() => {
         entityManager = new EntityManager();
         system = new PlayerAnimationSystem(entityManager);
