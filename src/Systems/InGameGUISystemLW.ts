@@ -390,7 +390,7 @@ export class InGameGUISystemLW {
             duration: 500,
             ease: "Power1",
             onComplete: () => {
-                this.scene.time.delayedCall(2000, () => {
+                this.scene.time.delayedCall(250, () => {
                     this.scene.tweens.add({
                         targets: container,
                         alpha: 0,
