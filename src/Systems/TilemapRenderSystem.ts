@@ -81,7 +81,6 @@ export class TilemapRenderSystem {
             { id: "Trees", depth: 1 },
             { id: "Bushes", depth: 1 },
             { id: "Plants", depth: 0 },
-            { id: "CollectibleMushrooms", depth: 0 },
             { id: "Wheat", depth: 1 },
             { id: "Houses", depth: 1 }
         ];
