@@ -11,6 +11,42 @@
         "height": 150
       },
       "active": true
+    },
+    {
+      "id": "quest_villager",
+      "position": {
+        "x": -3600,
+        "y": 4500
+      },
+      "size": {
+        "width": 350,
+        "height": 250
+      },
+      "active": true
+    },
+    {
+      "id": "quest_fisher",
+      "position": {
+        "x": -923,
+        "y": 2784
+      },
+      "size": {
+        "width": 150,
+        "height": 150
+      },
+      "active": true
+    },
+    {
+      "id": "quest_complete_witch",
+      "position": {
+        "x": 4000,
+        "y": 3333
+      },
+      "size": {
+        "width": 150,
+        "height": 150
+      },
+      "active": true
     }
   ]
 }
