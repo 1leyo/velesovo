@@ -41,5 +41,6 @@ export enum ComponentID {
     ATTACK_DAMAGE = "AttackDamage",
     GUI_CONTAINER = "GUIContainer",
     GUI_IMAGE = "GUIImage",
-    GUI_SHAPE = "GUIShape"
+    GUI_SHAPE = "GUIShape",
+    ACTIVE = "ActivityStatus",
 }

@@ -5,6 +5,7 @@ import { PositionComponent } from "../Components/PositionComponent.ts";
 import { ComponentID } from "../Constants/ComponentID.ts";
 import { TriggerComponent } from "../Components/TriggerComponent.ts";
 import { IDComponent } from "../Components/IDComponent.ts";
+import { ActiveComponent } from "../Components/ActiveComponent.ts";
 
 export class TriggerzoneFactory implements Factory {
     private entityManager: EntityManager;
@@ -22,12 +23,15 @@ export class TriggerzoneFactory implements Factory {
                 zone.position.x,
                 zone.position.y,
                 zone.size.width,
-                zone.size.height
+                zone.size.height,
+                zone.active
             );
         });
     }
 
-    private makeTriggerzone(id: string, x: number, y: number, width: number, height: number): void {
+    private makeTriggerzone(id: string, x: number, y: number, width: number, height: number, active: boolean): void {
+        if(!active) { return; }
+
         const entityID = this.entityManager.addEntity();
 
         const idComponent = new IDComponent(id);
@@ -43,5 +47,8 @@ export class TriggerzoneFactory implements Factory {
 
         const positionComponent = new PositionComponent(x, y);
         this.entityManager.addComponent(entityID, ComponentID.POSITION, positionComponent);
+
+        const activeComponent = new ActiveComponent(active);
+        this.entityManager.addComponent(entityID, ComponentID.ACTIVE, activeComponent);
     }
 }

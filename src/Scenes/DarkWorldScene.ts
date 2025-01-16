@@ -7,6 +7,7 @@ import { EnemyFactory } from "../Factories/EnemyFactory.ts";
 import { PlayerRenderSystem } from "../Systems/DarkWorld/PlayerRenderSystem.ts";
 import { EnemyInformationRenderSystem } from "../Systems/DarkWorld/EnemyInformationRenderSystem.ts";
 import { CombatSystem } from "../Systems/DarkWorld/CombatSystem.ts";
+import { ActiveComponent } from "../Components/ActiveComponent.ts";
 
 export class DarkWorldScene extends Phaser.Scene {
     private entityManager: EntityManager;
@@ -21,6 +22,11 @@ export class DarkWorldScene extends Phaser.Scene {
         this.entityManager = data.entityManager;
         this.triggerZoneEntity = data.triggerEntity;
         this.levelID = this.initLevelID();
+
+        this.events.on(Phaser.Scenes.Events.SHUTDOWN, () => {
+            const activeComponent = this.triggerZoneEntity.getComponent<ActiveComponent>(ComponentID.ACTIVE);
+            activeComponent.active = false;
+        });
     }
 
     public create(): void {
