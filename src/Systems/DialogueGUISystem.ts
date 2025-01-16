@@ -117,7 +117,7 @@ export class DialogueGUISystem {
 
         this.backgroundImage = this.scene.add.image(x, y, key);
         this.backgroundImage.setVisible(visibilityComponent.isVisible);
-        this.backgroundImage.setDepth(GUIConstants.GUI_DEPTH - 1);
+        this.backgroundImage.setDepth(GUIConstants.GUI_DEPTH - 4);
     }
 
     /**
@@ -294,7 +294,7 @@ export class DialogueGUISystem {
             fontSize: "16px"
         };
         const text = this.scene.add.text(x, y, content, style);
-        text.setDepth(GUIConstants.GUI_DEPTH);
+        text.setDepth(GUIConstants.GUI_DEPTH -3);
 
         return text;
     }
