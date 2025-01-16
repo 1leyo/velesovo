@@ -5,6 +5,7 @@ import { ComponentID } from "../Constants/ComponentID.ts";
 import Tilemap = Phaser.Tilemaps.Tilemap;
 import Tileset = Phaser.Tilemaps.Tileset;
 import TilemapLayer = Phaser.Tilemaps.TilemapLayer;
+import mapLayers from "../JSON/map_layers.json";
 
 /**
  * A system that handles the rendering of a tilemap with its associated tileset.
@@ -70,20 +71,7 @@ export class TilemapRenderSystem {
      * This method calls `addTilesetLayer` for each layer in the predefined list.
      */
     private createLayers(): void {
-        const layers = [
-            { id: "Ground", depth: -2 },
-            { id: "DecorationWell", depth: 0 },
-            { id: "DecorationScarecrow", depth: 0 },
-            { id: "DecorationSign", depth: 0 },
-            { id: "DecorationSheep", depth: 0 },
-            { id: "BushesForest", depth: -1 },
-            { id: "TreesForest", depth: 1 },
-            { id: "Trees", depth: 1 },
-            { id: "Bushes", depth: 1 },
-            { id: "Plants", depth: 0 },
-            { id: "Wheat", depth: 1 },
-            { id: "Houses", depth: 1 }
-        ];
+        const layers = mapLayers;
 
         layers.forEach(({ id, depth }) => {
             const layer = this.addTilesetLayer(id);
