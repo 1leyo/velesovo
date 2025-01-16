@@ -72,8 +72,6 @@ export class ButtonSystem {
 
         this.scene.input.keyboard.on(`keydown-${actionKeyComponent.key}`, () => {
             let id;
-            //if (inventory.isVisible) {id = "button_back"} else {id = idComponent.id}
-
             if(this.isInventoryOpen) {id = "button_back";} else {id = idComponent.id;}
 
             id = idComponent.id;
@@ -108,8 +106,10 @@ export class ButtonSystem {
                     this.scene.scene.start("MainMenuScene");
                     break;
                 case "button_pause":
-                    this.scene.scene.pause();
-                    this.scene.scene.launch("PauseMenuLW");
+                    if(!this.isInventoryOpen) {
+                        this.scene.scene.pause();
+                        this.scene.scene.launch("PauseMenuLW");
+                    }
                     break;
                 case "button_inventory":
                     this.isInventoryOpen = true;
@@ -120,14 +120,6 @@ export class ButtonSystem {
                     this.isInventoryOpen = false;
                     this.setVisibilityBackButton(false);
                     this.scene.events.emit(GUIEvents.CLOSE_INVENTORY);
-                    this.scene.scene.pause();
-                    //Inventory visibility auf true setzen
-                    this.setVisibilityBackButton(true);
-                    break;
-                case "button_back":
-                    this.setVisibilityBackButton(false);
-                    this.scene.scene.resume("LightWorldScene");
-                    this.scene.scene.stop();
                     break;
             }
         });

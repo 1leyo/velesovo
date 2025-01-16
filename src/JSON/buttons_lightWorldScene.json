@@ -47,22 +47,6 @@
           "y": 216
         }
       ]
-    },
-    {
-      "name": "button_back",
-      "x": 960,
-      "y": 900,
-      "key": "ESC",
-      "image": "quest_background",
-      "scale":  0.2,
-      "isVisible": false,
-      "infoText": [
-        {
-          "text": "Drücke ESC für Zurück",
-          "x": 1090,
-          "y": 900
-        }
-      ]
     }
   ]
 }
