@@ -82,6 +82,56 @@ export class CollectibleSystem {
     }
 
     /**
+     * Handles the collected item by marking it as picked up and hiding its sprite from the world.
+     *
+     * @param {Entity} entity - The entity representing the collectible item.
+     */
+    private handleCollectibleEntity(entity: Entity): void {
+        const collectibleComponent = entity.components.get(ComponentID.COLLECTIBLE) as CollectibleComponent | undefined;
+        if(!collectibleComponent) { throw new Error("Collectible component does not exist."); }
+
+        if(collectibleComponent.isPickedUp) {
+            return;
+        }
+
+        collectibleComponent.isPickedUp = true;
+
+        this.scene.events.emit(SoundEvents.COLLECT_COLLECTIBLE);
+
+        const spriteComponent = entity.components.get(ComponentID.SPRITE) as SpriteComponent | undefined;
+        if(!spriteComponent) { throw new Error("Sprite component does not exist."); }
+
+        spriteComponent.sprite.setVisible(false);
+
+        const visibilityComponent = entity.components.get(ComponentID.VISIBILITY) as VisibilityComponent | undefined;
+        if(!visibilityComponent) { throw new Error("Visibility component does not exist."); }
+
+        visibilityComponent.isVisible = false;
+
+        this.scene.matter.world.remove(spriteComponent.sprite);
+        
+        const collectibleName = this.inventoryHelper.getCollectibleDisplayName(spriteComponent.spriteKey);
+        const collectibleKey = spriteComponent.spriteKey;
+        this.scene.events.emit(GUIEvents.SHOW_PICKUPMESSAGE, collectibleName, collectibleKey);
+        this.scene.events.emit(GUIEvents.UPDATE_QUESTDISPLAY_PROGRESS, collectibleKey);
+        this.scene.events.emit(GUIEvents.ADD_COLLECTIBLE_TO_INVENTORY, collectibleKey);
+    }
+
+    /**
+     * Moves the collected item to the player's inventory.
+     *
+     * @param {Entity} collectibleEntity - The entity representing the collectible item.
+     * @param {Entity} playerEntity - The entity representing the player who is collecting the item.
+     */
+    private moveToInventory(collectibleEntity: Entity, playerEntity: Entity): void {
+        const inventoryComponent = playerEntity.components.get(ComponentID.INVENTORY) as InventoryComponent | undefined;
+
+        if(!inventoryComponent) { throw new Error("InventoryComponent does not exist."); }
+
+        inventoryComponent.inventory.set(collectibleEntity.id, collectibleEntity);
+    }
+
+    /**
      * Initializes the player entity by fetching it from the entity manager.
      *
      * The player entity is expected to have the `INPUT`, `INVENTORY`, `VELOCITY`, and `SPRITE` components.

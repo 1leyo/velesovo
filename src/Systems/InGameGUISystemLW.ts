@@ -39,7 +39,7 @@ export class InGameGUISystemLW {
     private amountNeeded = 0;
 
     /**
-     * Creates a new instance of the `DialogueGUISystem`.
+     * Creates a new instance of the `InGameGUISystem`.
      *
      * @param {EntityManager} entityManager - Manages all entities and their components in the ECS pattern.
      * @param {Phaser.Scene} scene - The current scene in which the GUI is rendered.
@@ -390,7 +390,7 @@ export class InGameGUISystemLW {
             duration: 500,
             ease: "Power1",
             onComplete: () => {
-                this.scene.time.delayedCall(2000, () => {
+                this.scene.time.delayedCall(250, () => {
                     this.scene.tweens.add({
                         targets: container,
                         alpha: 0,

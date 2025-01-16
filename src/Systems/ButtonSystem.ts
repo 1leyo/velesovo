@@ -15,6 +15,8 @@ export class ButtonSystem {
     private entityManager: EntityManager;
     private scene: Phaser.Scene;
 
+    private isInventoryOpen: boolean;
+
     /**
      * Creates an instance of the `ButtonSystem`.
      *
@@ -36,6 +38,7 @@ export class ButtonSystem {
             ComponentID.VISIBILITY
         ]);
 
+        this.registerEvents(); // Bug Fix: register Events außerhalb von for schleife
         for(const entity of buttonEntities) {
             const idComponent = entity.components.get(ComponentID.ID) as IDComponent;
             const guiImageComponent = entity.components.get(ComponentID.GUI_IMAGE) as GUIImageComponent;
@@ -44,6 +47,7 @@ export class ButtonSystem {
             const visibilityComponent = entity.components.get(ComponentID.VISIBILITY) as VisibilityComponent;
 
             this.emitEvents(idComponent, guiImageComponent, guiTextComponent, actionKeyComponent, visibilityComponent);
+
             this.registerEvents();
         }
     }
@@ -69,7 +73,11 @@ export class ButtonSystem {
         this.scene.input.keyboard.on(`keydown-${actionKeyComponent.key}`, () => {
             let id;
             //if (inventory.isVisible) {id = "button_back"} else {id = idComponent.id}
+
+            if(this.isInventoryOpen) {id = "button_back";} else {id = idComponent.id;}
+
             id = idComponent.id;
+
             this.scene.events.emit( GUIEvents.PRESSED, id, visibilityComponent);
         });
 
@@ -104,6 +112,14 @@ export class ButtonSystem {
                     this.scene.scene.launch("PauseMenuLW");
                     break;
                 case "button_inventory":
+                    this.isInventoryOpen = true;
+                    this.setVisibilityBackButton(true);
+                    this.scene.events.emit(GUIEvents.OPEN_INVENTORY);
+                    break;
+                case "button_back":
+                    this.isInventoryOpen = false;
+                    this.setVisibilityBackButton(false);
+                    this.scene.events.emit(GUIEvents.CLOSE_INVENTORY);
                     this.scene.scene.pause();
                     //Inventory visibility auf true setzen
                     this.setVisibilityBackButton(true);
