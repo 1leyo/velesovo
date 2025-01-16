@@ -10,7 +10,7 @@ import { GUIContainerComponent } from "../Components/GUIContainerComponent.ts";
 import { GUITextComponent } from "../Components/GUITextComponent.ts";
 import { GUIShapeComponent } from "../Components/GUIShapeComponent.ts";
 import { InventoryRenderData } from "../Data/InventoryRenderData.ts";
-import inventoryItemPositions from "../JSON/inventoryItem_positions.json"
+import inventoryItemPositions from "../JSON/inventoryItem_positions.json";
 import { InventoryHelper } from "../Helper/InventoryHelper.ts";
 import { GUIEvents } from "../Constants/GUIEvents.ts";
 import { GUIConstants } from "../Constants/GUIConstants.ts";
@@ -18,6 +18,12 @@ import Text = Phaser.GameObjects.Text;
 import Graphics = Phaser.GameObjects.Graphics;
 import Container = Phaser.GameObjects.Container;
 
+/**
+ * Manages the graphical user interface (GUI) elements of the player´s inventory.
+ *
+ * The `InventoryGUISystem` handles the visual representation of the current items in the inventory
+ * and updates it dynamically by listening to various events induced by the player.
+ */
 export class InventoryGUISystem {
     private entityManager: EntityManager;
     private scene: Phaser.Scene;
@@ -30,11 +36,22 @@ export class InventoryGUISystem {
     private availableCollectibles: Map<string, Entity> = new Map();
     private itemsInInventory: InventoryRenderData[] = [];
 
+    /**
+     * Creates a new instance of the `InventoryGUISystem`.
+     *
+     * @param {EntityManager} entityManager - Manages all entities and their components in the ECS pattern.
+     * @param {Phaser.Scene} scene - The current scene in which the GUI is rendered.
+     */
     constructor(entityManager: EntityManager, scene: Phaser.Scene) {
         this.entityManager = entityManager;
         this.scene = scene;
     }
 
+    /**
+     * Initializes GUI elements like the inventory frame, containers for the individual inventory items
+     * and their description. Also initializes the render data for dynamically updating the display of the items.
+     * Sets up the required player entity reference to retrieve required data via the inventory helper.
+     */
     public create(): void {
         this.initializePlayerEntityReference();
         this.initializeInventoryHelper();
@@ -74,6 +91,12 @@ export class InventoryGUISystem {
         this.inventoryHelper = new InventoryHelper(inventoryComponent);
     }
 
+    /**
+     * Creates and initializes the background entity representing the inventory frame
+     * which consists of a GUIImage, position and visibility component.
+     * 
+     * @throws {Error} If the background could not be created.
+     */
     private initializeInventoryFrame(): void {
         const backgroundID = this.entityManager.addEntity();
 
@@ -85,17 +108,26 @@ export class InventoryGUISystem {
         backgroundImage.setAlpha(0);
 
         const guiImageComponent = new GUIImageComponent(backgroundImage);
+        const positionComponent = new PositionComponent(backgroundImage.x, backgroundImage.y);
         const visibilityComponent = new VisibilityComponent(false);
 
         this.entityManager.addComponent(backgroundID, ComponentID.GUI_IMAGE, guiImageComponent);
+        this.entityManager.addComponent(backgroundID, ComponentID.POSITION, positionComponent);
         this.entityManager.addComponent(backgroundID, ComponentID.VISIBILITY, visibilityComponent);
 
         const tempEntity = this.entityManager.getEntity(backgroundID);
-        if (!tempEntity) { throw new Error("Error when creating background Entity."); }
+        if(!tempEntity) { throw new Error("Error when creating background entity."); }
 
         this.background = tempEntity;
     }
 
+    /**
+     * Creates and initializes the individual inventory item entities of all available collectibles
+     * which consist of a ID, GUIContainer, Position, GUIImage and GUIText component.
+     * Stores the created entities in a map using the idComponent as key for easier access.
+     * 
+     * @throws {Error} If the IDComponent of a inventory item cannot be found.
+     */
     private initializeAvailableCollectibles(): void {
         const inventoryItemEntities = this.entityManager.getEntitiesWithComponents([
             ComponentID.ID,
@@ -115,6 +147,13 @@ export class InventoryGUISystem {
         });
     }
 
+    /**
+     * 
+     * Initializes an array that contains relevant data for rendering the individual inventory objects at the 
+     * correct position. The array initially contains information about the index and the respective position of 
+     * the items to be rendered. It is dynamically updated to also contain information about whether the index is 
+     * currently occupied and by which collectible.
+     */
     private initializeItemsInInventory(): void {
         let itemIndex = 1;
         inventoryItemPositions.positions.forEach((position) => {
@@ -123,6 +162,12 @@ export class InventoryGUISystem {
         });
     }
 
+    /**
+     * Creates and initializes the item description entity which describes the currently hovered over inventory item.
+     * It consist of a GUIContainer, Position, GUIShape, GUIText and Visibility component.
+     * 
+     * @throws {Error} If the IDComponent of a item description could not be created.
+     */
     private initializeItemDescription(): void {
         const itemDescriptionID = this.entityManager.addEntity();
 
@@ -147,6 +192,14 @@ export class InventoryGUISystem {
         this.itemDescription = tempEntity;
     }
 
+    /**
+     * Creates a phaser container object to group several phaser objects that visually represent the item description.
+     * Represents the state of the item description at the start of the game. Is updated corresponding to the hovered
+     * over item later. 
+     * The phaser objects in the container are positioned relatively to the positon of the container object. 
+     *
+     * @returns {Phaser.GameObjects.Container} The Phaser container object created.
+     */
     private makeItemDescription(): Container {
         const container = this.scene.add.container(960, 732);
 
@@ -176,6 +229,17 @@ export class InventoryGUISystem {
         return container;
     }
 
+    /**
+     * Registers events which update the inventory GUI by listening to various GUI events.
+     *
+     * Listens for the following GUIEvents:
+     * - `OPEN_INVENTORY`: To show the player the inventory which displays the currently collected collectibles.
+     * - `CLOSE_INVENTORY`: To hide the player inventory.
+     * - `ADD_REWARD_TO_INVENTORY`: To either update the amount if the reward is already in the inventory or to add it.
+     * - `ADD_COLLECTIBLE_TO_INVENTORY`: To either update the amount if the collectible is already 
+     *    in the inventory or to add it.
+     * - `UPDATE_INVENTORY`: To remove the collectibles from the inventory when returning to the npc.
+     */
     private registerEvents(): void {
         this.scene.events.on(GUIEvents.OPEN_INVENTORY, () => {
             this.setInventoryFrameVisible();
@@ -189,7 +253,7 @@ export class InventoryGUISystem {
 
         this.scene.events.on(GUIEvents.ADD_REWARD_TO_INVENTORY, (collectibleName: string) => {
             const isInInventory = this.checkInventory(collectibleName);
-            if (isInInventory) {
+            if(isInInventory) {
                 this.updateItemAmount(collectibleName);
             } else {
                 const newIndexInInventory = this.findFirstEmptySlot();
@@ -201,7 +265,7 @@ export class InventoryGUISystem {
 
         this.scene.events.on(GUIEvents.ADD_COLLECTIBLE_TO_INVENTORY, (collectibleName: string) => {
             const isInInventory = this.checkInventory(collectibleName);
-            if (isInInventory) {
+            if(isInInventory) {
                 this.updateItemAmount(collectibleName);
             } else {
                 const newIndexInInventory = this.findFirstEmptySlot();
@@ -213,8 +277,8 @@ export class InventoryGUISystem {
 
         this.scene.events.on(GUIEvents.UPDATE_INVENTORY, (collectibleName: string) => {
             const isInInventory = this.checkInventory(collectibleName);
-            if (isInInventory) {
-                this.removeItems(collectibleName);
+            if(isInInventory) {
+                this.removeItem(collectibleName);
                 this.setRemovedItemsInvisible(collectibleName);
             }
         });
@@ -222,28 +286,35 @@ export class InventoryGUISystem {
         this.registerHoverEventsForInventoryItems();
     }
 
+    /**
+     * Registers the hover events which trigger the description text to show/hide beneath the hovered inventory item.
+     */
     private registerHoverEventsForInventoryItems(): void {
         this.availableCollectibles.forEach((entity, collectibleName) => {
-            const containerComponent = entity.components.get(ComponentID.GUI_CONTAINER) as GUIContainerComponent | undefined;
+            const containerComponent = entity.components.get(
+                ComponentID.GUI_CONTAINER) as GUIContainerComponent | undefined;
     
-            if (containerComponent) {
+            if(containerComponent) {
                 const container = containerComponent.container;
                 
                 const hoverAreaWidth = 140;
                 const hoverAreaHeight = 140;
                 container.setSize(hoverAreaWidth, hoverAreaHeight);
                 container.setInteractive();
-                container.on('pointerover', () => {
+                container.on("pointerover", () => {
                     this.showItemDescription(collectibleName, containerComponent);
                 });
     
-                container.on('pointerout', () => {
+                container.on("pointerout", () => {
                     this.hideItemDescription();
                 });
             }
         });
     }
 
+    /**
+     * Makes the inventory frame visible when the player opens the inventory.
+     */
     private setInventoryFrameVisible(): void {
         const visibilityComponent = this.getVisibilityComponentFromBackgroundEntity();
         const imageComponent = this.getImageComponentFromBackgroundEntity();
@@ -252,6 +323,9 @@ export class InventoryGUISystem {
         imageComponent.image.setAlpha(1);
     }
 
+    /**
+     * Makes the inventory items in the inventory visible when the player opens the inventory.
+     */
     private setInventoryItemsVisible(): void {
         const occupiedItems = this.itemsInInventory.filter(item => item.isOccupied);
     
@@ -259,10 +333,12 @@ export class InventoryGUISystem {
             const collectibleName = item.collectibleName;
             const inventoryItemEntity = this.availableCollectibles.get(collectibleName);
     
-            if (inventoryItemEntity) {
-                const containerComponent = inventoryItemEntity.components.get(ComponentID.GUI_CONTAINER) as GUIContainerComponent | undefined;
-                const visibilityComponent = inventoryItemEntity.components.get(ComponentID.VISIBILITY) as VisibilityComponent | undefined;
-                if (containerComponent && visibilityComponent) {
+            if(inventoryItemEntity) {
+                const containerComponent = inventoryItemEntity.components.get(
+                    ComponentID.GUI_CONTAINER) as GUIContainerComponent | undefined;
+                const visibilityComponent = inventoryItemEntity.components.get(
+                    ComponentID.VISIBILITY) as VisibilityComponent | undefined;
+                if(containerComponent && visibilityComponent) {
                     containerComponent.container.setVisible(true);
                     visibilityComponent.isVisible = true;
                 }
@@ -272,6 +348,9 @@ export class InventoryGUISystem {
         });
     }
 
+    /**
+     * Makes the inventory frame invisible when the player closes the inventory.
+     */
     private setInventoryFrameInvisible(): void {
         const visibilityComponent = this.getVisibilityComponentFromBackgroundEntity();
         const imageComponent = this.getImageComponentFromBackgroundEntity();
@@ -280,7 +359,10 @@ export class InventoryGUISystem {
         imageComponent.image.setAlpha(0);
     }
 
-    // hier noch Bedingung einbauen, dass es nur für die Items gemacht wird, die sich in den Slots 1-8 befinden
+    /**
+     * Makes the inventory items in the inventory invisible when the player closes the inventory.
+     */
+    // Bedingung, dass es nur für die Items gemacht wird, die sich in den Slots 1-8 befinden - sobald Tränke klar
     private setInventoryItemsInvisible(): void {
         const occupiedItems = this.itemsInInventory.filter(item => item.isOccupied);
     
@@ -288,10 +370,12 @@ export class InventoryGUISystem {
             const collectibleName = item.collectibleName;
             const inventoryItemEntity = this.availableCollectibles.get(collectibleName);
     
-            if (inventoryItemEntity) {
-                const containerComponent = inventoryItemEntity.components.get(ComponentID.GUI_CONTAINER) as GUIContainerComponent | undefined;
-                const visibilityComponent = inventoryItemEntity.components.get(ComponentID.VISIBILITY) as VisibilityComponent | undefined;
-                if (containerComponent && visibilityComponent) {
+            if(inventoryItemEntity) {
+                const containerComponent = inventoryItemEntity.components.get(
+                    ComponentID.GUI_CONTAINER) as GUIContainerComponent | undefined;
+                const visibilityComponent = inventoryItemEntity.components.get(
+                    ComponentID.VISIBILITY) as VisibilityComponent | undefined;
+                if(containerComponent && visibilityComponent) {
                     containerComponent.container.setVisible(false);
                     visibilityComponent.isVisible = false;
                 }
@@ -301,10 +385,13 @@ export class InventoryGUISystem {
         });
     }
 
+    /**
+     * Makes the inventory items in the inventory invisible when the player hands over the collectibles to the NPC.
+     */
     private setRemovedItemsInvisible(collectibleName: string): void {
         const inventoryItem = this.availableCollectibles.get(collectibleName);
     
-        if (!inventoryItem) {
+        if(!inventoryItem) {
             console.warn(`Entity with key '${collectibleName}' cannot be found availableCollectibles.`);
             return;
         }
@@ -315,16 +402,25 @@ export class InventoryGUISystem {
         const containerComponent = this.getContainerComponentFromInventoryItemEntity(collectibleName);
         containerComponent.container.setVisible(false);
     }
-
+    
+    /**
+     * Finds the first available index in the inventory where the item should be displayed.
+     * @returns {number} The index of the inventory slot.
+     */
     private findFirstEmptySlot(): number {
-        for (const slot of this.itemsInInventory) {
-            if (!slot.isOccupied) {
+        for(const slot of this.itemsInInventory) {
+            if(!slot.isOccupied) {
                 return slot.itemIndex;
             }
         }
         throw new Error("No free slot available in inventory.");
     }
 
+    /**
+     * Positions the inventory item at the new index (first available slot).
+     * @param {number} newIndexInInventory - The new index.
+     * @param {string} collectibleName - The key of the inventory item.
+     */
     private updateItemPosition(newIndexInInventory: number, collectibleName: string): void {
         const { X: newPositionX, Y: newPositionY } = this.getInventoryPositionData(newIndexInInventory);
         
@@ -336,17 +432,26 @@ export class InventoryGUISystem {
         containerComponent.container.setPosition(itemPositionComponent.x, itemPositionComponent.y);
     }
 
+    /**
+     * Retrieves the coordinates where the added inventory item is to be displayed by using the new index.
+     * @param {number} newIndexInInventory - The new index.
+     * @returns {number, number} - The new coordinates of the inventory item.
+     */
     private getInventoryPositionData(newIndexInInventory: number): { X: number; Y: number } {
         const inventoryItem = this.itemsInInventory.find(
             (item) => item.itemIndex === newIndexInInventory
         );
 
-        if (!inventoryItem) {
+        if(!inventoryItem) {
             throw new Error(`No inventory render data found for index ${newIndexInInventory}.`);
         }
         return inventoryItem.position;
     }
 
+    /**
+     * Updates the amount of the inventory item.
+     * @param {string} collectibleName - The key of the inventory item.
+     */
     private updateItemAmount(collectibleName: string): void {
         const amountInInventory = this.inventoryHelper.getCollectibleCountByKey(collectibleName);
 
@@ -354,12 +459,18 @@ export class InventoryGUISystem {
         itemTextComponent.text.setText(`${amountInInventory}x`);
     }
 
+    /**
+     * Occupies the free slot found.
+     * @param {number} newIndexInInventory - The index of the slot.
+     * @param {string} collectibleName - The key of the inventory item.
+     * @throws {Error} If the render data of the index cannot be found. 
+     */
     private setSlotOccupied(newIndexInInventory: number, collectibleName: string): void  {
         const inventoryItem = this.itemsInInventory.find(
             (item) => item.itemIndex === newIndexInInventory
         );
 
-        if (!inventoryItem) {
+        if(!inventoryItem) {
             throw new Error(`No inventory render data found for index ${newIndexInInventory}.`);
         }
         
@@ -367,16 +478,25 @@ export class InventoryGUISystem {
         inventoryItem.collectibleName = collectibleName;
     }
 
+    /**
+     * Checks the inventory whether the collectible specified by the key is already in the inventory.
+     * @param {string} collectibleName - The key of the inventory item.
+     * @returns {boolean} Indicating whether the collectible is already in the inventory (true) or not (false). 
+     */
     private checkInventory(collectibleName: string): boolean {
         return this.itemsInInventory.some((item) => item.collectibleName === collectibleName);
     }
 
-    private removeItems(collectibleName: string): void  {
+    /**
+     * Removes the item from the inventory.
+     * @param {string} collectibleName - The key of the inventory item. 
+     */
+    private removeItem(collectibleName: string): void  {
         const itemToRemove = this.itemsInInventory.find(
             (item) => item.collectibleName === collectibleName
         );
 
-        if (!itemToRemove) {
+        if(!itemToRemove) {
             throw new Error(`No inventory render data found for item ${collectibleName}.`);
         }
 
@@ -385,14 +505,16 @@ export class InventoryGUISystem {
     }
 
     /**
-     * Shows the item description text that is displayed under the inventory item.
+     * Shows the item description text that is displayed under the hovered over inventory item.
      */
     private showItemDescription(collectibleName: string, colltectibleContainerComponent: GUIContainerComponent): void {
         const textComponent = this.itemDescription.components.get(ComponentID.GUI_TEXT) as GUITextComponent | undefined;
-        const visibilityComponent = this.itemDescription.components.get(ComponentID.VISIBILITY) as VisibilityComponent | undefined;
-        const containerComponent = this.itemDescription.components.get(ComponentID.GUI_CONTAINER) as GUIContainerComponent | undefined;
+        const visibilityComponent = this.itemDescription.components.get(
+            ComponentID.VISIBILITY) as VisibilityComponent | undefined;
+        const containerComponent = this.itemDescription.components.get(
+            ComponentID.GUI_CONTAINER) as GUIContainerComponent | undefined;
     
-        if (!textComponent || !visibilityComponent || !containerComponent) {
+        if(!textComponent || !visibilityComponent || !containerComponent) {
             throw new Error("Required components of item description entity cannot be found.");
         }
 
@@ -407,11 +529,13 @@ export class InventoryGUISystem {
     }
 
     /**
-     * Hides the item description text that is displayed under the inventory item.
+     * Hides the item description text that is displayed under the hovered inventory item.
      */
     private hideItemDescription(): void {
-        const visibilityComponent = this.itemDescription.components.get(ComponentID.VISIBILITY) as VisibilityComponent | undefined;
-        const containerComponent = this.itemDescription.components.get(ComponentID.GUI_CONTAINER) as GUIContainerComponent | undefined;
+        const visibilityComponent = this.itemDescription.components.get(
+            ComponentID.VISIBILITY) as VisibilityComponent | undefined;
+        const containerComponent = this.itemDescription.components.get(
+            ComponentID.GUI_CONTAINER) as GUIContainerComponent | undefined;
     
         if(!visibilityComponent || !containerComponent) {
             throw new Error("Required components of item description entity cannot be found.");
@@ -442,7 +566,8 @@ export class InventoryGUISystem {
      * @throws {Error} If the `VisibilityComponent` cannot be found.
      */
     private getVisibilityComponentFromBackgroundEntity(): VisibilityComponent {
-        const visibilityComponent = this.background.components.get(ComponentID.VISIBILITY) as VisibilityComponent | undefined;
+        const visibilityComponent = this.background.components.get(
+            ComponentID.VISIBILITY) as VisibilityComponent | undefined;
         if(!visibilityComponent) {
             throw new Error("VisibilityComponent from background cannot be found.");
         }
@@ -450,11 +575,12 @@ export class InventoryGUISystem {
     }
 
     /**
-     * Retrieves the `GUITextComponent` from an inventory item entity specified by passing the key.
+     * Retrieves the `GUITextComponent` from an inventory item entity specified by the key.
      *
      * @returns {GUITextComponent} The `GUITextComponent` associated with the inventory item entity.
      * @throws {Error} If the entity cannot be retrieved via the passed key.
      * @throws {Error} If the `PositionComponent` cannot be found.
+     * @param {string} collectibleName - The key of the inventory item.
      */
     private getTextComponentFromInventoryItemEntity(collectibleName: string): GUITextComponent {
         const inventoryItem = this.availableCollectibles.get(collectibleName);
@@ -466,11 +592,12 @@ export class InventoryGUISystem {
     }
 
     /**
-     * Retrieves the `PositionComponent` from an inventory item entity specified by passing the key.
+     * Retrieves the `PositionComponent` from an inventory item entity specified by the key.
      *
      * @returns {PositionComponent} The `PositionComponent` associated with the inventory item entity.
      * @throws {Error} If the entity cannot be retrieved via the passed key.
      * @throws {Error} If the `PositionComponent` cannot be found.
+     * @param {string} collectibleName - The key of the inventory item.
      */
     private getPositionComponentFromInventoryItemEntity(collectibleName: string): PositionComponent {
         const inventoryItem = this.availableCollectibles.get(collectibleName);
@@ -482,33 +609,37 @@ export class InventoryGUISystem {
     }
 
     /**
-     * Retrieves the `GUIContainerComponent` from an inventory item entity specified by passing the key.
+     * Retrieves the `GUIContainerComponent` from an inventory item entity specified by the key.
      *
      * @returns {GUIContainerComponent} The `GUIContainerComponent` associated with the inventory item entity.
      * @throws {Error} If the entity cannot be retrieved via the passed key.
      * @throws {Error} If the `GUIContainerComponent` cannot be found.
+     * @param {string} collectibleName - The key of the inventory item.
      */
     private getContainerComponentFromInventoryItemEntity(collectibleName: string): GUIContainerComponent {
         const inventoryItem = this.availableCollectibles.get(collectibleName);
         if(!inventoryItem) { throw new Error(`Entity with key '${collectibleName}' not found in availableCollectibles.`); }
 
-        const containerComponent = inventoryItem.components.get(ComponentID.GUI_CONTAINER) as GUIContainerComponent | undefined;
+        const containerComponent = inventoryItem.components.get(
+            ComponentID.GUI_CONTAINER) as GUIContainerComponent | undefined;
         if(!containerComponent) { throw new Error("GUIContainerComponent from inventory item entity cannot be found."); }
         return containerComponent;
     }
 
     /**
-     * Retrieves the `VisibilityComponent` from an inventory item entity specified by passing the key.
+     * Retrieves the `VisibilityComponent` from an inventory item entity specified by the key.
      *
      * @returns {VisibilityComponent} The `VisibilityComponent` associated with the inventory item entity.
      * @throws {Error} If the entity cannot be retrieved via the passed key.
      * @throws {Error} If the `VisibilityComponent` cannot be found.
+     * @param {string} collectibleName - The key of the inventory item.
      */
     private getVisibilityComponentFromInventoryItemEntity(collectibleName: string): VisibilityComponent {
         const inventoryItem = this.availableCollectibles.get(collectibleName);
         if(!inventoryItem) { throw new Error(`Entity with key '${collectibleName}' not found in availableCollectibles.`); }
 
-        const visibilityComponent = inventoryItem.components.get(ComponentID.VISIBILITY) as VisibilityComponent | undefined;
+        const visibilityComponent = inventoryItem.components.get(
+            ComponentID.VISIBILITY) as VisibilityComponent | undefined;
         if(!visibilityComponent) { throw new Error("GUIContainerComponent from inventory item entity cannot be found."); }
         return visibilityComponent;
     }

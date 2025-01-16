@@ -21,13 +21,16 @@ export class InventoryItemFactory implements Factory {
      * Creates an instance of the InventoryItemFactory.
      *
      * @param {EntityManager} entityManager - The entity manager responsible for managing game entities and components.
-     * @param {Scene} scene - The Phaser scene where button entities will be created.
+     * @param {Scene} scene - The Phaser scene where inventory item entities will be created.
      */
     constructor(entityManager: EntityManager, scene: Phaser.Scene) {
         this.entityManager = entityManager;
         this.scene = scene;
     }
 
+    /**
+     * Creates all inventory item entities defined in the JSON configuration file.
+     */
     public create(): void {
         inventoryItems.inventoryItems.forEach(inventoryItem => {
             const inventoryItemContainer = this.makeItemContainer(
@@ -42,32 +45,55 @@ export class InventoryItemFactory implements Factory {
 
             inventoryItemContainer.add([image, text]);
 
-            // eigenartig hier ist, dass return Wert in Methode makeInventoryItemsEntity, aber dieser nie genutzt wird (an Button System orientiert)
             this.makeInventoryItemEntity(
                 inventoryItem.name, inventoryItemContainer, image, text);
         });
     }
 
+    /**
+     * Creates a Phaser Container Object for storing several Phaser Objects that represent the inventory item.
+     *
+     * @param {number} containerPositionX - The x coordinate of the container.
+     * @param {number} containerPositionY - The y coordinate of the container.
+     *
+     * @returns {Phaser.GameObjects.Container} The Phaser Container Object created.
+     */
     private makeItemContainer(containerPositionX: number, containerPositionY: number): Container {
         const itemContainer = this.scene.add.container(containerPositionX, containerPositionY);
         itemContainer.setDepth(GUIConstants.GUI_DEPTH + 1);
         itemContainer.setScrollFactor(0);
         itemContainer.setVisible(false);
-        // itemContainer.setVisible(true); // für Testzwecke
 
         return itemContainer;
     }
 
+    /**
+     * Creates a Phaser Image Object that represents the inventory item icon.
+     *
+     * @param {number} imagePositionX - The x coordinate of the image.
+     * @param {number} imagePositionY - The y coordinate of the image.
+     *
+     * @returns {Phaser.GameObjects.Image} The Phaser Container Object created.
+     */
     private makeItemImage(imagePositionX: number, imagePositionY: number, imageKey: string, scale: number): Image {
         const inventoryItem = this.scene.add.image(imagePositionX, imagePositionY, imageKey);
         inventoryItem.setOrigin(0.5);
         inventoryItem.setScale(scale);
         inventoryItem.setDepth(GUIConstants.GUI_DEPTH + 1);
-        inventoryItem.setName("collectibleImage"); // evtl. unnötig
+        inventoryItem.setName("collectibleImage");
 
         return inventoryItem;
     }
 
+    /**
+     * Creates a Phaser Text Object that shows the amount of the item.
+     *
+     * @param {number} textPositionX - The x coordinate of the text.
+     * @param {number} textPositionY - The y coordinate of the text.
+     * @param {string} text - The amount of the item in the inventory.
+     * 
+     * @returns {Phaser.GameObjects.Image} The Phaser Text Object created.
+     */
     private makeItemText(textPositionX: number, textPositionY: number, text: string): Text {
         const amount = this.scene.add.text(textPositionX, textPositionY, text, {
             fontFamily: "Gurmukhi",
@@ -77,13 +103,24 @@ export class InventoryItemFactory implements Factory {
         amount.setOrigin(0.5);
         amount.setAlign("center");
         amount.setDepth(GUIConstants.GUI_DEPTH + 1);
-        amount.setName("amount"); // evtl. unnötig
+        amount.setName("amount");
 
         return amount;
     }
 
-    // der name entspricht hier dem SpriteKey (dem Name der vorne bei Assets steht, wird als eindeutiger Key in Map von InventoryGUISystem für availableCollectibles genutzt)
-    private makeInventoryItemEntity(name: string, container: Container, inventoryItemImage: Image, amountInInventory: Text): string {
+    /**
+     * Creates single inventory item entity with ID, GUIContainer, Position, GUIImage, GUIText and Visibilty Component.
+     *
+     * @param {string} name - The id name of the inventory item. Matches the spriteKey of the collectible.
+     * @param {Container} container - The container of the inventory item.
+     * @param {Phaser.GameObjects.Image} inventoryItemImage - The image of the collectible in the inventory.
+     * @param {Phaser.GameObjects.Text} amountInInventory - The amount of the item.
+     *
+     * @returns {string} - The unique ID of the created inventory item entity.
+     */
+    private makeInventoryItemEntity(
+        name: string, container: Container, inventoryItemImage: Image, amountInInventory: Text
+    ): string {
         const inventoryItemID = this.entityManager.addEntity();
 
         const idComponent = new IDComponent(name);

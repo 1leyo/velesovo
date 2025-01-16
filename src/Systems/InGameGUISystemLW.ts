@@ -39,7 +39,7 @@ export class InGameGUISystemLW {
     private amountNeeded = 0;
 
     /**
-     * Creates a new instance of the `DialogueGUISystem`.
+     * Creates a new instance of the `InGameGUISystem`.
      *
      * @param {EntityManager} entityManager - Manages all entities and their components in the ECS pattern.
      * @param {Phaser.Scene} scene - The current scene in which the GUI is rendered.
