@@ -97,6 +97,8 @@ export class CollectibleSystem {
         collectibleComponent.isPickedUp = true;
 
         this.scene.events.emit(SoundEvents.COLLECT_COLLECTIBLE);
+        this.scene.events.emit(GUIEvents.PROMPT_OFF, entity.id);
+        this.scene.events.emit(GUIEvents.PROMPT_DELETE, entity.id);
 
         const spriteComponent = entity.components.get(ComponentID.SPRITE) as SpriteComponent | undefined;
         if(!spriteComponent) { throw new Error("Sprite component does not exist."); }
