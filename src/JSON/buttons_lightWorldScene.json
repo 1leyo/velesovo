@@ -21,7 +21,7 @@
       "x": 960,
       "y": 785,
       "key": "ESC",
-      "image": "quest_background",
+      "image": "button_back",
       "scale":  0.23,
       "isVisible": false,
       "infoText": [

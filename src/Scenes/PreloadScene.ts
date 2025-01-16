@@ -151,6 +151,7 @@ export class PreloadScene extends Phaser.Scene {
     private loadInventoryGUI(): void {
         this.load.setPath(FilePaths.GUI_INVENTORY);
         this.load.image("inventory_frame", "inventory_frame.png");
+        this.load.image("button_back", "button_back.png");
     }
 
     private loadNPCs(): void {
