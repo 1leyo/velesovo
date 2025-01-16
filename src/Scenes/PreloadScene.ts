@@ -68,6 +68,7 @@ export class PreloadScene extends Phaser.Scene {
 
         this.load.audio("snd_StartMenu", "bgSnd_StartMenu.mp3");
         this.load.audio("snd_LightWorld", "bgSnd_LightWorld.mp3");
+        this.load.audio("snd_DarkWorld", "bgSnd_DarkWorld.mp3");
         this.load.audio("snd_Selection", "fxSnd_selection.wav");
         this.load.audio("snd_Steps", "fxSnd_steps.wav");
         this.load.audio("snd_Dialogue", "fxSnd_dialogue.wav");
@@ -146,6 +147,7 @@ export class PreloadScene extends Phaser.Scene {
         this.load.image("inventory_icon", "inventory.png");
         this.load.image("quest_background", "quest_background.png");
         this.load.image("home_icon", "home_wt.png");
+        this.load.image("actionPrompt", "actionPrompt.png");
     }
 
     private loadInventoryGUI(): void {

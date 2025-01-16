@@ -16,7 +16,9 @@ import { CollectibleTypeComponent } from "../Components/CollectibleTypeComponent
 import { CollectibleType } from "../Constants/CollectibleType.ts";
 import { GUIEvents } from "../Constants/GUIEvents.ts";
 import { ImageComponent } from "../Components/ImageComponent.ts";
-import {SoundEvents} from "../Constants/SoundEvents.ts";
+import { SoundEvents } from "../Constants/SoundEvents.ts";
+import { ActionPromptComponent } from "../Components/ActionPromptComponent.ts";
+import { ActionPromptSystem } from "./ActionPromptSystem.ts";
 import Image = Phaser.GameObjects.Image;
 
 /**
@@ -33,6 +35,8 @@ export class DialogueInteractionSystem {
 
     private inventoryHelper: InventoryHelper;
 
+    private actionPromptSystem: ActionPromptSystem;
+
     /**
      * Creates an instance of the `DialogueInteractionSystem`.
      *
@@ -48,6 +52,7 @@ export class DialogueInteractionSystem {
     public create(): void {
         this.initializeEntityReferences();
         this.initializeInventoryHelper();
+        this.initializeActionPrompt();
     }
 
     /**
@@ -82,7 +87,8 @@ export class DialogueInteractionSystem {
             if(this.isClose(spriteComponent, playerSpriteComponent) && !this.isDialogueInteractionActive) {
                 this.showDialogue(
                     dialogueComponent.dialogueInteractions,
-                    imageComponent.image, spriteComponent.spriteKey
+                    imageComponent.image,
+                    spriteComponent.spriteKey
                 );
             } else if(this.isClose(spriteComponent, playerSpriteComponent) && this.isDialogueInteractionActive) {
                 const currentInteraction = this.getCurrentInteraction(dialogueComponent.dialogueInteractions);
@@ -96,19 +102,22 @@ export class DialogueInteractionSystem {
 
                 if(metCondition && currentInteraction.condition) {
                     this.scene.events.emit(GUIEvents.RESET_QUESTDISPLAY);
+                    this.scene.events.emit(GUIEvents.PROMPT_OFF, entity.id);
+                    this.scene.events.emit(GUIEvents.PROMPT_DELETE, entity.id);
                     this.removeConditionItemsFromInventory(currentInteraction.condition);
                 }
 
                 if(metCondition && currentInteraction.reward) {
                     this.moveRewardToInventory(currentInteraction.reward);
                     this.scene.events.emit(GUIEvents.RESET_QUESTDISPLAY_2);
+                    this.scene.events.emit(GUIEvents.PROMPT_OFF, entity.id);
+                    this.scene.events.emit(GUIEvents.PROMPT_DELETE, entity.id);
                     this.setDialogueInteractionCompleted(dialogueComponent.dialogueInteractions);
                 }
 
                 this.isDialogueInteractionActive = false;
 
                 this.scene.events.emit(GUIEvents.HIDE_TEXT);
-
                 this.scene.events.emit(SoundEvents.DIALOGUE);
             }
         }
@@ -209,8 +218,28 @@ export class DialogueInteractionSystem {
 
         this.npcEntities = this.entityManager.getEntitiesWithComponents([
             ComponentID.SPRITE,
-            ComponentID.DIALOGUE
+            ComponentID.DIALOGUE,
+            ComponentID.ACTION_PROMPT
         ]);
+    }
+
+    /**
+     * Initializes action prompt for NPC interactions.
+     *
+     * @throws {Error} - If the action prompt entity does not exist or required components are missing.
+     */
+    private initializeActionPrompt(): void {
+        const actionPromptEntities = this.entityManager.getEntitiesWithComponent(ComponentID.ACTION_PROMPT);
+
+        actionPromptEntities.forEach((entity: Entity) => {
+            const actionPromptComponent = entity.components.get(
+                ComponentID.ACTION_PROMPT
+            ) as ActionPromptComponent | undefined;
+            if(!actionPromptComponent) { throw new Error("ActionPrompt component does not exist."); }
+        });
+
+        this.actionPromptSystem = new ActionPromptSystem(this.entityManager, this.scene);
+        this.actionPromptSystem.create();
     }
 
     /**
@@ -252,6 +281,7 @@ export class DialogueInteractionSystem {
      *
      * @param {DialogueInteraction[]} dialogueInteractions - The list of dialogue interactions.
      * @param {Phaser.GameObjects.Image} closeUpImage - The image to display during the dialogue.
+     * @param {string} spriteKey - The key of the sprite to display
      */
     private showDialogue(dialogueInteractions: DialogueInteraction[], closeUpImage: Image, spriteKey: string): void {
         for(const interaction of dialogueInteractions) {
@@ -276,7 +306,6 @@ export class DialogueInteractionSystem {
         }
     }
 
-
     /**
      * Checks if any NPC is within interaction range of the player.
      *
@@ -293,9 +322,12 @@ export class DialogueInteractionSystem {
             const npcSpriteComponent = entity.components.get(ComponentID.SPRITE) as SpriteComponent | undefined;
             if(!npcSpriteComponent) { throw new Error("NPC SpriteComponent not found!"); }
 
-            if(this.isClose(playerSpriteComponent, npcSpriteComponent)) { return true; }
+            if(this.isClose(playerSpriteComponent, npcSpriteComponent)) {
+                this.scene.events.emit(GUIEvents.PROMPT_ON, (entity.id));
+                return true;
+            }
+            this.scene.events.emit(GUIEvents.PROMPT_OFF, (entity.id));
         }
-
         return false;
     }
 
@@ -314,4 +346,3 @@ export class DialogueInteractionSystem {
         }
     }
 }
-

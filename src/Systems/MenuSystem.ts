@@ -6,6 +6,7 @@ import { PositionComponent } from "../Components/PositionComponent.ts";
 import { ComponentID } from "../Constants/ComponentID.ts";
 import { Scene } from "phaser";
 import { MenuItemColorScheme } from "../Data/MenuItemColorScheme.ts";
+import { SoundEvents } from "../Constants/SoundEvents.ts";
 
 /**
  * A system that manages displaying all the menus available in the game (e.g. main menu, pause menu, ...)
@@ -163,9 +164,11 @@ export class MenuSystem {
                 this.scene.scene.start("LevelMenuScene");
                 break;
             case "Level starten":
+                this.scene.events.emit(SoundEvents.BG_STOP);
                 this.scene.scene.start("LightWorldScene");
                 break;
             case "Spiel fortsetzen":
+                this.scene.events.emit(SoundEvents.BG_STOP);
                 this.scene.scene.start("LightWorldScene");
                 this.scene.scene.stop();
                 break;
@@ -176,10 +179,12 @@ export class MenuSystem {
                 this.scene.scene.stop();
                 break;
             case "Neustart":
+                this.scene.events.emit(SoundEvents.BG_STOP);
                 this.scene.scene.start("LightWorldScene");
                 this.scene.scene.stop();
                 break;
             case "Spiel beenden":
+                this.scene.events.emit(SoundEvents.BG_STOP);
                 this.scene.scene.start("MainMenuScene");
                 this.scene.scene.stop();
                 break;

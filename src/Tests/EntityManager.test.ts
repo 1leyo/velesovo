@@ -14,14 +14,14 @@ class MockComponent implements Component {
 
 const MOCK_COMPONENT_ID = "MockComponent" as ComponentID;
 
-describe("Testing: class EntityManager", () => {
+describe("class EntityManager", () => {
     let entityManager: EntityManager;
 
     beforeEach(() => {
         entityManager = new EntityManager();
     });
 
-    it("Should create a new entity and return its ID", () => {
+    it("Should create a new entity and return its ID.", () => {
         const id = entityManager.addEntity();
         const entity = entityManager.getEntity(id);
 
@@ -29,7 +29,7 @@ describe("Testing: class EntityManager", () => {
         expect(entity).toBeInstanceOf(Entity);
     });
 
-    it("Should add a component to an existing entity", () => {
+    it("Should add a component to an existing entity.", () => {
         const entityID = entityManager.addEntity();
         const mockComponent = new MockComponent(42);
 
@@ -40,14 +40,14 @@ describe("Testing: class EntityManager", () => {
         expect(retrievedComponent?.value).toBe(42);
     });
 
-    it("Should return undefined for a non-existent component", () => {
+    it("Should return undefined for a non-existent component.", () => {
         const entityID = entityManager.addEntity();
         const retrievedComponent = entityManager.getComponent<MockComponent>(entityID, MOCK_COMPONENT_ID);
 
         expect(retrievedComponent).toBeUndefined();
     });
 
-    it("Should retrieve an entity by its ID", () => {
+    it("Should retrieve an entity by its ID.", () => {
         const entityID = entityManager.addEntity();
         const retrievedEntity = entityManager.getEntity(entityID);
 
@@ -55,7 +55,7 @@ describe("Testing: class EntityManager", () => {
         expect(retrievedEntity?.id).toBe(entityID);
     });
 
-    it("Should find entities containing a specific component", () => {
+    it("Should find entities containing a specific component.", () => {
         const entityID1 = entityManager.addEntity();
         entityManager.addEntity();
         const mockComponent = new MockComponent(27);
@@ -67,7 +67,7 @@ describe("Testing: class EntityManager", () => {
         expect(entitiesWithComponent[0].id).toBe(entityID1);
     });
 
-    it("Should find entities containing all specific components", () => {
+    it("Should find entities containing all specific components.", () => {
        const entityID1 = entityManager.addEntity();
        entityManager.addEntity();
 
@@ -87,7 +87,7 @@ describe("Testing: class EntityManager", () => {
         expect(entitiesWithComponents[0].id).toBe(entityID1);
     });
 
-    it("Should return an empty array if no entities have specified components", () => {
+    it("Should return an empty array if no entities have specified components.", () => {
         const MOCK_ID = "NonExistingComponent" as ComponentID;
         const entitiesWithComponents = entityManager.getEntitiesWithComponents([MOCK_ID]);
 

@@ -19,6 +19,8 @@ import { ButtonFactory } from "../Factories/ButtonFactory.ts";
 import { ButtonSystem } from "../Systems/ButtonSystem.ts";
 import { InventoryItemFactory } from "../Factories/InventoryItemFactory.ts";
 import { InventoryGUISystem } from "../Systems/InventoryGUISystem.ts";
+import { SoundEvents } from "../Constants/SoundEvents.ts";
+import { GUIEvents } from "../Constants/GUIEvents.ts";
 
 export class LightWorldScene extends Phaser.Scene {
     private entityManager: EntityManager;
@@ -47,6 +49,12 @@ export class LightWorldScene extends Phaser.Scene {
 
     constructor() { super({ key: "LightWorldScene" }); }
 
+    public init(): void {
+        this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
+            this.deactivateEvents();
+        });
+    }
+
     public create(): void {
         this.entityManager = new EntityManager();
 
@@ -72,6 +80,8 @@ export class LightWorldScene extends Phaser.Scene {
         this.inGameGUISystemLW.create();
         this.inventoryGUISystem.create();
         this.buttonSystem.create();
+
+        this.events.emit(SoundEvents.BG_PLAY);
     }
 
     public update(): void {
@@ -91,8 +101,8 @@ export class LightWorldScene extends Phaser.Scene {
         this.npcFactory = new NPCFactory(this.entityManager, this);
         this.collectibleFactory = new CollectibleFactory(this.entityManager, this);
         this.mapFactory = new IsometricMapFactory(this.entityManager, this);
-        this.bgSoundFactory = new BgSoundFactory(this.entityManager);
         this.inventoryItemFactory = new InventoryItemFactory(this.entityManager, this);
+        this.bgSoundFactory = new BgSoundFactory(this.entityManager, "snd_LightWorld");
         this.buttonFactory = new ButtonFactory(this.entityManager, this, "buttons_lightWorldScene");
     }
 
@@ -104,13 +114,19 @@ export class LightWorldScene extends Phaser.Scene {
         this.cameraSystem = new CameraSystem(this.entityManager, this.cameras.main);
         this.dialogueInteractionSystem = new DialogueInteractionSystem(this.entityManager, this);
         this.collectibleSystem = new CollectibleSystem(this.entityManager, this);
-        this.bgSoundSystem = new BgSoundSystem(this.entityManager, this);
 
+        this.bgSoundSystem = new BgSoundSystem(this.entityManager, this);
         this.fxSoundManager = new FxSoundSystem(this);
 
         this.dialogueGUISystem = new DialogueGUISystem(this.entityManager, this);
         this.inGameGUISystemLW = new InGameGUISystemLW(this.entityManager, this);
         this.buttonSystem = new ButtonSystem(this.entityManager, this);
         this.inventoryGUISystem = new InventoryGUISystem(this.entityManager, this);
+    }
+
+    public deactivateEvents(): void {
+        Object.values(GUIEvents).forEach((eventName) => {
+            this.events.off(eventName);
+        });
     }
 }

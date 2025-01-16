@@ -11,6 +11,14 @@ export class StartScreenScene extends Phaser.Scene {
         this.background = this.add.image(0, 0, "background").setOrigin(0, 0);
         this.background.setDisplaySize(1920, 1080);
 
+        this.makeDisplayText();
+
+        if(!this.input.keyboard) { throw new Error("Keyboard input not found or not properly initialized."); }
+
+        this.input.keyboard.on("keydown-ENTER", () => this.scene.start("MainMenuScene"));
+    }
+
+    private makeDisplayText(): void {
         this.title = this.add.text(960, 500, "Velesovo", {
             fontFamily: "Cardinal",
             fontSize: "400px",
@@ -22,9 +30,5 @@ export class StartScreenScene extends Phaser.Scene {
             fontSize: "50px",
             color: "#ffffff"
         }).setOrigin(0.5, 0.5);
-
-        if(!this.input.keyboard) { throw new Error("Keyboard input not found or not properly initialized."); }
-
-        this.input.keyboard.on("keydown-ENTER", () => this.scene.start("MainMenuScene"));
     }
 }

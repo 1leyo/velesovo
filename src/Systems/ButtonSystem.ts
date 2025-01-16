@@ -47,6 +47,8 @@ export class ButtonSystem {
             const visibilityComponent = entity.components.get(ComponentID.VISIBILITY) as VisibilityComponent;
 
             this.emitEvents(idComponent, guiImageComponent, guiTextComponent, actionKeyComponent, visibilityComponent);
+
+            this.registerEvents();
         }
     }
 
@@ -71,7 +73,11 @@ export class ButtonSystem {
         this.scene.input.keyboard.on(`keydown-${actionKeyComponent.key}`, () => {
             let id;
             //if (inventory.isVisible) {id = "button_back"} else {id = idComponent.id}
+
             if(this.isInventoryOpen) {id = "button_back";} else {id = idComponent.id;}
+
+            id = idComponent.id;
+
             this.scene.events.emit( GUIEvents.PRESSED, id, visibilityComponent);
         });
 
@@ -114,6 +120,14 @@ export class ButtonSystem {
                     this.isInventoryOpen = false;
                     this.setVisibilityBackButton(false);
                     this.scene.events.emit(GUIEvents.CLOSE_INVENTORY);
+                    this.scene.scene.pause();
+                    //Inventory visibility auf true setzen
+                    this.setVisibilityBackButton(true);
+                    break;
+                case "button_back":
+                    this.setVisibilityBackButton(false);
+                    this.scene.scene.resume("LightWorldScene");
+                    this.scene.scene.stop();
                     break;
             }
         });

@@ -49,10 +49,10 @@ export class ButtonFactory implements Factory {
      * @param {Image} button - The image of the button icon.
      * @param {Phaser.GameObjects.Text} infoText - The info text of the button.
      * @param {string} key - The key to trigger the buttons' event.
+     * @param {boolean} isVisible - If the button is visible or not.
      *
      * @returns {string} - The unique ID of the created button entity.
      */
-    
     private makeButtonEntity(
         name: string,
         button: Image,

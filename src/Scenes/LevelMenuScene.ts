@@ -8,6 +8,9 @@ import { MenuItemColors } from "../Constants/MenuItemColors.ts";
 import { IconComponent } from "../Components/IconComponent.ts";
 import { ButtonFactory } from "../Factories/ButtonFactory.ts";
 import { ButtonSystem } from "../Systems/ButtonSystem.ts";
+import { BgSoundFactory } from "../Factories/BgSoundFactory.ts";
+import { BgSoundSystem } from "../Systems/BgSoundSystem.ts";
+import { FxSoundSystem } from "../Systems/FxSoundSystem.ts";
 
 export class LevelMenuScene extends Phaser.Scene {
     private entityManager: EntityManager;
@@ -16,6 +19,10 @@ export class LevelMenuScene extends Phaser.Scene {
 
     private buttonFactory: ButtonFactory;
     private buttonSystem: ButtonSystem;
+
+    private bgSoundFactory: BgSoundFactory;
+    private bgSoundSystem: BgSoundSystem;
+    private fxSoundManager: FxSoundSystem;
 
     constructor() {
         super({ key: "LevelMenuScene" });
@@ -29,6 +36,7 @@ export class LevelMenuScene extends Phaser.Scene {
         this.makeMenuOptions();
         this.makeMenuItemSelector();
         this.makeButtons();
+        this.makeSound();
 
         this.menuSystem = new MenuSystem(this.entityManager, this, MenuItemColors.LEVEL_MENU_SCENE);
         this.menuSystem.create();
@@ -69,5 +77,16 @@ export class LevelMenuScene extends Phaser.Scene {
 
         this.buttonSystem = new ButtonSystem(this.entityManager, this);
         this.buttonSystem.create();
+    }
+
+    private makeSound(): void {
+        this.bgSoundFactory = new BgSoundFactory(this.entityManager, "snd_StartMenu");
+        this.bgSoundFactory.create();
+
+        this.bgSoundSystem = new BgSoundSystem(this.entityManager, this);
+        this.bgSoundSystem.create();
+
+        this.fxSoundManager = new FxSoundSystem(this);
+        this.fxSoundManager.create();
     }
 }
