@@ -139,6 +139,8 @@ export class MenuSystem {
         currentOption.text.setColor(this.colors.whenSelected);
 
         this.updateSelectorPositions(currentOption.component, currentOption.text);
+
+        this.scene.events.emit(SoundEvents.CHANGE_SELECTION);
     }
 
     /**
@@ -158,6 +160,8 @@ export class MenuSystem {
      * Switches to the correct scene based on the user´s selected menu option.
      */
     private selectOption(): void {
+        this.scene.events.emit(SoundEvents.CHANGE_SELECTION);
+
         const selectedOption = this.options[this.selectedMenuIndex].component.content;
         switch (selectedOption) {
             case "Level":
