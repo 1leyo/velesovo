@@ -23,7 +23,8 @@ describe("system class CameraSystem", () => {
                     [ComponentID.SPRITE, { sprite: "MockSprite" }],
                     [ComponentID.INPUT, {}], // InputComponent is expected but empty for this test
                 ]),
-                id: "mock_entity_id"
+                id: "mock_entity_id",
+                getComponent: vi.fn()
             },
         ]);
 
@@ -46,7 +47,8 @@ describe("system class CameraSystem", () => {
         vi.spyOn(entityManager, "getEntitiesWithComponents").mockReturnValue([
             {
                 components: new Map([[ComponentID.INPUT, {}]]),
-                id: "mock_entity_id"
+                id: "mock_entity_id",
+                getComponent: vi.fn()
             }
         ]);
 

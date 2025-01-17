@@ -9,13 +9,27 @@ import { VisibilityComponent } from "../Components/VisibilityComponent.ts";
 import { CollectibleComponent } from "../Components/CollectibleComponent.ts";
 import { PositionComponent } from "../Components/PositionComponent.ts";
 
+/**
+ * A helper class responsible for creating the collectible state
+ * based on entities managed by the EntityManager. This makes storing
+ * collectible state easier accessible.
+ */
 export class CollectibleStateHelper {
     private entityManager: EntityManager;
 
+    /**
+     * Constructs a new instance of `CollectibleStateHelper`.
+     * @param {EntityManager} entityManager - The entity manager used to retrieve entities.
+     */
     constructor(entityManager: EntityManager) {
         this.entityManager = entityManager;
     }
 
+    /**
+     * Creates a collectible state by iterating through all entities
+     * with the required components and converting them into state data.
+     * @returns {CollectibleState} The current collectible state.
+     */
     public makeCollectibleState(): CollectibleState {
         const states: CollectibleStateData[] = [];
 
@@ -33,6 +47,13 @@ export class CollectibleStateHelper {
         return new CollectibleState(states);
     }
 
+    /**
+     * Converts a single entity into a CollectibleStateData instance,
+     * extracting all relevant components and their data.
+     * @param {Entity} entity - The entity to convert into state data.
+     * @returns {CollectibleStateData} The state data for the given entity.
+     * @private
+     */
     private makeCollectibleStateData(entity: Entity): CollectibleStateData {
         const positionComponent = entity.getComponent<PositionComponent>(ComponentID.POSITION);
         const x = positionComponent.x;

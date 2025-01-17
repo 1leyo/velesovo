@@ -55,5 +55,14 @@ export default [
             "quotes": "off",
             "no-trailing-spaces": "off"
         }
+    },
+    {
+        files: ["**/*.test.{js,ts}", "**/__tests__/**/*.{js,ts}"],
+        rules: {
+            "@typescript-eslint/no-unused-vars": "off",
+            "@typescript-eslint/explicit-function-return-type": "off",
+            "no-console": "off",
+            "max-len": "off"
+        }
     }
 ];
