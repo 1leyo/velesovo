@@ -107,9 +107,9 @@ export class ButtonSystem {
                     this.scene.events.emit(SoundEvents.CHANGE_SELECTION);
                     break;
                 case "button_pause":
-                        this.scene.scene.pause();
-                        this.scene.scene.launch("PauseMenuLW");
-                        this.scene.events.emit(SoundEvents.CHANGE_SELECTION);
+                    this.scene.scene.pause();
+                    this.scene.scene.launch("PauseMenuLW");
+                    this.scene.events.emit(SoundEvents.CHANGE_SELECTION);
                     break;
                 case "button_inventory":
                     this.isInventoryOpen = true;
