@@ -229,6 +229,8 @@ export class PreloadScene extends Phaser.Scene {
         );
         this.load.image("leshy_startPosition", "leshy_startPosition.png");
         this.load.image("mila_startPosition", "mila_startPosition.png");
-        this.load.image("umrun_startPosition", "umrun_startPosition.png");
+        this.load.image("umrun_startPosition1", "umrun_startPosition.png");
+        this.load.image("umrun_startPosition2", "umrun_startPosition.png");
+        this.load.image("umrun_startPosition3", "umrun_startPosition.png");
     }
 }

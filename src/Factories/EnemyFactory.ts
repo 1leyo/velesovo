@@ -6,10 +6,13 @@ import enemyData from "../JSON/enemies.json";
 import { HealthComponent } from "../Components/HealthComponent.ts";
 import { SpriteComponent } from "../Components/SpriteComponent.ts";
 import { ComponentID } from "../Constants/ComponentID.ts";
-import { Constants } from "../Constants/Constants.ts";
+//import { Constants } from "../Constants/Constants.ts";
 import { IDComponent } from "../Components/IDComponent.ts";
 import { PositionComponent } from "../Components/PositionComponent.ts";
 import { AttackDamageComponent } from "../Components/AttackDamageComponent.ts";
+import {NameComponent} from "../Components/NameComponent.ts";
+import {MagicComponent} from "../Components/MagicComponent.ts";
+import {EnemyTypeComponent} from "../Components/EnemyTypeComponent.ts";
 
 export class EnemyFactory implements Factory {
     private entityManager: EntityManager;
@@ -42,20 +45,25 @@ export class EnemyFactory implements Factory {
         return result;
     }
 
-    private makeEnemyEntity(enemyType: string, index: number): void {
+    private makeEnemyEntity(enemyType2: string, index: number): void {
         enemyData.enemies.forEach((enemy) => {
-            if(enemy.key === enemyType) {
+            if(enemy.key === enemyType2) {
                 const entityID = this.entityManager.addEntity();
 
-                const healthComponent = new HealthComponent(enemy.maxHealth);
-
-                const horizontalOffset = 200 * index;
-
-                const sprite = this.scene.matter.add.sprite(
-                    Constants.DARK_WORLD_ENEMY_COORDINATES.X + horizontalOffset,
-                    Constants.DARK_WORLD_ENEMY_COORDINATES.Y,
-                    enemyType
+                const sprite = this.scene.add.sprite(
+                    enemy.x, // Координата X из JSON
+                    enemy.y, // Координата Y из JSON
+                    enemyType2
                 );
+
+                // Устанавливаем глубину
+                if(enemy.enemyType === "boss") {
+                    sprite.setDepth(5); // Босс на слое выше
+                } else if(enemy.enemyType === "minion") {
+                    const minionDepth = this.entityManager
+                        .getEntitiesWithComponents([ComponentID.ENEMY_TYPE]).length + 2;
+                    sprite.setDepth(minionDepth);
+                }
 
                 const spriteComponent = new SpriteComponent(sprite);
 
@@ -66,11 +74,18 @@ export class EnemyFactory implements Factory {
                 const attackDamageComponent = new AttackDamageComponent(enemy.attackDamage);
 
                 this.entityManager.addComponent(entityID, ComponentID.SPRITE, spriteComponent);
-                this.entityManager.addComponent(entityID, ComponentID.HEALTH, healthComponent);
+                this.entityManager.addComponent(entityID, ComponentID.HEALTH, new HealthComponent(enemy.maxHealth));
                 this.entityManager.addComponent(entityID, ComponentID.ID, idComponent);
                 this.entityManager.addComponent(entityID, ComponentID.POSITION, positionComponent);
                 this.entityManager.addComponent(entityID, ComponentID.ATTACK_DAMAGE, attackDamageComponent);
                 this.entityManager.addComponent(entityID, ComponentID.TYPE, "enemy");
+
+                this.entityManager.addComponent(entityID, ComponentID.NAME,
+                    new NameComponent(enemy.name));
+                this.entityManager.addComponent(entityID, ComponentID.MAGIC,
+                    new MagicComponent(enemy.hasMagic, enemy.maxMagic || 0));
+                this.entityManager.addComponent(entityID, ComponentID.ENEMY_TYPE,
+                    new EnemyTypeComponent(enemy.enemyType as "minion" | "boss"));
             }
         });
     }

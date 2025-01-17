@@ -12,6 +12,8 @@ import { Combat } from "../Constants/Combat.ts";
 import { AttackDamageComponent } from "../Components/AttackDamageComponent.ts";
 import Key = Phaser.Input.Keyboard.Key;
 import { StateManager } from "../StateStorage/StateManager.ts";
+import {NameComponent} from "../Components/NameComponent.ts";
+import {MagicComponent} from "../Components/MagicComponent.ts";
 
 /**
  * Factory class for creating player entities in the game.
@@ -74,6 +76,11 @@ export class PlayerFactory implements Factory {
         this.entityManager.addComponent(playerEntity, ComponentID.INVENTORY, new InventoryComponent());
         this.entityManager.addComponent(playerEntity, ComponentID.HEALTH, healthComponent);
         this.entityManager.addComponent(playerEntity, ComponentID.ATTACK_DAMAGE, attackDamageComponent);
+
+        this.entityManager.addComponent(playerEntity, ComponentID.NAME,
+            new NameComponent(Combat.PLAYER_NAME));
+        this.entityManager.addComponent(playerEntity, ComponentID.MAGIC,
+            new MagicComponent(Combat.PLAYER_HAS_MAGIC, Combat.PLAYER_MAX_MANA));
 
         const keys = this.scene.input.keyboard?.addKeys("W,A,S,D,E") as { [key: string]: Key };
         this.entityManager.addComponent(playerEntity, ComponentID.INPUT, new InputComponent(keys));

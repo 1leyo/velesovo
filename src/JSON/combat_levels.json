@@ -3,9 +3,9 @@
     {
       "id": "test_zone",
       "enemies": [
-        "enemy_placeholder",
-        "enemy_placeholder_s",
-        "enemy_placeholder_s"
+        "umrun_startPosition1",
+        "umrun_startPosition2",
+        "umrun_startPosition3"
       ]
     }
   ]
