@@ -14,6 +14,8 @@ import inventoryItemPositions from "../JSON/inventoryItem_positions.json";
 import { InventoryHelper } from "../Helper/InventoryHelper.ts";
 import { GUIEvents } from "../Constants/GUIEvents.ts";
 import { GUIConstants } from "../Constants/GUIConstants.ts";
+import { CollectibleComponent } from "../Components/CollectibleComponent.ts";
+import { SpriteComponent } from "../Components/SpriteComponent.ts";
 import Text = Phaser.GameObjects.Text;
 import Graphics = Phaser.GameObjects.Graphics;
 import Container = Phaser.GameObjects.Container;
@@ -59,6 +61,7 @@ export class InventoryGUISystem {
         this.initializeItemsInInventory();
         this.initializeInventoryFrame();
         this.initializeItemDescription();
+        this.initializeItemsFromState();
         this.registerEvents();
     }
 
@@ -144,6 +147,39 @@ export class InventoryGUISystem {
 
             const collectibleName = idComponent.id;
             this.availableCollectibles = this.availableCollectibles.set(collectibleName, entity);
+        });
+    }
+
+    /**
+     * Loads collectibles that should be in the inventory, when the collectibles are being loaded from
+     * local storage. This is needed so collectibles are correctly displayed if they are already in the players
+     * inventory before starting the game.
+     */
+    private initializeItemsFromState(): void {
+        const collectibles = this.entityManager.getEntitiesWithComponent(ComponentID.COLLECTIBLE);
+        const collectiblesPickedUp: Entity[] = [];
+
+        collectibles.forEach((collectible: Entity) => {
+            const collectibleComponent = collectible.getComponent<CollectibleComponent>(ComponentID.COLLECTIBLE);
+
+            if(collectibleComponent.isPickedUp) {
+                collectiblesPickedUp.push(collectible);
+            }
+        });
+
+        collectiblesPickedUp.forEach((collectible: Entity) => {
+            const spriteComponent = collectible.getComponent<SpriteComponent>(ComponentID.SPRITE);
+            const collectibleName = spriteComponent.spriteKey;
+
+            const isInInventory = this.checkInventory(collectibleName);
+            if(isInInventory) {
+                this.updateItemAmount(collectibleName);
+            } else {
+                const newIndexInInventory = this.findFirstEmptySlot();
+                this.updateItemPosition(newIndexInInventory, collectibleName);
+                this.updateItemAmount(collectibleName);
+                this.setSlotOccupied(newIndexInInventory, collectibleName);
+            }
         });
     }
 
