@@ -21,6 +21,9 @@ import { InventoryItemFactory } from "../Factories/InventoryItemFactory.ts";
 import { InventoryGUISystem } from "../Systems/InventoryGUISystem.ts";
 import { SoundEvents } from "../Constants/SoundEvents.ts";
 import { GUIEvents } from "../Constants/GUIEvents.ts";
+import { StateManager } from "../StateStorage/StateManager.ts";
+import { CollectibleStateHelper } from "../Helper/CollectibleStateHelper.ts";
+import { PlayerHelper } from "../Helper/PlayerHelper.ts";
 
 export class LightWorldScene extends Phaser.Scene {
     private entityManager: EntityManager;
@@ -50,14 +53,22 @@ export class LightWorldScene extends Phaser.Scene {
     constructor() { super({ key: "LightWorldScene" }); }
 
     public init(): void {
+        this.entityManager = new EntityManager();
+
         this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
             this.deactivateEvents();
+
+            const stateManager = StateManager.getInstance();
+            const collectibleHelper = new CollectibleStateHelper(this.entityManager);
+            const playerPositionHelper = new PlayerHelper(this.entityManager);
+            const position = playerPositionHelper.getCurrentPlayerPosition();
+
+            stateManager.savePlayerPosition(position.x, position.y);
+            stateManager.saveCollectibleState(collectibleHelper.makeCollectibleState());
         });
     }
 
     public create(): void {
-        this.entityManager = new EntityManager();
-
         this.initializeFactories();
 
         this.playerFactory.create();

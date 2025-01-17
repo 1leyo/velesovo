@@ -166,14 +166,14 @@ export class NPCFactory implements Factory {
                 const rewardItems: CollectibleData[] = [];
 
                 npc.collectiblesRequired.forEach(collectible => {
-                    const itemKey = collectible.item;
+                    const itemKey = collectible.itemKey;
                     const amount = collectible.amount;
 
                     requiredItems.push(new CollectibleData(itemKey, amount));
                 });
 
                 npc.reward.forEach((reward) => {
-                    const itemKey = reward.item;
+                    const itemKey = reward.itemKey;
                     const amount = reward.amount;
 
                     rewardItems.push(new CollectibleData(itemKey, amount));

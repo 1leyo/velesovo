@@ -7,8 +7,8 @@ import { InputComponent } from "../Components/InputComponent.ts";
 import { ComponentID } from "../Constants/ComponentID.ts";
 import Key = Phaser.Input.Keyboard.Key;
 import { InventoryComponent } from "../Components/InventoryComponent.ts";
-import { Constants } from "../Constants/Constants.ts";
 import { Factory } from "./Factory.ts";
+import { StateManager } from "../StateStorage/StateManager.ts";
 
 /**
  * Factory class for creating player entities in the game.
@@ -37,7 +37,8 @@ export class PlayerFactory implements Factory {
      * The player is instantiated using a predefined sprite and spawn location.
      */
     public create(): void {
-        this.createPlayer("mila_back", Constants.SPAWN_COORDINATES.X, Constants.SPAWN_COORDINATES.Y);
+        const position = StateManager.getInstance().loadPlayerPosition();
+        this.createPlayer("mila_back", position.x, position.y);
     }
 
     /**

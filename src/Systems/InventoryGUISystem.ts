@@ -14,6 +14,8 @@ import inventoryItemPositions from "../JSON/inventoryItem_positions.json";
 import { InventoryHelper } from "../Helper/InventoryHelper.ts";
 import { GUIEvents } from "../Constants/GUIEvents.ts";
 import { GUIConstants } from "../Constants/GUIConstants.ts";
+import { CollectibleComponent } from "../Components/CollectibleComponent.ts";
+import { SpriteComponent } from "../Components/SpriteComponent.ts";
 import Text = Phaser.GameObjects.Text;
 import Graphics = Phaser.GameObjects.Graphics;
 import Container = Phaser.GameObjects.Container;
@@ -59,6 +61,7 @@ export class InventoryGUISystem {
         this.initializeItemsInInventory();
         this.initializeInventoryFrame();
         this.initializeItemDescription();
+        this.initializeItemsFromState();
         this.registerEvents();
     }
 
@@ -123,10 +126,10 @@ export class InventoryGUISystem {
 
     /**
      * Creates and initializes the individual inventory item entities of all available collectibles
-     * which consist of a ID, GUIContainer, Position, GUIImage and GUIText component.
+     * which consist of an ID, GUIContainer, Position, GUIImage and GUIText component.
      * Stores the created entities in a map using the idComponent as key for easier access.
      * 
-     * @throws {Error} If the IDComponent of a inventory item cannot be found.
+     * @throws {Error} If the IDComponent of an inventory item cannot be found.
      */
     private initializeAvailableCollectibles(): void {
         const inventoryItemEntities = this.entityManager.getEntitiesWithComponents([
@@ -148,6 +151,39 @@ export class InventoryGUISystem {
     }
 
     /**
+     * Loads collectibles that should be in the inventory, when the collectibles are being loaded from
+     * local storage. This is needed so collectibles are correctly displayed if they are already in the players
+     * inventory before starting the game.
+     */
+    private initializeItemsFromState(): void {
+        const collectibles = this.entityManager.getEntitiesWithComponent(ComponentID.COLLECTIBLE);
+        const collectiblesPickedUp: Entity[] = [];
+
+        collectibles.forEach((collectible: Entity) => {
+            const collectibleComponent = collectible.getComponent<CollectibleComponent>(ComponentID.COLLECTIBLE);
+
+            if(collectibleComponent.isPickedUp) {
+                collectiblesPickedUp.push(collectible);
+            }
+        });
+
+        collectiblesPickedUp.forEach((collectible: Entity) => {
+            const spriteComponent = collectible.getComponent<SpriteComponent>(ComponentID.SPRITE);
+            const collectibleName = spriteComponent.spriteKey;
+
+            const isInInventory = this.checkInventory(collectibleName);
+            if(isInInventory) {
+                this.updateItemAmount(collectibleName);
+            } else {
+                const newIndexInInventory = this.findFirstEmptySlot();
+                this.updateItemPosition(newIndexInInventory, collectibleName);
+                this.updateItemAmount(collectibleName);
+                this.setSlotOccupied(newIndexInInventory, collectibleName);
+            }
+        });
+    }
+
+    /**
      * 
      * Initializes an array that contains relevant data for rendering the individual inventory objects at the 
      * correct position. The array initially contains information about the index and the respective position of 
@@ -164,9 +200,9 @@ export class InventoryGUISystem {
 
     /**
      * Creates and initializes the item description entity which describes the currently hovered over inventory item.
-     * It consist of a GUIContainer, Position, GUIShape, GUIText and Visibility component.
+     * It consists of a GUIContainer, Position, GUIShape, GUIText and Visibility component.
      * 
-     * @throws {Error} If the IDComponent of a item description could not be created.
+     * @throws {Error} If the IDComponent of an item description could not be created.
      */
     private initializeItemDescription(): void {
         const itemDescriptionID = this.entityManager.addEntity();
@@ -196,7 +232,7 @@ export class InventoryGUISystem {
      * Creates a phaser container object to group several phaser objects that visually represent the item description.
      * Represents the state of the item description at the start of the game. Is updated corresponding to the hovered
      * over item later. 
-     * The phaser objects in the container are positioned relatively to the positon of the container object. 
+     * The phaser objects in the container are positioned relatively to the position of the container object.
      *
      * @returns {Phaser.GameObjects.Container} The Phaser container object created.
      */
@@ -507,7 +543,7 @@ export class InventoryGUISystem {
     /**
      * Shows the item description text that is displayed under the hovered over inventory item.
      */
-    private showItemDescription(collectibleName: string, colltectibleContainerComponent: GUIContainerComponent): void {
+    private showItemDescription(collectibleName: string, collectibleContainerComponent: GUIContainerComponent): void {
         const textComponent = this.itemDescription.components.get(ComponentID.GUI_TEXT) as GUITextComponent | undefined;
         const visibilityComponent = this.itemDescription.components.get(
             ComponentID.VISIBILITY) as VisibilityComponent | undefined;
@@ -518,8 +554,8 @@ export class InventoryGUISystem {
             throw new Error("Required components of item description entity cannot be found.");
         }
 
-        const newPositionX = colltectibleContainerComponent.container.x;
-        const newPositionY = colltectibleContainerComponent.container.y + 92;
+        const newPositionX = collectibleContainerComponent.container.x;
+        const newPositionY = collectibleContainerComponent.container.y + 92;
         containerComponent.container.setPosition(newPositionX, newPositionY);
 
         const displayName = this.inventoryHelper.getCollectibleDisplayName(collectibleName);
