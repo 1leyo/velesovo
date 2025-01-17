@@ -2,6 +2,7 @@ import { EntityManager } from "../Entity/EntityManager.ts";
 import { Entity } from "../Entity/Entity.ts";
 import { ComponentID } from "../Constants/ComponentID.ts";
 import { PositionComponent } from "../Components/PositionComponent.ts";
+import { ErrorMessage } from "../Constants/ErrorMessage.ts";
 
 /**
  * A helper class for managing and retrieving player-related data and functionality.
@@ -41,7 +42,7 @@ export class PlayerHelper {
         ])[0];
 
         if(!playerEntity) {
-            throw new Error("Player entity not found.");
+            throw new Error(ErrorMessage.PLAYER_ENTITY_NOT_FOUND);
         }
 
         return playerEntity;
