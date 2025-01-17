@@ -35,6 +35,8 @@ export class ButtonFactory implements Factory {
      */
     public create(): void {
         const buttons = this.scene.cache.json.get(this.buttons);
+
+        // @ts-expect-error("Any is allowed here as this data is loaded from JSON.")
         buttons.buttons.forEach(button => {
             const buttonImage = this.makeButton(button.x, button.y, button.image, button.scale, button.isVisible);
             const infoText = this.makeButtonText(button.infoText[0].text, button.infoText[0].x, button.infoText[0].y);
