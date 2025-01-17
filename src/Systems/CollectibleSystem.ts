@@ -13,6 +13,7 @@ import { GUIEvents } from "../Constants/GUIEvents.ts";
 import { ActionPromptComponent } from "../Components/ActionPromptComponent.ts";
 import { ActionPromptSystem } from "./ActionPromptSystem.ts";
 import Sprite = Phaser.GameObjects.Sprite;
+import { ErrorMessage } from "../Constants/ErrorMessage.ts";
 
 /**
  * Manages the collection of items in the game, handling player interaction with collectible objects.
@@ -53,7 +54,7 @@ export class CollectibleSystem {
         const playerEntities = this.entityManager.getEntitiesWithComponent(ComponentID.INPUT);
 
         if(playerEntities.length !== 1) {
-            throw new Error("Player entities either too many or not found at all.");
+            throw new Error(ErrorMessage.PLAYER_ENTITY_COUNT_INVALID);
         }
 
         const playerEntity = playerEntities[0];
@@ -141,7 +142,7 @@ export class CollectibleSystem {
         ]);
 
         if(playerEntities.length !== 1) {
-            throw new Error("Player entities either too many or not found at all.");
+            throw new Error(ErrorMessage.PLAYER_ENTITY_COUNT_INVALID);
         }
 
         this.playerEntity = playerEntities[0];
