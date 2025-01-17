@@ -73,6 +73,7 @@ export class PreloadScene extends Phaser.Scene {
         this.load.audio("snd_Steps", "fxSnd_steps.wav");
         this.load.audio("snd_Dialogue", "fxSnd_dialogue.wav");
         this.load.audio("snd_Collectible", "fxSnd_collect.wav");
+        this.load.audio("snd_Inventory", "fxSnd_inventory.wav");
     }
 
     private loadIsometricMap(): void {
