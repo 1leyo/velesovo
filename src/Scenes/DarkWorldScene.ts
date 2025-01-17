@@ -9,6 +9,7 @@ import { EnemyInformationRenderSystem } from "../Systems/DarkWorld/EnemyInformat
 import { CombatSystem } from "../Systems/DarkWorld/CombatSystem.ts";
 import { ActiveComponent } from "../Components/ActiveComponent.ts";
 
+
 export class DarkWorldScene extends Phaser.Scene {
     private entityManager: EntityManager;
     private triggerZoneEntity: Entity;
@@ -30,7 +31,8 @@ export class DarkWorldScene extends Phaser.Scene {
     }
 
     public create(): void {
-        this.make.text({ text: `Dark World - Level ${this.levelID}` });
+        this.add.image(960, 540, "InterfaceBattle").setOrigin(0.5, 0.5).setDisplaySize(1920, 1080);
+        //this.make.text({ text: `Dark World - Level ${this.levelID}` });
 
         const enemyFactory = new EnemyFactory(this.entityManager, this);
         enemyFactory.create();

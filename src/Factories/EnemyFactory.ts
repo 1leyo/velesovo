@@ -70,6 +70,7 @@ export class EnemyFactory implements Factory {
                 this.entityManager.addComponent(entityID, ComponentID.ID, idComponent);
                 this.entityManager.addComponent(entityID, ComponentID.POSITION, positionComponent);
                 this.entityManager.addComponent(entityID, ComponentID.ATTACK_DAMAGE, attackDamageComponent);
+                this.entityManager.addComponent(entityID, ComponentID.TYPE, "enemy");
             }
         });
     }

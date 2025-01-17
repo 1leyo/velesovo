@@ -43,4 +43,8 @@ export enum ComponentID {
     GUI_IMAGE = "GUIImage",
     GUI_SHAPE = "GUIShape",
     ACTIVE = "ActivityStatus",
+    TYPE = "Type",
+    NAME = "Name",
+    ENEMY_TYPE = "enemyType",
+    MAGIC = "Magic",
 }

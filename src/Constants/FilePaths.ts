@@ -10,4 +10,6 @@ export class FilePaths {
     public static readonly FONTS: string = "assets/fonts";
     public static readonly BACKGROUNDS: string = "assets/backgrounds";
     public static readonly GUI_INGAME: string = "assets/gui_inGame";
+    public static readonly BATTLE_UI_PATH: string = "assets/battle_ui";
+    public static readonly BATTLE_ANIMATION_PATH: string = "assets/battle_animation";
 }

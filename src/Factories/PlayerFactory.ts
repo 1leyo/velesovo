@@ -67,6 +67,7 @@ export class PlayerFactory implements Factory {
         const healthComponent = new HealthComponent(Combat.PLAYER_MAX_HEALTH);
         const attackDamageComponent = new AttackDamageComponent(Combat.PLAYER_ATTACK_DAMAGE);
 
+        this.entityManager.addComponent(playerEntity, ComponentID.TYPE, "player");
         this.entityManager.addComponent(playerEntity, ComponentID.POSITION, new PositionComponent(sprite.x, sprite.y));
         this.entityManager.addComponent(playerEntity, ComponentID.VELOCITY, new VelocityComponent(0, 0));
         this.entityManager.addComponent(playerEntity, ComponentID.SPRITE, new SpriteComponent(sprite));
