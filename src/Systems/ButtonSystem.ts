@@ -69,6 +69,9 @@ export class ButtonSystem {
         actionKeyComponent: ActionKeyComponent,
         visibilityComponent: VisibilityComponent
     ): void {
+        if(!this.scene.input.keyboard) {
+            throw new Error("Keyboard Input unavailable.");
+        }
 
         this.scene.input.keyboard.on(`keydown-${actionKeyComponent.key}`, () => {
             let id;
