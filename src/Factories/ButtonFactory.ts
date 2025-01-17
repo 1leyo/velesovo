@@ -14,7 +14,7 @@ export class ButtonFactory implements Factory {
     private entityManager: EntityManager;
     private scene: Phaser.Scene;
 
-    private buttons: string;
+    private readonly buttons: string;
 
     /**
      * Creates an instance of the ButtonFactory.
