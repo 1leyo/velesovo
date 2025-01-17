@@ -42,10 +42,10 @@ export class PlayerMovementSystem {
         ]);
 
         for(const entity of validEntities) {
-            const positionComponent = entity.components.get(ComponentID.POSITION) as PositionComponent;
-            const velocityComponent = entity.components.get(ComponentID.VELOCITY) as VelocityComponent;
-            const inputComponent = entity.components.get(ComponentID.INPUT) as InputComponent;
-            const spriteComponent = entity.components.get(ComponentID.SPRITE) as SpriteComponent;
+            const positionComponent = entity.getComponent<PositionComponent>(ComponentID.POSITION);
+            const velocityComponent = entity.getComponent<VelocityComponent>(ComponentID.VELOCITY);
+            const inputComponent = entity.getComponent<InputComponent>(ComponentID.INPUT);
+            const spriteComponent = entity.getComponent<SpriteComponent>(ComponentID.SPRITE);
 
             let isMoving = false;
 
