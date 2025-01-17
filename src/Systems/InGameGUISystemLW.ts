@@ -7,11 +7,13 @@ import { GUIImageComponent } from "../Components/GUIImageComponent.ts";
 import { GUITextComponent } from "../Components/GUITextComponent.ts";
 import { GUIShapeComponent } from "../Components/GUIShapeComponent.ts";
 import { VisibilityComponent } from "../Components/VisibilityComponent.ts";
+import { InventoryComponent } from "../Components/InventoryComponent.ts";
 import { Constants } from "../Constants/Constants.ts";
 import { GUIConstants } from "../Constants/GUIConstants.ts";
 import { GUIEvents } from "../Constants/GUIEvents.ts";
 import { QuestHelper } from "../Helper/QuestHelper.ts";
 import { CollectibleData } from "../Data/CollectibleData.ts";
+import { InventoryHelper } from "../Helper/InventoryHelper.ts";
 import Image = Phaser.GameObjects.Image;
 import Container = Phaser.GameObjects.Container;
 import Text = Phaser.GameObjects.Text;
@@ -28,6 +30,9 @@ export class InGameGUISystemLW {
     private entityManager: EntityManager;
     private scene: Phaser.Scene;
 
+    private playerEntity: Entity;
+    private inventoryHelper: InventoryHelper;
+
     private questDisplay: Entity;
     private pickupMessage: Entity;
     private questHelper: QuestHelper;
@@ -35,8 +40,6 @@ export class InGameGUISystemLW {
     private currentCollectibleKey: string;
     private amountOfCollectibleTypesInQuest = 0;
     private currentCollectibleType = 0;
-    private amountCollected = 0;
-    private amountNeeded = 0;
 
     /**
      * Creates a new instance of the `InGameGUISystem`.
@@ -56,6 +59,8 @@ export class InGameGUISystemLW {
         this.initializeQuestDisplay();
         this.initializePickupMessage();
         this.initializeQuestHelper();
+        this.initializePlayerEntityReference();
+        this.initializeInventoryHelper();
         this.registerEvents();
     }
 
@@ -91,9 +96,16 @@ export class InGameGUISystemLW {
             this.setQuestAmount(this.currentQuest);
         });
 
-        this.scene.events.on(GUIEvents.UPDATE_QUESTDISPLAY_PROGRESS, (collectibleKey: string) => {
-            if(this.currentCollectibleKey == collectibleKey) {
-                this.updateQuestProgress();
+        this.scene.events.on(GUIEvents.UPDATE_QUESTDISPLAY, (collectibleKey: string) => {
+            const partOfQuest = this.isCollectiblePartOfQuest(collectibleKey);
+            if(partOfQuest) {
+                if(this.currentCollectibleKey == collectibleKey) {
+                    this.updateQuestProgress(collectibleKey);
+                } else {
+                    this.changeTypeInQuest(collectibleKey);
+                    this.setQuestImage(this.currentQuest);
+                    this.updateQuestProgress(collectibleKey);
+                }
             }
         });
 
@@ -104,9 +116,14 @@ export class InGameGUISystemLW {
         });
 
         this.scene.events.on(GUIEvents.RESET_QUESTDISPLAY_2, () => {
-            if(this.currentCollectibleType + 1 == this.amountOfCollectibleTypesInQuest) {
+            if(this.isQuestCompleted()) {
                 this.resetQuestDisplay();
             }
+
+            // alt
+/*             if(this.currentCollectibleType + 1 == this.amountOfCollectibleTypesInQuest) {
+                this.resetQuestDisplay();
+            } */
         });
     }
 
@@ -171,6 +188,35 @@ export class InGameGUISystemLW {
 
     private initializeQuestHelper(): void {
         this.questHelper = new QuestHelper(this.entityManager);
+    }
+
+    /**
+     * Initializes the reference to the player required for access to the inventory helper.
+     *
+     * @throws {Error} - If the player entity does not exist or required components are missing.
+     */
+    private initializePlayerEntityReference(): void {
+        this.playerEntity = this.entityManager.getEntitiesWithComponents([
+            ComponentID.VELOCITY,
+            ComponentID.POSITION,
+            ComponentID.SPRITE,
+            ComponentID.INPUT
+        ])[0];
+        if(!this.playerEntity) { throw new Error("Player entity does not exist."); }
+    }
+
+    /**
+     * Initializes the inventory helper for the player.
+     *
+     * @throws {Error} - If the player's inventory component is not found.
+     */
+    private initializeInventoryHelper(): void {
+        const inventoryComponent = this.playerEntity.components.get(
+            ComponentID.INVENTORY
+        ) as InventoryComponent | undefined;
+        if(!inventoryComponent) { throw new Error("InventoryComponent not found"); }
+
+        this.inventoryHelper = new InventoryHelper(inventoryComponent);
     }
 
     /**
@@ -245,7 +291,7 @@ export class InGameGUISystemLW {
         messageContent.setOrigin(0.5);
         messageContent.setName("messageContent");
 
-        const pickedUpItem = this.scene.add.image(0, -138, "collectible_wool"); // Achtung: das Offset von -138px kann nicht für alle Collectibles verwendet werden, bei manchen ragt das Collectible-Icon sonst in den Text hinein
+        const pickedUpItem = this.scene.add.image(0, -138, "collectible_wool");
         pickedUpItem.setOrigin(0.5);
         pickedUpItem.setScale(0.32);
         pickedUpItem.setName("pickedUpItem");
@@ -288,8 +334,6 @@ export class InGameGUISystemLW {
 
         const collectibleIcon = imageComponent.image;
         collectibleIcon.setTexture(`${collectibleImageKey}`);
-        // hier evtl. Skalierungen noch anpassen (über .setScale(xxx)),
-        // da manche Collectibles zu groß sind und dann in den Text hinein ragen
     }
 
     /**
@@ -311,12 +355,13 @@ export class InGameGUISystemLW {
         if(!(this.amountOfCollectibleTypesInQuest === currentQuest.length)) {
             this.amountOfCollectibleTypesInQuest = currentQuest.length;
         }
-        this.amountNeeded = currentQuest[this.currentCollectibleType].amount;
+        const amountNeeded = currentQuest[this.currentCollectibleType].amount;
+        const amountCollected = this.inventoryHelper.getCollectibleCountByKey(this.currentCollectibleKey);
 
         const textComponent = this.getTextComponentFromQuestDisplayEntity();
         const progressText = textComponent.text;
 
-        progressText.setText(`0/${this.amountNeeded}`);
+        progressText.setText(`${amountCollected}/${amountNeeded}`);
         progressText.setAlpha(1);
     }
 
@@ -337,20 +382,24 @@ export class InGameGUISystemLW {
      * Updates the number of collected collectibles in the progress text of the quest display
      * after collecting a collectible.
      */
-    private updateQuestProgress(): void {
+    private updateQuestProgress(collectibleKey: string): void {
         const textComponent = this.getTextComponentFromQuestDisplayEntity();
         const progressText = textComponent.text;
 
-        this.amountCollected++;
-        progressText.setText(`${this.amountCollected}/${this.amountNeeded}`);
+        const amountCollected = this.inventoryHelper.getCollectibleCountByKey(collectibleKey);
+        const amountNeeded = this.currentQuest[this.currentCollectibleType].amount;
+        progressText.setText(`${amountCollected}/${amountNeeded}`);
 
-        if(this.amountCollected >= this.amountNeeded) {
-            if(this.currentCollectibleType + 1 < this.amountOfCollectibleTypesInQuest) {
-                this.currentCollectibleType++;
-                this.amountNeeded = this.currentQuest[this.currentCollectibleType].amount;
+        if(amountCollected >= amountNeeded) {
+            if(!this.isQuestCompleted()) {
+                this.currentCollectibleType = this.findNextOpenCollectibleTypeInQuest();
                 this.currentCollectibleKey = this.currentQuest[this.currentCollectibleType].itemKey;
-                this.amountCollected = 0;
-            } else {
+                const newAmountCollected = this.inventoryHelper.getCollectibleCountByKey(this.currentCollectibleKey);
+                const newAmountNeeded = this.currentQuest[this.currentCollectibleType].amount;
+                progressText.setText(`${newAmountCollected}/${newAmountNeeded}`);
+                this.setQuestImage(this.currentQuest);
+            }
+            else {
                 return;
             }
         }
@@ -363,8 +412,6 @@ export class InGameGUISystemLW {
     private resetQuestDisplay(): void {
         const progressText = this.getTextComponentFromQuestDisplayEntity();
         progressText.text.setAlpha(0);
-        this.amountNeeded = 0;
-        this.amountCollected = 0;
         this.amountOfCollectibleTypesInQuest = 0;
         this.currentCollectibleType = 0;
 
@@ -403,6 +450,36 @@ export class InGameGUISystemLW {
                 });
             }
         });
+    }
+
+    private isCollectiblePartOfQuest(collectibleKey: string): boolean {
+        return this.currentQuest.some(questItem => questItem.itemKey === collectibleKey);
+    }
+
+    private changeTypeInQuest(collectibleKey: string): void {
+        const index = this.currentQuest.findIndex(questItem => questItem.itemKey === collectibleKey);
+    
+        if(index !== -1) {
+            this.currentCollectibleType = index;
+        }
+        this.currentCollectibleKey = this.currentQuest[this.currentCollectibleType].itemKey;
+    }
+
+    private isQuestCompleted(): boolean {
+        return this.currentQuest.every(questItem => 
+            this.inventoryHelper.getCollectibleCountByKey(questItem.itemKey) >= questItem.amount
+        );
+    }
+
+    private findNextOpenCollectibleTypeInQuest(): number {
+        for(let i = 0; i < this.currentQuest.length; i++) {
+            const collectedAmount = this.inventoryHelper.getCollectibleCountByKey(this.currentQuest[i].itemKey);
+    
+            if(collectedAmount < this.currentQuest[i].amount) {
+                return i;
+            }
+        }
+        throw new Error("No open collectible type found in the current quest.");
     }
 
     /**
