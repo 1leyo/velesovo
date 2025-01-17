@@ -1,5 +1,6 @@
 import { Component } from "../Components/Component.ts";
 import { ComponentID } from "../Constants/ComponentID.ts";
+import { ErrorMessage } from "../Constants/ErrorMessage.ts";
 
 /**
  * Represents an entity in an Entity-Component-System (ECS).
@@ -27,7 +28,7 @@ export class Entity {
      */
     public getComponent<T extends Component>(id: ComponentID): T {
         const component = this.components.get(id) as T | undefined;
-        if(!component) { throw new Error("Component unavailable."); }
+        if(!component) { throw new Error(ErrorMessage.GENERIC_COMPONENT_NOT_AVAILABLE); }
 
         return component;
     }

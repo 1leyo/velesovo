@@ -7,6 +7,7 @@ import { ComponentID } from "../Constants/ComponentID.ts";
 import { Scene } from "phaser";
 import { MenuItemColorScheme } from "../Data/MenuItemColorScheme.ts";
 import { SoundEvents } from "../Constants/SoundEvents.ts";
+import { ErrorMessage } from "../Constants/ErrorMessage.ts";
 
 /**
  * A system that manages displaying all the menus available in the game (e.g. main menu, pause menu, ...)
@@ -118,7 +119,7 @@ export class MenuSystem {
         const initialOption = this.options[0];
         initialOption.text.setColor(this.colors.whenSelected);
 
-        if(!this.scene.input.keyboard) { throw new Error("Keyboard input not found or not properly initialized."); }
+        if(!this.scene.input.keyboard) { throw new Error(ErrorMessage.KEYBOARD_INPUT_NOT_AVAILABLE); }
 
         this.scene.input.keyboard.on("keydown-UP", () => this.changeMenuSelection(-1));
         this.scene.input.keyboard.on("keydown-DOWN", () => this.changeMenuSelection(1));

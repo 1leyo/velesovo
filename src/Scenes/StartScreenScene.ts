@@ -1,3 +1,5 @@
+import { ErrorMessage } from "../Constants/ErrorMessage.ts";
+
 export class StartScreenScene extends Phaser.Scene {
     private background: Phaser.GameObjects.Image;
 
@@ -11,7 +13,7 @@ export class StartScreenScene extends Phaser.Scene {
 
         this.makeDisplayText();
 
-        if(!this.input.keyboard) { throw new Error("Keyboard input not found or not properly initialized."); }
+        if(!this.input.keyboard) { throw new Error(ErrorMessage.KEYBOARD_INPUT_NOT_AVAILABLE); }
 
         this.input.keyboard.on("keydown-ENTER", () => this.scene.start("MainMenuScene"));
     }
