@@ -22,6 +22,7 @@ export class PreloadScene extends Phaser.Scene {
         this.loadCollectibles();
         this.loadDialogueGUI();
         this.loadInGameGUI();
+        this.loadInventoryGUI();
         this.loadAnimations();
         this.loadButtonsJson();
 
@@ -151,6 +152,12 @@ export class PreloadScene extends Phaser.Scene {
         this.load.image("quest_background", "quest_background.png");
         this.load.image("home_icon", "home_wt.png");
         this.load.image("actionPrompt", "actionPrompt.png");
+    }
+
+    private loadInventoryGUI(): void {
+        this.load.setPath(FilePaths.GUI_INVENTORY);
+        this.load.image("inventory_frame", "inventory_frame.png");
+        this.load.image("button_back", "button_back.png");
     }
 
     private loadNPCs(): void {

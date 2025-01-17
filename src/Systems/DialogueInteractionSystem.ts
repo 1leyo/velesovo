@@ -163,6 +163,7 @@ export class DialogueInteractionSystem {
         const type = condition.collectibleKey;
 
         this.inventoryHelper.removeEntitiesOfType(type, amount);
+        this.scene.events.emit(GUIEvents.UPDATE_INVENTORY, type);
     }
 
     /**
@@ -195,6 +196,8 @@ export class DialogueInteractionSystem {
             this.entityManager.addComponent(rewardEntityID, ComponentID.VISIBILITY, visibilityComponent);
 
             inventoryComponent.inventory.set(rewardEntityID, entity);
+
+            this.scene.events.emit(GUIEvents.ADD_REWARD_TO_INVENTORY, spriteComponent.spriteKey);
         }
     }
 

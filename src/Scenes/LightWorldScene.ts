@@ -17,6 +17,8 @@ import { BgSoundFactory } from "../Factories/BgSoundFactory.ts";
 import { InGameGUISystemLW } from "../Systems/InGameGUISystemLW.ts";
 import { ButtonFactory } from "../Factories/ButtonFactory.ts";
 import { ButtonSystem } from "../Systems/ButtonSystem.ts";
+import { InventoryItemFactory } from "../Factories/InventoryItemFactory.ts";
+import { InventoryGUISystem } from "../Systems/InventoryGUISystem.ts";
 import { SoundEvents } from "../Constants/SoundEvents.ts";
 import { GUIEvents } from "../Constants/GUIEvents.ts";
 import { StateManager } from "../StateStorage/StateManager.ts";
@@ -32,6 +34,7 @@ export class LightWorldScene extends Phaser.Scene {
     private mapFactory: IsometricMapFactory;
     private bgSoundFactory: BgSoundFactory;
     private buttonFactory: ButtonFactory;
+    private inventoryItemFactory: InventoryItemFactory;
 
     private tilemapRenderSystem: TilemapRenderSystem;
     private tilemapCollisionSystem: TilemapCollisionSystem;
@@ -45,6 +48,7 @@ export class LightWorldScene extends Phaser.Scene {
     private fxSoundManager: FxSoundSystem;
     private inGameGUISystemLW: InGameGUISystemLW;
     private buttonSystem: ButtonSystem;
+    private inventoryGUISystem: InventoryGUISystem;
 
     constructor() { super({ key: "LightWorldScene" }); }
 
@@ -73,6 +77,7 @@ export class LightWorldScene extends Phaser.Scene {
         this.collectibleFactory.create();
         this.bgSoundFactory.create();
         this.buttonFactory.create();
+        this.inventoryItemFactory.create();
 
         this.initializeSystems();
 
@@ -84,6 +89,7 @@ export class LightWorldScene extends Phaser.Scene {
         this.fxSoundManager.create();
         this.dialogueGUISystem.create();
         this.inGameGUISystemLW.create();
+        this.inventoryGUISystem.create();
         this.buttonSystem.create();
 
         this.events.emit(SoundEvents.BG_PLAY);
@@ -106,6 +112,7 @@ export class LightWorldScene extends Phaser.Scene {
         this.npcFactory = new NPCFactory(this.entityManager, this);
         this.collectibleFactory = new CollectibleFactory(this.entityManager, this);
         this.mapFactory = new IsometricMapFactory(this.entityManager, this);
+        this.inventoryItemFactory = new InventoryItemFactory(this.entityManager, this);
         this.bgSoundFactory = new BgSoundFactory(this.entityManager, "snd_LightWorld");
         this.buttonFactory = new ButtonFactory(this.entityManager, this, "buttons_lightWorldScene");
     }
@@ -125,6 +132,7 @@ export class LightWorldScene extends Phaser.Scene {
         this.dialogueGUISystem = new DialogueGUISystem(this.entityManager, this);
         this.inGameGUISystemLW = new InGameGUISystemLW(this.entityManager, this);
         this.buttonSystem = new ButtonSystem(this.entityManager, this);
+        this.inventoryGUISystem = new InventoryGUISystem(this.entityManager, this);
     }
 
     public deactivateEvents(): void {

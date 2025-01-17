@@ -17,6 +17,22 @@
       ]
     },
     {
+      "name": "button_back",
+      "x": 960,
+      "y": 785,
+      "key": "ESC",
+      "image": "button_back",
+      "scale":  0.23,
+      "isVisible": false,
+      "infoText": [
+        {
+          "text": "Drücke ESC für Zurück",
+          "x": 854,
+          "y": 855
+        }
+      ]
+    },
+    {
       "name": "button_inventory",
       "x": 495,
       "y": 226,
@@ -29,22 +45,6 @@
           "text": "Drücke I für Inventar",
           "x": 535,
           "y": 216
-        }
-      ]
-    },
-    {
-      "name": "button_back",
-      "x": 960,
-      "y": 900,
-      "key": "ESC",
-      "image": "quest_background",
-      "scale":  0.2,
-      "isVisible": false,
-      "infoText": [
-        {
-          "text": "Drücke ESC für Zurück",
-          "x": 1090,
-          "y": 900
         }
       ]
     }
