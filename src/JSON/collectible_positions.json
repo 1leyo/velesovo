@@ -199,6 +199,78 @@
       "assetKey": "collectible_mushroom",
       "type": "NPC_QUEST",
       "isVisible": true
+    },
+    {
+      "x": -3590,
+      "y": 3240,
+      "scale": 0.08,
+      "assetKey": "collectible_potion_health",
+      "type": "POTION",
+      "isVisible": false
+    },
+    {
+      "x": 900,
+      "y": 4910,
+      "scale": 0.08,
+      "assetKey": "collectible_potion_health",
+      "type": "POTION",
+      "isVisible": false
+    },
+    {
+      "x": 1115,
+      "y": 853,
+      "scale": 0.08,
+      "assetKey": "collectible_potion_health",
+      "type": "POTION",
+      "isVisible": false
+    },
+    {
+      "x": -4201,
+      "y": 4760,
+      "scale": 0.08,
+      "assetKey": "collectible_potion_attack",
+      "type": "POTION",
+      "isVisible": false
+    },
+    {
+      "x": 35,
+      "y": 6245,
+      "scale": 0.08,
+      "assetKey": "collectible_potion_attack",
+      "type": "POTION",
+      "isVisible": false
+    },
+    {
+      "x": 2655,
+      "y": 2831,
+      "scale": 0.08,
+      "assetKey": "collectible_potion_attack",
+      "type": "POTION",
+      "isVisible": false
+    },
+    {
+      "x": -2070,
+      "y": 5790,
+      "scale": 0.08,
+      "assetKey": "collectible_potion_defense",
+      "type": "POTION",
+      "isVisible": false
+    },
+    {
+      "x": 1417,
+      "y": 3404,
+      "scale": 0.08,
+      "assetKey": "collectible_potion_defense",
+      "type": "POTION",
+      "isVisible": false
+    },
+    {
+      "x": 4140,
+      "y": 3543,
+      "scale": 0.08,
+      "assetKey": "collectible_potion_defense",
+      "type": "POTION",
+      "isVisible": false
     }
   ]
 }
