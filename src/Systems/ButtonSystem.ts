@@ -6,6 +6,7 @@ import { GUITextComponent } from "../Components/GUITextComponent.ts";
 import { IDComponent } from "../Components/IDComponent.ts";
 import { ActionKeyComponent } from "../Components/ActionKeyComponent.ts";
 import { VisibilityComponent } from "../Components/VisibilityComponent.ts";
+import { SoundEvents } from "../Constants/SoundEvents.ts";
 
 /**
  * A system that creates a button with its functionality.
@@ -72,9 +73,8 @@ export class ButtonSystem {
 
         this.scene.input.keyboard.on(`keydown-${actionKeyComponent.key}`, () => {
             let id;
-            if(this.isInventoryOpen) {id = "button_back";} else {id = idComponent.id;}
-
-            id = idComponent.id;
+            if(this.isInventoryOpen) {id = "button_back";}
+            else if(idComponent.id !== "button_back") {id = idComponent.id;}
 
             this.scene.events.emit( GUIEvents.PRESSED, id, visibilityComponent);
         });
@@ -100,26 +100,28 @@ export class ButtonSystem {
             text.setAlpha(0);
         });
 
-        this.scene.events.on(GUIEvents.PRESSED, (name: string) => {
-            switch (name) {
+        this.scene.events.on(GUIEvents.PRESSED, (id: string) => {
+            switch (id) {
                 case "button_home":
                     this.scene.scene.start("MainMenuScene");
+                    this.scene.events.emit(SoundEvents.CHANGE_SELECTION);
                     break;
                 case "button_pause":
-                    if(!this.isInventoryOpen) {
                         this.scene.scene.pause();
                         this.scene.scene.launch("PauseMenuLW");
-                    }
+                        this.scene.events.emit(SoundEvents.CHANGE_SELECTION);
                     break;
                 case "button_inventory":
                     this.isInventoryOpen = true;
                     this.setVisibilityBackButton(true);
                     this.scene.events.emit(GUIEvents.OPEN_INVENTORY);
+                    this.scene.events.emit(SoundEvents.INVENTORY);
                     break;
                 case "button_back":
                     this.isInventoryOpen = false;
                     this.setVisibilityBackButton(false);
                     this.scene.events.emit(GUIEvents.CLOSE_INVENTORY);
+                    this.scene.events.emit(SoundEvents.INVENTORY);
                     break;
             }
         });
