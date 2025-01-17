@@ -13,7 +13,7 @@ export class FxSoundSystem {
     public create(): void {
         this.scene.events.on(SoundEvents.CHANGE_SELECTION, () => {
             this.scene.sound.play("snd_Selection", {
-                volume: 1
+                volume: 0.3
             });
         });
 
@@ -43,6 +43,12 @@ export class FxSoundSystem {
         this.scene.events.on(SoundEvents.DIALOGUE, () => {
             this.scene.sound.play("snd_Dialogue", {
                 volume: 1
+            });
+        });
+
+        this.scene.events.on(SoundEvents.INVENTORY, () => {
+            this.scene.sound.play("snd_Inventory", {
+                volume: 0.3
             });
         });
     }
