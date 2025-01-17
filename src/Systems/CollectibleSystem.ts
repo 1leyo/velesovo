@@ -58,11 +58,8 @@ export class CollectibleSystem {
 
         const playerEntity = playerEntities[0];
 
-        const inputComponent = playerEntity.components.get(ComponentID.INPUT) as InputComponent | undefined;
-        const spriteComponent = playerEntity.components.get(ComponentID.SPRITE) as SpriteComponent | undefined;
-
-        if(!inputComponent) { throw new Error("Input component does not exist."); }
-        if(!spriteComponent) { throw new Error("Sprite component does not exist."); }
+        const inputComponent = playerEntity.getComponent<InputComponent>(ComponentID.INPUT);
+        const spriteComponent = playerEntity.getComponent<SpriteComponent>(ComponentID.SPRITE);
 
         this.playerSprite = spriteComponent.sprite;
         if(!this.playerSprite) { throw new Error("Player sprite does not exist."); }
@@ -87,12 +84,9 @@ export class CollectibleSystem {
      * @param {Entity} entity - The entity representing the collectible item.
      */
     private handleCollectibleEntity(entity: Entity): void {
-        const collectibleComponent = entity.components.get(ComponentID.COLLECTIBLE) as CollectibleComponent | undefined;
-        if(!collectibleComponent) { throw new Error("Collectible component does not exist."); }
+        const collectibleComponent = entity.getComponent<CollectibleComponent>(ComponentID.COLLECTIBLE);
 
-        if(collectibleComponent.isPickedUp) {
-            return;
-        }
+        if(collectibleComponent.isPickedUp) { return; }
 
         collectibleComponent.isPickedUp = true;
 
@@ -100,13 +94,11 @@ export class CollectibleSystem {
         this.scene.events.emit(GUIEvents.PROMPT_OFF, entity.id);
         this.scene.events.emit(GUIEvents.PROMPT_DELETE, entity.id);
 
-        const spriteComponent = entity.components.get(ComponentID.SPRITE) as SpriteComponent | undefined;
-        if(!spriteComponent) { throw new Error("Sprite component does not exist."); }
+        const spriteComponent = entity.getComponent<SpriteComponent>(ComponentID.SPRITE);
 
         spriteComponent.sprite.setVisible(false);
 
-        const visibilityComponent = entity.components.get(ComponentID.VISIBILITY) as VisibilityComponent | undefined;
-        if(!visibilityComponent) { throw new Error("Visibility component does not exist."); }
+        const visibilityComponent = entity.getComponent<VisibilityComponent>(ComponentID.VISIBILITY);
 
         visibilityComponent.isVisible = false;
 
@@ -126,9 +118,7 @@ export class CollectibleSystem {
      * @param {Entity} playerEntity - The entity representing the player who is collecting the item.
      */
     private moveToInventory(collectibleEntity: Entity, playerEntity: Entity): void {
-        const inventoryComponent = playerEntity.components.get(ComponentID.INVENTORY) as InventoryComponent | undefined;
-
-        if(!inventoryComponent) { throw new Error("InventoryComponent does not exist."); }
+        const inventoryComponent = playerEntity.getComponent<InventoryComponent>(ComponentID.INVENTORY);
 
         inventoryComponent.inventory.set(collectibleEntity.id, collectibleEntity);
     }
@@ -163,10 +153,7 @@ export class CollectibleSystem {
      * @throws {Error} - If the player's inventory component is not found.
      */
     private initializeInventoryHelper(): void {
-        const inventoryComponent = this.playerEntity.components.get(
-            ComponentID.INVENTORY
-        ) as InventoryComponent | undefined;
-        if(!inventoryComponent) { throw new Error("InventoryComponent not found"); }
+        const inventoryComponent = this.playerEntity.getComponent<InventoryComponent>(ComponentID.INVENTORY);
 
         this.inventoryHelper = new InventoryHelper(inventoryComponent);
     }
@@ -207,12 +194,11 @@ export class CollectibleSystem {
         const collectibleEntities = this.entityManager.getEntitiesWithComponent(ComponentID.COLLECTIBLE);
 
         collectibleEntities.forEach((entity: Entity) => {
-            const spriteComponent = entity.components.get(ComponentID.SPRITE) as SpriteComponent | undefined;
+            const spriteComponent = entity.getComponent<SpriteComponent>(ComponentID.SPRITE);
             const collectibleComponent = entity.components.get(
                 ComponentID.COLLECTIBLE
             ) as CollectibleComponent | undefined;
 
-            if(!spriteComponent) { throw new Error("Sprite component does not exist."); }
             if(!collectibleComponent) { throw new Error("Collectible component does not exist."); }
 
             const collectibleSprite = spriteComponent.sprite;
