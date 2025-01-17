@@ -28,8 +28,8 @@ export class EnemyFactory implements Factory {
     public create(): void {
         const enemyTypes = this.getEnemyTypes();
 
-        enemyTypes.forEach((enemyType: string, index: number) => {
-            this.makeEnemyEntity(enemyType, index);
+        enemyTypes.forEach((enemyType: string) => {
+            this.makeEnemyEntity(enemyType);
         });
     }
 
@@ -45,7 +45,7 @@ export class EnemyFactory implements Factory {
         return result;
     }
 
-    private makeEnemyEntity(enemyType2: string, index: number): void {
+    private makeEnemyEntity(enemyType2: string): void {
         enemyData.enemies.forEach((enemy) => {
             if(enemy.key === enemyType2) {
                 const entityID = this.entityManager.addEntity();
@@ -67,7 +67,7 @@ export class EnemyFactory implements Factory {
 
                 const spriteComponent = new SpriteComponent(sprite);
 
-                const idComponent = new IDComponent(`${index + 1}`);
+                const idComponent = new IDComponent(entityID);
 
                 const positionComponent = new PositionComponent(sprite.x, sprite.y);
 

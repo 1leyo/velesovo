@@ -24,15 +24,13 @@ export class CombatSystem {
     private gameOver: boolean;
     private combatRunning: boolean;
 
-    private buttonAttack: Text;
-    private buttonPotion: Text;
-
-    private selectedEnemy: string;
-
     private reactionKeyVisible: boolean;
     private reactionKeyHit: boolean;
 
-    constructor(entityManager: EntityManager, scene: Phaser.Scene) {
+
+    private selectedEnemy: string;
+
+    constructor(entityManager: EntityManager, scene: Phaser.Scene, player: Entity, enemies: Entity[]) {
         this.entityManager = entityManager;
         this.scene = scene;
 
@@ -41,18 +39,16 @@ export class CombatSystem {
         this.combatRunning = false;
         this.gameOver = !this.playerAlive && !this.enemiesAlive;
 
-        this.reactionKeyVisible = false;
-        this.reactionKeyHit = false;
+        this.player = player;
+        this.enemies = enemies;
 
-        this.selectedEnemy = "1";
+        //this.selectedEnemy = "1";
     }
 
     public create(): void {
-        this.initializePlayerEntity();
-        this.initializeEnemyEntities();
+        //this.initializePlayerEntity();
+        //this.initializeEnemyEntities();
 
-        this.makeButtons();
-        this.createCustomBottomButtons();
 
         this.scene.events.on(CombatEvents.PLAYER_ATTACKS, (data: PlayerAttackData) => {
             this.executePlayerAttack(data);
@@ -60,7 +56,8 @@ export class CombatSystem {
         });
 
         this.scene.events.on(CombatEvents.ENEMY_ATTACK_START, () => {
-            this.setButtonState(false);
+            //this.setButtonState(false);
+            //TODO тож не знаю что скрыть кнопки или что
             this.makeEnemiesAttack();
         });
 
@@ -78,7 +75,8 @@ export class CombatSystem {
         });
 
         this.scene.events.on(CombatEvents.ROUND_START, () => {
-            this.setButtonState(true);
+            //this.setButtonState(true);
+            //TODO не знаю что может инициализировать все кнопки или что вобще
         });
 
         this.scene.events.on(CombatEvents.TRIGGER_REACTION_KEY, () => {
@@ -100,7 +98,7 @@ export class CombatSystem {
     TODO:
         - Trank Button implementieren (inkl. deaktivierung für die Runde, wenn benutzt)
      */
-
+/*
     private initializePlayerEntity(): void {
         const validEntities = this.entityManager.getEntitiesWithComponents([
             ComponentID.INPUT,
@@ -124,6 +122,8 @@ export class CombatSystem {
         ]);
     }
 
+ */
+
     private checkPlayerAlive(): boolean {
         const healthComponent = this.player.components.get(ComponentID.HEALTH) as HealthComponent | undefined;
         if(!healthComponent) { throw new Error("No HealthComponent found."); }
@@ -144,56 +144,19 @@ export class CombatSystem {
         return false;
     }
 
+    /*
     private startCombat(): void {
         if(!this.combatRunning && !this.gameOver) {
             this.combatRunning = true;
         }
     }
+    //TODO хз что это надо посмотреть где надо это использовать
+     */
 
     private stopCombat(): void {
         this.combatRunning = false;
     }
 
-    private makeButtons(): void {
-        const buttonStyle = { font: "35px Arial", color: "#ffffff", backgroundColor: "#000000" };
-
-        this.buttonPotion = this.scene.add.text(20, 100, "Trank nehmen", buttonStyle)
-            .setInteractive()
-            .on("pointerdown", () => {
-                this.handlePotionOption();
-            });
-
-        this.buttonAttack = this.scene.add.text(20, 180, "Angriff", buttonStyle)
-            .setInteractive()
-            .on("pointerdown", () => {
-                this.handleAttackOption();
-            });
-
-        this.scene.add.text(20, 260, "DEBUG: BACK", buttonStyle)
-            .setInteractive()
-            .on("pointerdown", () => {
-                this.handleGameOver();
-            });
-    }
-
-    private setButtonState(enabled: boolean): void {
-        const buttonStyleEnabled = { color: "#ffffff", backgroundColor: "#000000" };
-        const buttonStyleDisabled = { color: "#888888", backgroundColor: "#333333" };
-
-        if(enabled) {
-            this.buttonAttack.setInteractive().setStyle(buttonStyleEnabled).setAlpha(1);
-            this.buttonPotion.setInteractive().setStyle(buttonStyleEnabled).setAlpha(1);
-        } else {
-            this.buttonAttack.disableInteractive().setStyle(buttonStyleDisabled).setAlpha(0.5);
-            this.buttonPotion.disableInteractive().setStyle(buttonStyleDisabled).setAlpha(0.5);
-        }
-    }
-
-    private handleAttackOption(): void {
-        this.startCombat();
-
-        this.scene.events.emit(CombatEvents.TRIGGER_REACTION_KEY);
-    }
 
     private onTriggerReactionKey(): void {
         let multiplierValue = 1;
@@ -242,10 +205,6 @@ export class CombatSystem {
         this.scene.events.emit(CombatEvents.PLAYER_ATTACKS, attackData);
     }
 
-    private handlePotionOption(): void {
-        this.startCombat();
-        this.logHealth();
-    }
 
     private makeEnemiesAttack(): void {
         this.enemies.forEach((enemy) => {
@@ -334,46 +293,6 @@ export class CombatSystem {
         });
     }
 
-    private createCustomBottomButtons(): void {
-        const buttonWidth = 150;
-        const buttonHeight = 50;
-        const screenPadding = 20;
-        const buttonSpacing = 20;
-
-        const screenWidth = this.scene.scale.width;
-        const screenHeight = this.scene.scale.height;
-
-        const totalWidth = 3 * buttonWidth + 2 * buttonSpacing;
-        const startX = (screenWidth - totalWidth) / 2;
-
-        const buttonStyle = {
-            font: "20px Arial",
-            color: "#ffffff",
-            backgroundColor: "#000000",
-            align: "center",
-            padding: { left: 10, right: 10, top: 5, bottom: 5 }
-        };
-
-        const buttonConfigs = [
-            { text: "Button 1", onClick: (): void => { this.selectedEnemy = "1"; } },
-            { text: "Button 2", onClick: (): void => { this.selectedEnemy = "2"; } },
-            { text: "Button 3", onClick: (): void => { this.selectedEnemy = "3"; } }
-        ];
-
-        buttonConfigs.forEach((config, index) => {
-            const x = startX + index * (buttonWidth + buttonSpacing);
-            const y = screenHeight - buttonHeight - screenPadding;
-
-            const button = this.scene.add.text(x, y, config.text, buttonStyle)
-                .setInteractive()
-                .setOrigin(0, 0)
-                .setPadding(10)
-                .setFixedSize(buttonWidth, buttonHeight)
-                .on("pointerdown", config.onClick);
-
-            button.setStyle({ backgroundColor: "#444444" });
-        });
-    }
 
     private handleGameOver(): void {
         this.resetPlayerHealth();

@@ -56,7 +56,7 @@ export class PreloadScene extends Phaser.Scene {
 
     private loadFonts(): void {
         this.load.setPath(FilePaths.FONTS);
-
+        this.load.font("Deutsch", "Deutsch.ttf");
         this.load.font("Cardinal", "Cardinal.ttf");
         this.load.font("Gurmukhi", "Gurmukhi.ttc");
     }
