@@ -2,10 +2,10 @@ import { EntityManager } from "../Entity/EntityManager.ts";
 import { TilemapComponent } from "../Components/TilemapComponent.ts";
 import { TilesetComponent } from "../Components/TilesetComponent.ts";
 import { ComponentID } from "../Constants/ComponentID.ts";
+import mapLayers from "../JSON/map_layers.json";
 import Tilemap = Phaser.Tilemaps.Tilemap;
 import Tileset = Phaser.Tilemaps.Tileset;
 import TilemapLayer = Phaser.Tilemaps.TilemapLayer;
-import mapLayers from "../JSON/map_layers.json";
 
 /**
  * A system that handles the rendering of a tilemap with its associated tileset.
@@ -38,11 +38,8 @@ export class TilemapRenderSystem {
             ComponentID.TILESET
         ])[0];
 
-        const tilemapComponent = mapEntity.components.get(ComponentID.TILEMAP) as TilemapComponent | undefined;
-        const tilesetComponent = mapEntity.components.get(ComponentID.TILESET) as TilesetComponent | undefined;
-
-        if(!tilesetComponent) { throw new Error("TilesetComponent not found."); }
-        if(!tilemapComponent) { throw new Error("TilemapComponent not found."); }
+        const tilemapComponent = mapEntity.getComponent<TilemapComponent>(ComponentID.TILEMAP);
+        const tilesetComponent = mapEntity.getComponent<TilesetComponent>(ComponentID.TILESET);
 
         this.tilemap = tilemapComponent.tilemap;
         this.tileset = tilesetComponent.tileset;

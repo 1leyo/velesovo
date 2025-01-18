@@ -32,11 +32,8 @@ export class PlayerAnimationSystem {
         ]);
 
         validEntities.forEach((entity) => {
-            const velocity = entity.components.get(ComponentID.VELOCITY) as VelocityComponent | undefined;
-            const spriteComponent = entity.components.get(ComponentID.SPRITE) as SpriteComponent | undefined;
-
-            if(!velocity) { throw new Error("VelocityComponent not found."); }
-            if(!spriteComponent) { throw new Error("SpriteComponent not found."); }
+            const velocity = entity.getComponent<VelocityComponent>(ComponentID.VELOCITY);
+            const spriteComponent = entity.getComponent<SpriteComponent>(ComponentID.SPRITE);
 
             this.updateAnimation(spriteComponent, velocity);
         });

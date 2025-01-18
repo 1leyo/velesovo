@@ -24,7 +24,6 @@ class MockScene {
 vi.stubGlobal("Phaser", {
     Math: {
         Distance: {
-            // eslint-disable-next-line @typescript-eslint/no-unused-vars
             Between: vi.fn((x1: number, _y1: number, x2: number, _y2: number) => {
                 return Math.abs(x1 - x2);
             })

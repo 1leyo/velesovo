@@ -44,9 +44,7 @@ export class CameraSystem {
             ComponentID.INPUT
         ])[0];
 
-        const spriteComponent = playerEntity.components.get(ComponentID.SPRITE) as SpriteComponent | undefined;
-
-        if(!spriteComponent) { throw new Error("SpriteComponent not found."); }
+        const spriteComponent = playerEntity.getComponent<SpriteComponent>(ComponentID.SPRITE);
 
         this.camera.startFollow(spriteComponent.sprite, true);
     }

@@ -36,8 +36,7 @@ export class QuestHelper {
         const npcEntity = this.getNPCEntity(validEntities, npcKey);
         if(!npcEntity) { throw new Error("Entity not found."); }
 
-        const questComponent = npcEntity.components.get(ComponentID.QUEST) as QuestComponent | undefined;
-        if(!questComponent) { throw new Error("Quest component not found."); }
+        const questComponent = npcEntity.getComponent<QuestComponent>(ComponentID.QUEST);
 
         return questComponent.quest;
     }
@@ -54,9 +53,7 @@ export class QuestHelper {
         let npcEntity: Entity | undefined = undefined;
 
         validEntities.forEach((entity: Entity) => {
-            const spriteComponent = entity.components.get(ComponentID.SPRITE) as SpriteComponent | undefined;
-
-            if(!spriteComponent) { throw new Error(`${npcKey} not found`); }
+            const spriteComponent = entity.getComponent<SpriteComponent>(ComponentID.SPRITE);
 
             if(spriteComponent.spriteKey === npcKey) {
                 npcEntity = entity;

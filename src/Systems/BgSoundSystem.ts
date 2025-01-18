@@ -42,11 +42,7 @@ export class BgSoundSystem {
      */
     private initializeBgSound(): void {
         const bgSoundEntity = this.entityManager.getEntitiesWithComponents([ComponentID.BG_SOUND])[0];
-        const bgSoundComponent = bgSoundEntity.components.get(ComponentID.BG_SOUND) as BgSoundComponent | undefined;
-
-        if(!bgSoundComponent) {
-            throw new Error("BgSoundComponent not found.");
-        }
+        const bgSoundComponent = bgSoundEntity.getComponent<BgSoundComponent>(ComponentID.BG_SOUND);
 
         this.audioKey = bgSoundComponent.audioKey;
     }

@@ -305,7 +305,7 @@ export class InGameGUISystemLW {
 
         const messageBackground = this.scene.add.graphics();
 
-        const rectWidth = 500;
+        const rectWidth = 600;
         const rectHeight = 80;
         const originX = -rectWidth / 2;
         const originY = -rectHeight / 2;
@@ -323,8 +323,8 @@ export class InGameGUISystemLW {
         messageContent.setOrigin(0.5);
         messageContent.setName("messageContent");
 
-        const pickedUpItem = this.scene.add.image(0, -138, "collectible_wool");
-        pickedUpItem.setOrigin(0.5);
+        const pickedUpItem = this.scene.add.image(0, -60, "collectible_wool");
+        pickedUpItem.setOrigin(0.5, 1);
         pickedUpItem.setScale(0.32);
         pickedUpItem.setName("pickedUpItem");
 
@@ -495,7 +495,7 @@ export class InGameGUISystemLW {
             duration: 500,
             ease: "Power1",
             onComplete: () => {
-                this.scene.time.delayedCall(250, () => {
+                this.scene.time.delayedCall(1400, () => {
                     this.scene.tweens.add({
                         targets: container,
                         alpha: 0,

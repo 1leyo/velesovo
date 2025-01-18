@@ -7,8 +7,9 @@ import { InputComponent } from "../Components/InputComponent.ts";
 import { ComponentID } from "../Constants/ComponentID.ts";
 import Key = Phaser.Input.Keyboard.Key;
 import { InventoryComponent } from "../Components/InventoryComponent.ts";
-import { Constants } from "../Constants/Constants.ts";
 import { Factory } from "./Factory.ts";
+import { StateManager } from "../StateStorage/StateManager.ts";
+import { ErrorMessage } from "../Constants/ErrorMessage.ts";
 
 /**
  * Factory class for creating player entities in the game.
@@ -37,7 +38,8 @@ export class PlayerFactory implements Factory {
      * The player is instantiated using a predefined sprite and spawn location.
      */
     public create(): void {
-        this.createPlayer("mila_back", Constants.SPAWN_COORDINATES.X, Constants.SPAWN_COORDINATES.Y);
+        const position = StateManager.getInstance().loadPlayerPosition();
+        this.createPlayer("mila_back", position.x, position.y);
     }
 
     /**
@@ -65,7 +67,8 @@ export class PlayerFactory implements Factory {
         this.entityManager.addComponent(playerEntity, ComponentID.SPRITE, new SpriteComponent(sprite));
         this.entityManager.addComponent(playerEntity, ComponentID.INVENTORY, new InventoryComponent());
 
-        const keys = this.scene.input.keyboard?.addKeys("W,A,S,D,E") as { [key: string]: Key };
+        if(!this.scene.input.keyboard) { throw new Error(ErrorMessage.KEYBOARD_INPUT_NOT_AVAILABLE); }
+        const keys = this.scene.input.keyboard.addKeys("W,A,S,D,E") as { [key: string]: Key };
         this.entityManager.addComponent(playerEntity, ComponentID.INPUT, new InputComponent(keys));
 
         return playerEntity;

@@ -1,13 +1,16 @@
 import { FilePaths } from "../Constants/FilePaths.ts";
+import { StateManager } from "../StateStorage/StateManager.ts";
 
 export class PreloadScene extends Phaser.Scene {
-    private preloadText: Phaser.GameObjects.Text;
 
     constructor() {
         super({ key: "PreloadScene" });
     }
 
     public preload(): void {
+        const stateManager = StateManager.getInstance();
+        stateManager.initializeDefaults();
+
         this.loadPreloadText();
         this.loadBackgrounds();
         this.loadFonts();
@@ -32,7 +35,7 @@ export class PreloadScene extends Phaser.Scene {
     }
 
     private loadPreloadText(): void {
-        this.preloadText = this.add.text(960, 1000, "Magic is loading...", {
+        this.add.text(960, 1000, "Magic is loading...", {
             fontFamily: "serif",
             fontSize: "45px",
             color: "#ffffff"

@@ -32,9 +32,7 @@ export class TilemapCollisionSystem {
      */
     public create(): void {
         const mapEntity = this.entityManager.getEntitiesWithComponent(ComponentID.TILEMAP)[0];
-        const tilemapComponent = mapEntity.components.get(ComponentID.TILEMAP) as TilemapComponent | undefined;
-
-        if(!tilemapComponent) { throw new Error("TilemapComponent not found."); }
+        const tilemapComponent = mapEntity.getComponent<TilemapComponent>(ComponentID.TILEMAP);
 
         this.tilemap = tilemapComponent.tilemap;
         this.scene = this.tilemap.scene;
