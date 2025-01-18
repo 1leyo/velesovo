@@ -30,7 +30,7 @@ export class BattleAnimationSystem {
         if (!spriteComponent) {
             throw new Error(`SpriteComponent not found for entity ID: ${entityID}`);
         }
-        return spriteComponent.sprite;
+        return spriteComponent.sprite;  // <-- теперь тут будет ТЁМНЫЙ спрайт
     }
 
     /**

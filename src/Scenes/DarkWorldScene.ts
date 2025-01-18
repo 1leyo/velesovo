@@ -9,6 +9,7 @@ import { EnemyInformationRenderSystem } from "../Systems/DarkWorld/EnemyInformat
 import { CombatSystem } from "../Systems/DarkWorld/CombatSystem.ts";
 import { ActiveComponent } from "../Components/ActiveComponent.ts";
 import {BattleInterface} from "../Systems/BattleInterface.ts";
+import {TestInventoryHelper} from "../Systems/BattleInterface/TestInventoryHelper.ts";
 
 
 export class DarkWorldScene extends Phaser.Scene {
@@ -18,6 +19,9 @@ export class DarkWorldScene extends Phaser.Scene {
 
     private combatSystem: CombatSystem;
     private battleInterface: BattleInterface;
+
+
+    private TestInventoryHelper: TestInventoryHelper;
 
     constructor() { super({ key: "DarkWorldScene" }); }
 
@@ -52,15 +56,20 @@ export class DarkWorldScene extends Phaser.Scene {
         const playerRenderSystem = new PlayerRenderSystem(this.entityManager, this);
         playerRenderSystem.create();
 
-        // 4) Инициализируем ваш новый интерфейс
-        this.battleInterface = new BattleInterface(this, this.entityManager);
-        this.battleInterface.initializeBattleParticipants(enemyIDs);
+
 
         const enemyInformationRenderSystem = new EnemyInformationRenderSystem(this.entityManager, this);
         enemyInformationRenderSystem.create();
 
         this.combatSystem = new CombatSystem(this.entityManager, this, player, enemies);
         this.combatSystem.create();
+
+        // 4) Инициализируем ваш новый интерфейс
+        this.battleInterface = new BattleInterface(this, this.entityManager);
+        this.battleInterface.initializeBattleParticipants(enemyIDs);
+
+        this.TestInventoryHelper = new TestInventoryHelper(this, this.entityManager);
+        this.TestInventoryHelper.addTestPotionsToInventory();
     }
 
     public update(): void {
@@ -113,7 +122,7 @@ export class DarkWorldScene extends Phaser.Scene {
 
         return enemies.map(enemy => {
             const idComponent = enemy.components.get(ComponentID.ID) as IDComponent | undefined;
-            if (!idComponent) {
+            if(!idComponent) {
                 throw new Error(`No IDComponent found for enemy entity: ${enemy}`);
             }
             return idComponent.id;

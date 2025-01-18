@@ -56,6 +56,11 @@ export class EnemyFactory implements Factory {
                     enemyType2
                 );
 
+                // Убедитесь, что координаты корректны
+                if (sprite.x !== enemy.x || sprite.y !== enemy.y) {
+                    console.warn(`Sprite coordinates (${sprite.x}, ${sprite.y}) do not match JSON data (${enemy.x}, ${enemy.y})`);
+                }
+
                 // Устанавливаем глубину
                 if(enemy.enemyType === "boss") {
                     sprite.setDepth(5); // Босс на слое выше
@@ -86,6 +91,11 @@ export class EnemyFactory implements Factory {
                     new MagicComponent(enemy.hasMagic, enemy.maxMagic || 0));
                 this.entityManager.addComponent(entityID, ComponentID.ENEMY_TYPE,
                     new EnemyTypeComponent(enemy.enemyType as "minion" | "boss"));
+
+                //console.log(`PositionComponent initialized with: (${positionComponent.x}, ${positionComponent.y})`);
+                //console.log(`Sprite created at: (${sprite.x}, ${sprite.y})`);
+
+
             }
         });
     }
