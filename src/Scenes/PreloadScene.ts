@@ -165,11 +165,14 @@ export class PreloadScene extends Phaser.Scene {
         this.load.image("npc_witch", "npc_witch.png");
         this.load.image("npc_fisher", "npc_fisher.png");
         this.load.image("npc_villager", "npc_villager.png");
+        this.load.image("npc_milas_mother", "npc_milas_mother.png");
 
         this.load.setPath(FilePaths.NPC_CLOSEUPS);
         this.load.image("npc_witch_closeup", "npc_witch_closeup.png");
         this.load.image("npc_fisher_closeup", "npc_fisher_closeup.png");
         this.load.image("npc_villager_closeup", "npc_villager_closeup.png");
+        this.load.image("npc_milas_mother_closeup", "npc_milas_mother_closeup.png");
+        this.load.image("crystal_closeup", "crystal_closeup.png");
     }
 
     private loadButtonsJson(): void {
