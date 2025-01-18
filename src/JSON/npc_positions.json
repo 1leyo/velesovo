@@ -17,6 +17,12 @@
       "y": 4700,
       "type": "npc_villager",
       "closeup": "npc_villager_closeup"
+    },
+    {
+      "x": -2920,
+      "y": 4200,
+      "type": "npc_milas_mother",
+      "closeup": "npc_milas_mother_closeup"
     }
   ]
 }
