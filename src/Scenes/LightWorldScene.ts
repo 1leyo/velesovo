@@ -99,6 +99,7 @@ export class LightWorldScene extends Phaser.Scene {
         this.storyItemSystem.create();
 
         this.events.emit(SoundEvents.BG_PLAY);
+        this.events.emit(GUIEvents.SHOW_INITIAL_INSTRUCTION);
     }
 
     public update(): void {

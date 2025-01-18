@@ -7,7 +7,10 @@ import { GUITextComponent } from "../Components/GUITextComponent.ts";
 import { VisibilityComponent } from "../Components/VisibilityComponent.ts";
 import { GUIEvents } from "../Constants/GUIEvents.ts";
 import { BgImageComponent } from "../Components/BgImageComponent.ts";
+import { InstructionContentComponent } from "../Components/InstructionContentComponent.ts";
+import { GUIImageComponent } from "../Components/GUIImageComponent.ts";
 import { GUIConstants } from "../Constants/GUIConstants.ts";
+import crystalInstructions from "../JSON/crystal_instructions.json";
 import Text = Phaser.GameObjects.Text;
 import TextStyle = Phaser.Types.GameObjects.Text.TextStyle;
 import Image = Phaser.GameObjects.Image;
@@ -24,6 +27,7 @@ export class DialogueGUISystem {
     private scene: Phaser.Scene;
     private playerEntity: Entity;
     private textEntity: Entity;
+    private crystalEntity: Entity;
     private backgroundImage: Image;
     private closeUpImage: Image | undefined;
 
@@ -49,7 +53,9 @@ export class DialogueGUISystem {
         this.initializePlayerEntity();
         this.initializeTextEntity();
         this.initializeBackgroundImage();
+        this.initializeCrystalEntity();
         this.initializeEventSubscriptions();
+        this.initializeCrystalEvents();
     }
 
     /**
@@ -121,6 +127,50 @@ export class DialogueGUISystem {
     }
 
     /**
+    * Initializes the crystal entity, including its instruction content and GUIImage component.
+    * The text for the crystal's instructions, which are displayed as a dialogue, is loaded from a JSON file.
+    *
+    * @throws {Error} If the crystal entity cannot be created.
+    */
+    private initializeCrystalEntity(): void {
+        const crystalID = this.entityManager.addEntity();
+    
+        const crystalCloseUp = this.makeCloseUpImageCrystal();
+        const image = new GUIImageComponent(crystalCloseUp);
+
+        const { movement, interact, collect, inventory, transition } = crystalInstructions.instructions;
+        const instructions = new InstructionContentComponent(movement, interact, collect, inventory, transition);
+    
+        this.entityManager.addComponent(crystalID, ComponentID.INSTRUCTION_CONTENT, instructions);
+        this.entityManager.addComponent(crystalID, ComponentID.GUI_IMAGE, image);
+    
+        const tempEntity = this.entityManager.getEntity(crystalID);
+        if(!tempEntity) { throw new Error("Error when creating GUITextEntity."); }
+    
+        this.crystalEntity = tempEntity;
+    }
+
+    /**
+    * Creates and returns the close-up image of the crystal shown in the dialogue window.
+    *
+    * The close-up image is initially invisible and positioned at the player's spawn coordinates.
+    *
+    * @returns {Phaser.GameObjects.Image} The close-up image of the crystal.
+    */
+    private makeCloseUpImageCrystal(): Image {
+        const image = this.scene.add.image(
+            Constants.SPAWN_COORDINATES.X,
+            Constants.SPAWN_COORDINATES.Y,
+            "crystal_closeup"
+        );
+
+        image.setVisible(false);
+        image.setOrigin(0.5, 0.5);
+
+        return image;
+    }
+
+    /**
      * Initializes event subscriptions for various GUI events.
      *
      * Listens for the following GUIEvents:
@@ -146,6 +196,52 @@ export class DialogueGUISystem {
             this.setTextVisibility(false);
             this.closeUpImage = undefined;
         });
+    }
+
+    private initializeCrystalEvents(): void {
+        this.scene.events.on(GUIEvents.SHOW_INITIAL_INSTRUCTION, () => {
+            const instructions = this.getInstructionContentComponentFromCrystalEntity();
+            const closeUpImage = this.getGUIImageComponentFromCrystalEntity();
+            this.updateTextContent(instructions.movement);
+            this.updateCloseUpImage(closeUpImage.image);
+            this.setTextVisibility(true);
+        });
+
+        this.scene.events.once(GUIEvents.SHOW_COLLECT_INSTRUCTION, () => {
+            const instructions = this.getInstructionContentComponentFromCrystalEntity();
+            const closeUpImage = this.getGUIImageComponentFromCrystalEntity();
+            this.updateTextContent(instructions.collect);
+            this.updateCloseUpImage(closeUpImage.image);
+            this.setTextVisibility(true);
+        });
+
+        this.scene.events.once(GUIEvents.SHOW_INTERACTION_INSTRUCTION, () => {
+            const instructions = this.getInstructionContentComponentFromCrystalEntity();
+            const closeUpImage = this.getGUIImageComponentFromCrystalEntity();
+            this.updateTextContent(instructions.interaction);
+            this.updateCloseUpImage(closeUpImage.image);
+            this.setTextVisibility(true);
+        });
+
+        this.scene.events.once(GUIEvents.HIDE_INTERACTION_INSTRUCTION, () => {
+            this.setTextVisibility(false);
+            this.closeUpImage = undefined;
+        });
+
+        this.scene.events.once(GUIEvents.SHOW_INVENTORY_INSTRUCTION, () => {
+            const instructions = this.getInstructionContentComponentFromCrystalEntity();
+            const closeUpImage = this.getGUIImageComponentFromCrystalEntity();
+            this.updateTextContent(instructions.inventory);
+            this.updateCloseUpImage(closeUpImage.image);
+            this.setTextVisibility(true);
+        });
+
+        this.scene.events.once(GUIEvents.HIDE_INVENTORY_INSTRUCTION, () => {
+            this.setTextVisibility(false);
+            this.closeUpImage = undefined;
+        });
+
+        // TODO: Event for instructions before transitioning to dark world and imforming mila about missing parents
     }
 
     /**
@@ -322,10 +418,41 @@ export class DialogueGUISystem {
         if(!component) { throw new Error("VisibilityComponent cannot be found."); }
         return component;
     }
-
+    /**
+     * Retrieves the `PositionComponent` from the text entity.
+     *
+     * @returns {PositionComponent} The `PositionComponent` associated with the text entity.
+     * @throws {Error} If the `PositionComponent` cannot be found.
+     */
     private getPositionComponentFromTextEntity(): PositionComponent {
         const component = this.textEntity.components.get(ComponentID.POSITION) as PositionComponent | undefined;
         if(!component) { throw new Error("PositionComponent cannot be found."); }
+        return component;
+    }
+
+    /**
+     * Retrieves the `InstructionContentComponent` from the crystal entity.
+     *
+     * @returns {InstructionContentComponent} The `InstructionContentComponent` associated with the crystal entity.
+     * @throws {Error} If the `InstructionContentComponent` cannot be found.
+     */
+    private getInstructionContentComponentFromCrystalEntity(): InstructionContentComponent {
+        const component = this.crystalEntity.components.get(
+            ComponentID.INSTRUCTION_CONTENT) as InstructionContentComponent | undefined;
+        if(!component) { throw new Error("InstructionContentComponent from crystal entity cannot be found."); }
+        return component;
+    }
+
+     /**
+     * Retrieves the `GUIImageComponent` from the crystal entity.
+     *
+     * @returns {GUIImageComponent} The `GUIImageComponent` associated with the crystal entity.
+     * @throws {Error} If the `GUIImageComponent` cannot be found.
+     */
+    private getGUIImageComponentFromCrystalEntity(): GUIImageComponent {
+        const component = this.crystalEntity.components.get(
+            ComponentID.GUI_IMAGE) as GUIImageComponent | undefined;
+        if(!component) { throw new Error("GUIImageComponent from crystal entity cannot be found."); }
         return component;
     }
 }

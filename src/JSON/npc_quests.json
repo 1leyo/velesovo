@@ -52,6 +52,21 @@
           "amount": 1
         }
       ]
+    },
+    {
+      "type": "npc_milas_mother",
+      "collectiblesRequired": [
+        {
+          "itemKey": "collectible_mushroom",
+          "amount": 5
+        }
+      ],
+      "reward": [
+        {
+          "itemKey": "collectible_potion_health",
+          "amount": 1
+        }
+      ]
     }
   ]
 }

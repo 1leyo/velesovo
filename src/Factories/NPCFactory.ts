@@ -66,7 +66,12 @@ export class NPCFactory implements Factory {
 
         if(!quests) { throw new Error("Quests not found."); }
 
-        sprite.setScale(0.05, 0.05);
+        if(assetKey == "npc_milas_mother") {
+            sprite.setScale(0.08, 0.08);
+            sprite.setAlpha(0);
+        } else {
+            sprite.setScale(0.05, 0.05);
+        }
         sprite.setFixedRotation();
         sprite.setStatic(true);
 

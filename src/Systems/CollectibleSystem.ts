@@ -110,6 +110,7 @@ export class CollectibleSystem {
         this.scene.events.emit(GUIEvents.SHOW_PICKUPMESSAGE, collectibleName, collectibleKey);
         this.scene.events.emit(GUIEvents.UPDATE_QUESTDISPLAY, collectibleKey);
         this.scene.events.emit(GUIEvents.ADD_COLLECTIBLE_TO_INVENTORY, collectibleKey);
+        this.scene.events.emit(GUIEvents.SHOW_INVENTORY_INSTRUCTION);
         this.scene.events.emit(GUIEvents.HIDE_KEYS_INFO);
     }
 
@@ -180,12 +181,15 @@ export class CollectibleSystem {
     }
 
     /**
-     * Handles collectible prompts based on player distance.
+     * Handles collectible prompts and instructions by the crystal based on player distance.
      */
     private prompt(): void {
         this.handleCollectibles((entity, distance) => {
             if(distance < Constants.INTERACTION_DISTANCE) {
                 this.scene.events.emit(GUIEvents.PROMPT_ON, entity.id);
+                // Event überschreibt aktuell SHOW_INITIAL_INSTRUCTION, da Spawnpunkt direkt 
+                // bei einem Collectible -> Spawnpunkt verschieben!
+                this.scene.events.emit(GUIEvents.SHOW_COLLECT_INSTRUCTION);
             } else {
                 this.scene.events.emit(GUIEvents.PROMPT_OFF, entity.id);
             }
