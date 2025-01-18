@@ -39,7 +39,7 @@ export class ButtonSystem {
             ComponentID.VISIBILITY
         ]);
 
-        this.registerEvents(); // Bug Fix: register Events außerhalb von for schleife
+        this.registerEvents();
         for(const entity of buttonEntities) {
             const idComponent = entity.components.get(ComponentID.ID) as IDComponent;
             const guiImageComponent = entity.components.get(ComponentID.GUI_IMAGE) as GUIImageComponent;
@@ -48,8 +48,6 @@ export class ButtonSystem {
             const visibilityComponent = entity.components.get(ComponentID.VISIBILITY) as VisibilityComponent;
 
             this.emitEvents(idComponent, guiImageComponent, guiTextComponent, actionKeyComponent, visibilityComponent);
-
-            this.registerEvents();
         }
     }
 
