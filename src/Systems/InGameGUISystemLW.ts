@@ -112,9 +112,13 @@ export class InGameGUISystemLW {
                 if(this.currentCollectibleKey == collectibleKey) {
                     this.updateQuestProgress(collectibleKey);
                 } else {
-                    this.changeTypeInQuest(collectibleKey);
-                    this.setQuestImage(this.currentQuest);
-                    this.updateQuestProgress(collectibleKey);
+                    if(this.isQuestCompleted()) {
+                        return;
+                    } else {
+                        this.changeTypeInQuest(collectibleKey);
+                        this.setQuestImage(this.currentQuest);
+                        this.updateQuestProgress(collectibleKey);
+                    }
                 }
             }
         });
