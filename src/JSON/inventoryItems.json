@@ -67,7 +67,7 @@
         "imagePositionX": 0,
         "imagePositionY": 0,
         "imageKey": "collectible_potion_attack_strong",
-        "scale": 0.19,
+        "scale": 0.12,
         "textPositionX": 2,
         "textPositionY": 50,
         "text": "0x"
@@ -79,7 +79,7 @@
         "imagePositionX": 0,
         "imagePositionY": 0,
         "imageKey": "collectible_potion_defense_strong",
-        "scale": 0.19,
+        "scale": 0.11,
         "textPositionX": 2,
         "textPositionY": 50,
         "text": "0x"
@@ -91,7 +91,7 @@
         "imagePositionX": 0,
         "imagePositionY": 0,
         "imageKey": "collectible_potion_health",
-        "scale": 0.18,
+        "scale": 0.12,
         "textPositionX": 2,
         "textPositionY": 50,
         "text": "0x"

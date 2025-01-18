@@ -18,7 +18,7 @@
             "rejectionMessage": "Ah, da bist du ja! Aber die Wolle hast du noch nicht… Langsam wird es wirklich kalt. Neben deinem Haus sind doch so viele Schafe, oder nicht?"
           },
           "reward": {
-            "rewardKey": "collectible_potion_health",
+            "rewardKey": "collectible_potion_health_strong",
             "amount": 1
           }
         }
@@ -52,7 +52,7 @@
             "rejectionMessage": "Felder, Mila, Felder! Glaub´ mir, dort gibt´s die besten Würmer."
           },
           "reward": {
-            "rewardKey": "collectible_potion_defense",
+            "rewardKey": "collectible_potion_defense_strong",
             "amount": 1
           }
         }
@@ -87,7 +87,7 @@
             "rejectionMessage": "Und die Äste für das Feuer? In dem kleinen Wäldchen hier bei meiner Hütte solltest du fündig werden, Kleines."
           },
           "reward": {
-            "rewardKey": "collectible_potion_attack",
+            "rewardKey": "collectible_potion_attack_strong",
             "amount": 1
           }
         }
