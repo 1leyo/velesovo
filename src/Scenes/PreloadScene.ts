@@ -132,6 +132,9 @@ export class PreloadScene extends Phaser.Scene {
         this.load.image("collectible_potion_attack", "potion_attack.png");
         this.load.image("collectible_potion_defense", "potion_defense.png");
         this.load.image("collectible_potion_health", "potion_health.png");
+        this.load.image("collectible_potion_attack_strong", "potion_attack_strong.png");
+        this.load.image("collectible_potion_defense_strong", "potion_defense_strong.png");
+        this.load.image("collectible_potion_health_strong", "potion_health_strong.png");
         this.load.image("collectible_scroll", "scroll.png");
         this.load.image("collectible_skull", "skull.png");
         this.load.image("collectible_waterbucket", "waterbucket.png");
