@@ -110,6 +110,7 @@ export class CollectibleSystem {
         this.scene.events.emit(GUIEvents.SHOW_PICKUPMESSAGE, collectibleName, collectibleKey);
         this.scene.events.emit(GUIEvents.UPDATE_QUESTDISPLAY, collectibleKey);
         this.scene.events.emit(GUIEvents.ADD_COLLECTIBLE_TO_INVENTORY, collectibleKey);
+        this.scene.events.emit(GUIEvents.SHOW_INVENTORY_INSTRUCTION);
         this.scene.events.emit(GUIEvents.HIDE_KEYS_INFO);
     }
 

@@ -228,6 +228,19 @@ export class DialogueGUISystem {
             this.closeUpImage = undefined;
         });
 
+        this.scene.events.once(GUIEvents.SHOW_INVENTORY_INSTRUCTION, () => {
+            const instructions = this.getInstructionContentComponentFromCrystalEntity();
+            const closeUpImage = this.getGUIImageComponentFromCrystalEntity();
+            this.updateTextContent(instructions.inventory);
+            this.updateCloseUpImage(closeUpImage.image);
+            this.setTextVisibility(true);
+        });
+
+        this.scene.events.once(GUIEvents.HIDE_INVENTORY_INSTRUCTION, () => {
+            this.setTextVisibility(false);
+            this.closeUpImage = undefined;
+        });
+
         // TODO: Event for instructions before transitioning to dark world and imforming mila about missing parents
     }
 
