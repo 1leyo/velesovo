@@ -3,6 +3,7 @@ export enum GUIEvents {
     DISPLAY_TEXT = "update_text_content",
     HIDE_TEXT = "display_text_end",
     UPDATE_CLOSEUP = "update_closeup_image",
+    HIDE_KEYS_INFO = "SHOW_KEYS_INFO",
     SHOW_PICKUPMESSAGE = "update_message_visibility",
     UPDATE_QUESTDISPLAY = "UPDATE_QUESTDISPLAY",
     UPDATE_STATE_OF_QUESTS = "UPDATE_STATE_OF_QUESTS",

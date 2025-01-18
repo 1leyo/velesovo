@@ -35,6 +35,7 @@ export class InGameGUISystemLW {
 
     private questDisplay: Entity;
     private pickupMessage: Entity;
+    private keysInfo: Entity;
     private questHelper: QuestHelper;
     private currentQuest: CollectibleData[];
     private npcDeliveredCollectibles: string[] = [];
@@ -59,6 +60,7 @@ export class InGameGUISystemLW {
     public create(): void {
         this.initializeQuestDisplay();
         this.initializePickupMessage();
+        this.initializeKeysInfo();
         this.initializeQuestHelper();
         this.initializePlayerEntityReference();
         this.initializeInventoryHelper();
@@ -69,19 +71,20 @@ export class InGameGUISystemLW {
      * Registers events which update the in game GUI by listening to various GUI events.
      *
      * Listens for the following GUIEvents:
+     * - `HIDE_KEYS_INFO`: To hide the initially shown instruction of the keys.
      * - `SHOW_PICKUPMESSAGE`: To inform the player which collectible he has collected.
      * - `SET_QUESTDISPLAY`: To inform the player about his new task and show him which and how many collectibles
      *    he has to collect.
      * - `UPDATE_QUESTDISPLAY`: Updates the progress text of the quest display after collecting a collectible so that 
      *    the player knows how many are left to collect (e.g. 0/5 -> 1/5).
      * - `RESET_QUESTDISPLAY`: Resets the quest display to the initial state (empty) to inform the player
-     *    that no quest is currently open. This event is used if the npc only requires one type
-     *    of collectible in his quest.
-     * -  `RESET_QUESTDISPLAY_2`: Resets the quest display to the initial state (empty) to inform the player
-     *    that no quest is currently open. This event is used if the npc only requires multiple types 
-     *    of collectibles in his quest.
+     *    that no quest is currently open.
      */
     private registerEvents(): void {
+        this.scene.events.once(GUIEvents.HIDE_KEYS_INFO, () => {
+            this.setKeysInfoInvisible(false);
+        });
+
         this.scene.events.on(GUIEvents.SHOW_PICKUPMESSAGE, (collectibleName: string, imageKey: string) => {
             this.updateMessagePosition();
             this.updateMessageContent(collectibleName);
@@ -184,6 +187,31 @@ export class InGameGUISystemLW {
 
         message.setVisible(visibilityComponent.isVisible);
         this.pickupMessage = tempEntity;
+    }
+
+    /**
+     * Creates and initializes the keysInfo entity which consists of a GUIImage, Position and Visibility component.
+     * 
+     * @throws {Error} If the keysInfo entity could not be created.
+     */
+    private initializeKeysInfo(): void {
+        const buttonInfoID = this.entityManager.addEntity();
+
+        const descriptionImage = this.makeKeysInfo();
+
+        const imageComponent = new GUIImageComponent(descriptionImage);
+        const positionComponent = new PositionComponent(descriptionImage.x, descriptionImage.y);
+        const visibilityComponent = new VisibilityComponent(true);
+
+        this.entityManager.addComponent(buttonInfoID, ComponentID.GUI_IMAGE, imageComponent);
+        this.entityManager.addComponent(buttonInfoID, ComponentID.POSITION, positionComponent);
+        this.entityManager.addComponent(buttonInfoID, ComponentID.VISIBILITY, visibilityComponent);
+
+        const tempEntity = this.entityManager.getEntity(buttonInfoID);
+        if(!tempEntity) { throw new Error("Error when creating keysInfo Entity."); }
+
+        descriptionImage.setVisible(visibilityComponent.isVisible);
+        this.keysInfo = tempEntity;
     }
 
     private initializeQuestHelper(): void {
@@ -301,6 +329,32 @@ export class InGameGUISystemLW {
         container.setScrollFactor(0);
 
         return container;
+    }
+
+    /**
+     * Creates a phaser image object that visually represents the description of the keys.
+     *
+     * @returns {Phaser.GameObjects.Image} The Phaser image object created.
+     */
+    private makeKeysInfo(): Image {
+        const descriptionImage = this.scene.add.image(450, 786, "keys_info");
+        descriptionImage.setScrollFactor(0);
+        descriptionImage.setDepth(GUIConstants.GUI_DEPTH - 5);
+        descriptionImage.setScale(0.5);
+
+        return descriptionImage;
+    }
+
+    /**
+     * Makes the description of the keys invisible as soon as the first collectible has been
+     * collected and thus the description is no longer needed.
+     * @param {boolean} visibility - The new visible state of the image.
+     */
+    private setKeysInfoInvisible(visibility: boolean): void {
+        const imageComponent = this.getImageComponentFromKeysInfoEntity();
+        const visibilityComponent = this.getVisibilityComponentFromKeysInfoEntity();
+        imageComponent.image.setAlpha(0);
+        visibilityComponent.isVisible = visibility;
     }
 
     /**
@@ -609,7 +663,7 @@ export class InGameGUISystemLW {
     private getImageComponentFromPickupMessageEntity(): GUIImageComponent {
         const imageComponent = this.pickupMessage.components.get(
             ComponentID.GUI_IMAGE) as GUIImageComponent | undefined;
-        if(!imageComponent) { throw new Error("ImageComponent from PickupMessage not found.");}
+        if(!imageComponent) { throw new Error("ImageComponent from pickupMessage not found.");}
         return imageComponent;
     }
 
@@ -626,4 +680,31 @@ export class InGameGUISystemLW {
         if(!containerComponent) { throw new Error("GUIContainerComponent from pickupMessage cannot be found."); }
         return containerComponent;
     }
+
+    /**
+     * Retrieves the `GUIImageComponent` from the keys info entity.
+     *
+     * @returns {GUIImageComponent} The `GUIImageComponent` associated with the keys info entity.
+     * @throws {Error} If the `GUIImageComponent` cannot be found.
+     */
+    private getImageComponentFromKeysInfoEntity(): GUIImageComponent {
+        const imageComponent = this.keysInfo.components.get(
+            ComponentID.GUI_IMAGE) as GUIImageComponent | undefined;
+        if(!imageComponent) { throw new Error("ImageComponent from keysInfo not found.");}
+        return imageComponent;
+    }
+
+    /**
+     * Retrieves the `VisibilityComponent` from the keys info entity.
+     *
+     * @returns {VisibilityComponent} The `VisibilityComponent` associated with the keys info entity.
+     * @throws {Error} If the `VisibilityComponent` cannot be found.
+     */
+        private getVisibilityComponentFromKeysInfoEntity(): VisibilityComponent {
+            const visibilityComponent = this.keysInfo.components.get(
+                ComponentID.VISIBILITY
+            ) as VisibilityComponent | undefined;
+            if(!visibilityComponent) { throw new Error("VisibilityComponent from keysInfo cannot be found."); }
+            return visibilityComponent;
+        }
 }
