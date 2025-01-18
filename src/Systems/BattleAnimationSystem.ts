@@ -73,6 +73,11 @@ export class BattleAnimationSystem {
 
         this.moveTargetToLowerLayer(milaEntityID, enemyID);
 
+        //console.log("Mila Entity ID:", milaEntityID);
+        //console.log("Enemy Entity ID:", enemyID);
+        console.log("Sprite:", sprite);
+        console.log("PositionComponent:", positionComponent);
+
         this.battleAnimationManager.moveToAttackPoint(
             sprite,
             { x: attackPoint.x, y: attackPoint.y },
