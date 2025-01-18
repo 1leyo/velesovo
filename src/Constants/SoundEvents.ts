@@ -9,5 +9,6 @@ export enum SoundEvents {
     COLLECT_COLLECTIBLE = "collectCollectible",
     DIALOGUE = "dialogue",
     BG_PLAY = "bgPlay",
-    BG_STOP = "bgStop"
+    BG_STOP = "bgStop",
+    INVENTORY = "inventory",
 }
