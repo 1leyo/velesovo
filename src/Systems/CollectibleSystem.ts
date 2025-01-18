@@ -160,6 +160,11 @@ export class CollectibleSystem {
         this.inventoryHelper = new InventoryHelper(inventoryComponent);
     }
 
+    /**
+     * Initializes the action prompt for the collectible.
+     *
+     * @throws {Error} - If the action prompt component is not found.
+     */
     private initializeActionPrompt(): void {
         const actionPromptEntities = this.entityManager.getEntitiesWithComponent(ComponentID.ACTION_PROMPT);
 
