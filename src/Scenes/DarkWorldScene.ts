@@ -8,8 +8,9 @@ import { PlayerRenderSystem } from "../Systems/DarkWorld/PlayerRenderSystem.ts";
 import { EnemyInformationRenderSystem } from "../Systems/DarkWorld/EnemyInformationRenderSystem.ts";
 import { CombatSystem } from "../Systems/DarkWorld/CombatSystem.ts";
 import { ActiveComponent } from "../Components/ActiveComponent.ts";
-import {BattleInterface} from "../Systems/BattleInterface.ts";
+
 import {TestInventoryHelper} from "../Systems/BattleInterface/TestInventoryHelper.ts";
+//import {ActionIconsManager} from "../Systems/ActionIconsManager.ts";
 
 
 export class DarkWorldScene extends Phaser.Scene {
@@ -18,7 +19,8 @@ export class DarkWorldScene extends Phaser.Scene {
     private levelID: string;
 
     private combatSystem: CombatSystem;
-    private battleInterface: BattleInterface;
+
+    //private actionIconsManager: ActionIconsManager;
 
 
     private TestInventoryHelper: TestInventoryHelper;
@@ -38,38 +40,42 @@ export class DarkWorldScene extends Phaser.Scene {
 
     public create(): void {
         this.add.image(960, 540, "InterfaceBattle").setOrigin(0.5, 0.5).setDisplaySize(1920, 1080);
+        const player = this.initializePlayerEntity();
 
-        // Создаём игрока
-        const player = this.initializePlayerEntity(); // или вызываем PlayerFactory
-
-        // Создаём врагов
-        const enemies = this.initializeEnemyEntities(); // или используем EnemyFactory
 
         const enemyFactory = new EnemyFactory(this.entityManager, this);
         enemyFactory.create();
 
-        // Получаем ID врагов
+        const enemies = this.initializeEnemyEntities(); // или используем EnemyFactory
+        console.log(enemies);
         const enemyIDs = this.getEnemyIDs();
-
         console.log(enemyIDs);
 
         const playerRenderSystem = new PlayerRenderSystem(this.entityManager, this);
         playerRenderSystem.create();
 
-
-
         const enemyInformationRenderSystem = new EnemyInformationRenderSystem(this.entityManager, this);
         enemyInformationRenderSystem.create();
 
-        this.combatSystem = new CombatSystem(this.entityManager, this, player, enemies);
+        this.combatSystem = new CombatSystem(this.entityManager, this, player, enemies, enemyIDs);
         this.combatSystem.create();
 
-        // 4) Инициализируем ваш новый интерфейс
-        this.battleInterface = new BattleInterface(this, this.entityManager);
-        this.battleInterface.initializeBattleParticipants(enemyIDs);
+
+        //this.actionIconsManager = new ActionIconsManager(this, this.entityManager);
+        //this.actionIconsManager.initializeParticipantsIcons(enemyIDs);
 
         this.TestInventoryHelper = new TestInventoryHelper(this, this.entityManager);
         this.TestInventoryHelper.addTestPotionsToInventory();
+
+
+        //TODO: CHANGE THIS
+        if(this.input.keyboard) {
+            this.input.keyboard.on("keydown-X", () => {
+                this.combatSystem.sendPlayerToLightWorld();
+            });
+        } else {
+            console.warn("No keyboard found");
+        }
     }
 
     public update(): void {
@@ -105,12 +111,12 @@ export class DarkWorldScene extends Phaser.Scene {
 
     private initializeEnemyEntities(): Entity[] {
         const enemies = this.entityManager.getEntitiesWithComponents([
+            ComponentID.ENEMY_TYPE, // Чтобы точно получить только врагов
+            ComponentID.ID, // Для наличия ID
             ComponentID.SPRITE,
             ComponentID.HEALTH,
-            ComponentID.ID,
             ComponentID.POSITION
         ]);
-
         return enemies;
     }
 

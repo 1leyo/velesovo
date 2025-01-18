@@ -2,6 +2,13 @@ import Phaser from "phaser";
 import {BattleAnimationSystem} from "../BattleAnimationSystem.ts";
 import {EntityManager} from "../../Entity/EntityManager.ts";
 
+//import { Entity } from "../../Entity/Entity.ts";
+//import { AttackDamageComponent } from "../../Components/AttackDamageComponent.ts";
+//import { ComponentID } from "../../Constants/ComponentID.ts";
+import { PlayerAttackData } from "../../Data/PlayerAttackData.ts";
+import { CombatEvents } from "../../Constants/CombatEvents.ts";
+import {Combat} from "../../Constants/Combat.ts";
+
 export class AttackManager {
     private scene: Phaser.Scene;
     private selectedIconIndex: number = 0; // Index of the currently selected attack icon
@@ -11,6 +18,8 @@ export class AttackManager {
     private keyboardListenersBound: boolean = false; // Flag to check if keyboard listeners are active
     private onCloseCallback: (() => void) | null = null; // Callback for closing the inventory
     private enemyIDs: string[] = []; // Stores enemy IDs corresponding to icons
+
+    private damageMultiplier: number = 1;
 
     constructor(scene: Phaser.Scene, entityManager: EntityManager) {
         this.scene = scene;
@@ -172,6 +181,7 @@ export class AttackManager {
         if (!enemyID) {
             console.warn(`No enemy ID found for selected index: ${this.selectedIconIndex}`);
             return;
+
         }
 
         switch (selectedIcon.texture.key) {
@@ -191,5 +201,22 @@ export class AttackManager {
                 console.warn(`Unknown action for texture key: ${selectedIcon.texture.key}`);
                 break;
         }
+        const baseDamage = Combat.PLAYER_ATTACK_DAMAGE;
+        console.log("damage mp");
+        console.log(this.damageMultiplier);
+        const attackData = new PlayerAttackData(baseDamage, enemyID, this.damageMultiplier);
+        this.scene.events.emit(CombatEvents.PLAYER_ATTACKS, attackData);
+        this.resetDamageMultiplier();
+        this.deactivateIcons();
     }
+
+    public setDamageMultiplier(multiplier: number): void {
+        this.damageMultiplier = multiplier;
+        console.log(`Damage multiplier set to: ${this.damageMultiplier}`);
+    }
+    private resetDamageMultiplier(): void {
+        this.damageMultiplier = 1;
+        console.log("Damage multiplier reset to 1.");
+    }
+
 }

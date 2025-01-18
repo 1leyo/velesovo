@@ -1,40 +1,20 @@
 import {TopInterface} from "./BattleInterface/TopInterface.ts";
-import {ActionIcons} from "./BattleInterface/ActionIcons.ts";
 import {EntityManager} from "../Entity/EntityManager.ts";
 import {NameComponent} from "../Components/NameComponent.ts";
 import {ComponentID} from "../Constants/ComponentID.ts";
 import {HealthComponent} from "../Components/HealthComponent.ts";
 import {MagicComponent} from "../Components/MagicComponent.ts";
-import {InventoryComponent} from "../Components/InventoryComponent.ts";
 import {EnemyTypeComponent} from "../Components/EnemyTypeComponent.ts";
+import {Entity} from "../Entity/Entity.ts";
+import {IDComponent} from "../Components/IDComponent.ts";
 
 export class BattleInterface {
     private topInterface: TopInterface;
-    private actionIcons: ActionIcons;
     private entityManager: EntityManager;
-    private inventoryComponent: InventoryComponent | undefined;
 
     constructor(scene: Phaser.Scene, entityManager: EntityManager) {
         this.topInterface = new TopInterface(scene);
         this.entityManager = entityManager;
-        const playerEntityID = this.getPlayerEntity();
-        const inventoryComponent = this.entityManager
-            .getComponent<InventoryComponent>(playerEntityID, ComponentID.INVENTORY);
-        this.inventoryComponent = this.entityManager
-            .getComponent<InventoryComponent>(playerEntityID, ComponentID.INVENTORY);
-
-        if (!playerEntityID) {
-            console.error("Player entity not found.");
-            throw new Error("Player entity is undefined.");
-        }
-
-        if (!inventoryComponent) {
-            console.error(`InventoryComponent not found for player with ID: ${playerEntityID}`);
-            throw new Error("InventoryComponent is undefined.");
-        }
-
-        this.inventoryComponent = inventoryComponent;
-        this.actionIcons = new ActionIcons(scene, this.inventoryComponent, this.entityManager);
     }
 
     /**
@@ -43,7 +23,7 @@ export class BattleInterface {
      *
      * @param enemyIDs - A single enemy ID or an array of enemy IDs to initialize in the battle.
      */
-    public initializeBattleParticipants(enemyIDs: string | string[]): void {
+    public initializeParticipantsInterface(enemyIDs: string | string[]): void {
         const enemies = Array.isArray(enemyIDs) ? enemyIDs : [enemyIDs]; // Преобразуем одиночный ID в массив
         const playerEntityID = this.getPlayerEntity();
 
@@ -63,12 +43,10 @@ export class BattleInterface {
 
         if (bossID) {
             this.initialize(bossID, 1680, 50, "leshyAvatar", "boss");
-            this.initializeActionIcons("boss", [bossID]);
         }
 
         if (minionIDs.length > 0) {
             this.initialize(null, 1680, 50, "umrunAvatar", "minion", minionIDs);
-            this.initializeActionIcons("minion", minionIDs);
         }
     }
 
@@ -151,34 +129,77 @@ export class BattleInterface {
 
 
     /**
-     * Initializes the action icons for a given enemy type and IDs.
-     * Configures the inventory and enables icon switching during the battle.
-     *
-     * @param enemyType - The type of enemy ("boss" or "minion").
-     * @param enemyIDs - Array of enemy IDs associated with the icons.
+     * Получает ID игрока из сущностей.
      */
-    public initializeActionIcons(enemyType: "boss" | "minion", enemyIDs: string[]): void {
-        const playerEntityID = this.getPlayerEntity();
-        const magicComponent = this.entityManager.getComponent<MagicComponent>(playerEntityID, ComponentID.MAGIC);
-
-        if (!magicComponent) {
-            throw new Error(`Could not find the necessary components to create a character interface with ID: ${playerEntityID}`);
-        }
-        const hasMagic = magicComponent.hasMagic;
-        this.actionIcons.renderActionIcons(hasMagic);
-        this.actionIcons.setBattleParams(enemyType, enemyIDs);
-        this.actionIcons.enableIconSwitching();
-    }
-
     private getPlayerEntity(): string {
         const playerEntity = this.entityManager
-            .getEntitiesWithComponents([ComponentID.TYPE]) // Получаем все сущности с компонентом TYPE
-            .find(entity => this.entityManager.getComponent<string>(entity.id, ComponentID.TYPE) === "player"); // Проверяем тип сущности
+            .getEntitiesWithComponents([ComponentID.TYPE])
+            .find(entity => this.entityManager.getComponent<string>(entity.id, ComponentID.TYPE) === "player");
 
         if (!playerEntity) {
             throw new Error("Player entity not found.");
         }
 
         return playerEntity.id;
+    }
+
+    /**
+     * Disposes of the battle interface, removing all elements from the screen.
+     */
+    public dispose(): void {
+        this.topInterface.clear();
+    }
+
+    /**
+     * Updates the battle interface by disposing of the current one and reinitializing it.
+     *
+     * @param player - The player entity to initialize in the battle.
+     * @param enemies - The array of enemy entities to initialize in the battle.
+     */
+    public update(player: Entity, enemies: Entity[]): void {
+        this.dispose();
+
+        console.log("ID IS HIER:");
+        console.log(player.id);
+        this.initialize(player.id, 50, 50, "milaAvatar", "player");
+
+        const boss = enemies.find(enemy => {
+            const typeComponent = this.entityManager.getComponent<EnemyTypeComponent>(enemy.id, ComponentID.ENEMY_TYPE);
+            return typeComponent?.enemyType === "boss";
+        });
+
+        const minions = enemies.filter(enemy => {
+            const typeComponent = this.entityManager.getComponent<EnemyTypeComponent>(enemy.id, ComponentID.ENEMY_TYPE);
+            return typeComponent?.enemyType === "minion";
+        });
+
+        if(boss) {
+            this.initialize(this.getEntitiesID(boss), 1680, 50, "leshyAvatar", "boss");
+        }
+
+        if(minions.length > 0) {
+            const minionsIDs: string[] = [];
+            this.populateMinionsIDs(minions, minionsIDs);
+            this.initialize(null, 1680, 50, "umrunAvatar", "minion", minionsIDs);
+        }
+    }
+
+
+    private getEntitiesID(entity: Entity): string {
+        const idComponent = entity.components.get(ComponentID.ID) as IDComponent | undefined;
+        if(!idComponent) {
+            throw new Error("No IDComponent found.");
+        }
+        return idComponent.id;
+    }
+    private populateMinionsIDs(minions: Entity[], minionsIDs: string[]): void {
+        minions.forEach((minion) => {
+            try {
+                const id = this.getEntitiesID(minion); // Используем существующий метод для извлечения ID
+                minionsIDs.push(id); // Добавляем ID в массив
+            } catch (error) {
+                console.error(`Error extracting ID for a minion: ${error.message}`);
+            }
+        });
     }
 }

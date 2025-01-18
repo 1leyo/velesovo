@@ -11,6 +11,9 @@ import { StateManager } from "../../StateStorage/StateManager.ts";
 import { Combat } from "../../Constants/Combat.ts";
 import { InputComponent } from "../../Components/InputComponent.ts";
 import Text = Phaser.GameObjects.Text;
+import { BattleAnimationSystem } from "../BattleAnimationSystem.ts";
+import {BattleInterface} from "../BattleInterface.ts";
+import {ActionIconsManager} from "../ActionIconsManager.ts";
 
 export class CombatSystem {
     private entityManager: EntityManager;
@@ -26,66 +29,94 @@ export class CombatSystem {
 
     private reactionKeyVisible: boolean;
     private reactionKeyHit: boolean;
-
+    private battleAnimationSystem: BattleAnimationSystem;
+    private battleInterface: BattleInterface;
+    private actionIconsManager: ActionIconsManager;
 
     private selectedEnemy: string;
 
-    constructor(entityManager: EntityManager, scene: Phaser.Scene, player: Entity, enemies: Entity[]) {
+    constructor(entityManager: EntityManager, scene: Phaser.Scene, player: Entity, enemies: Entity[], enemyIDs: string | string[]) {
         this.entityManager = entityManager;
         this.scene = scene;
 
         this.playerAlive = true;
         this.enemiesAlive = true;
-        this.combatRunning = false;
+        this.combatRunning = true;
         this.gameOver = !this.playerAlive && !this.enemiesAlive;
 
         this.player = player;
         this.enemies = enemies;
-
+        this.battleAnimationSystem = new BattleAnimationSystem(entityManager);
+        this.battleInterface = new BattleInterface(this.scene, this.entityManager);
+        this.battleInterface.initializeParticipantsInterface(enemyIDs);
+        this.actionIconsManager = new ActionIconsManager(this.scene, this.entityManager);
         //this.selectedEnemy = "1";
     }
 
     public create(): void {
-        //this.initializePlayerEntity();
-        //this.initializeEnemyEntities();
+        console.log("Initializing combat system...");
+
+        // Получаем IDs врагов
+        const enemyIDs = this.getEnemyIDs();
+
+        // Инициализируем кнопки действий
+        console.log("Initializing action icons...");
+        this.actionIconsManager.initializeParticipantsIcons(enemyIDs);
+
+        // Подписываемся на события
+        this.scene.events.on(CombatEvents.ROUND_START, () => {
+            console.log("New round started.");
+            // Делаем кнопки видимыми в начале раунда
+            this.actionIconsManager.activateIcons();
+        });
 
 
         this.scene.events.on(CombatEvents.PLAYER_ATTACKS, (data: PlayerAttackData) => {
+            //TODO hideActionIcons()
             this.executePlayerAttack(data);
-            this.scene.events.emit(CombatEvents.ENEMY_ATTACK_START);
+            console.log("player attacks");
+            this.scene.time.delayedCall(3750, () => {
+                this.battleInterface.update(this.player, this.enemies);
+            }, [], this);
+            this.scene.time.delayedCall(7500, () => {
+                this.scene.events.emit(CombatEvents.ENEMY_ATTACK_START);
+            }, [], this);
+
         });
 
         this.scene.events.on(CombatEvents.ENEMY_ATTACK_START, () => {
             //this.setButtonState(false);
             //TODO тож не знаю что скрыть кнопки или что
             this.makeEnemiesAttack();
+
+            console.log("enemy starts to attack");
         });
 
         this.scene.events.on(CombatEvents.ENEMY_ATTACKS, (attackDamage: number) => {
             this.executeEnemyAttack(attackDamage);
+            console.log("enemy attacks");
         });
 
         this.scene.events.on(CombatEvents.ROUND_OVER, () => {
+            console.log("ROUND_OVER handler invoked");
             if(!this.gameOver && this.combatRunning) {
+                console.log("Game is not over. Emitting ROUND_START.");
                 this.scene.events.emit(CombatEvents.ROUND_START);
             }
             if(this.gameOver) {
+                console.log("Game is over. Calling handleGameOver.");
                 this.handleGameOver();
             }
         });
 
-        this.scene.events.on(CombatEvents.ROUND_START, () => {
-            //this.setButtonState(true);
-            //TODO не знаю что может инициализировать все кнопки или что вобще
-        });
 
-        this.scene.events.on(CombatEvents.TRIGGER_REACTION_KEY, () => {
-            this.onTriggerReactionKey();
-        });
-
-        this.scene.events.on(CombatEvents.REACTION_KEY_DONE, (multiplier: number) => {
-            this.onReactionKeyDone(multiplier);
-        });
+        // this.scene.events.on(CombatEvents.TRIGGER_REACTION_KEY, () => {
+        //     this.onTriggerReactionKey();
+        // });
+        //
+        // this.scene.events.on(CombatEvents.REACTION_KEY_DONE, (multiplier: number) => {
+        //     this.onReactionKeyDone(multiplier);
+        // });
     }
 
     public update(): void {
@@ -98,31 +129,41 @@ export class CombatSystem {
     TODO:
         - Trank Button implementieren (inkl. deaktivierung für die Runde, wenn benutzt)
      */
-/*
-    private initializePlayerEntity(): void {
-        const validEntities = this.entityManager.getEntitiesWithComponents([
-            ComponentID.INPUT,
-            ComponentID.POSITION,
-            ComponentID.SPRITE,
-            ComponentID.VELOCITY,
-            ComponentID.HEALTH
-        ]);
+    /*
+        private initializePlayerEntity(): void {
+            const validEntities = this.entityManager.getEntitiesWithComponents([
+                ComponentID.INPUT,
+                ComponentID.POSITION,
+                ComponentID.SPRITE,
+                ComponentID.VELOCITY,
+                ComponentID.HEALTH
+            ]);
 
-        if(validEntities.length != 1) { throw new Error("There might be no player or more than one."); }
+            if(validEntities.length != 1) { throw new Error("There might be no player or more than one."); }
 
-        this.player = validEntities[0];
+            this.player = validEntities[0];
+        }
+
+        private initializeEnemyEntities(): void {
+            this.enemies = this.entityManager.getEntitiesWithComponents([
+                ComponentID.SPRITE,
+                ComponentID.HEALTH,
+                ComponentID.ID,
+                ComponentID.POSITION
+            ]);
+        }
+
+     */
+
+    private getEnemyIDs(): string[] {
+        return this.enemies.map(enemy => {
+            const idComponent = enemy.components.get(ComponentID.ID) as IDComponent | undefined;
+            if (!idComponent) {
+                throw new Error("No IDComponent found for an enemy.");
+            }
+            return idComponent.id;
+        });
     }
-
-    private initializeEnemyEntities(): void {
-        this.enemies = this.entityManager.getEntitiesWithComponents([
-            ComponentID.SPRITE,
-            ComponentID.HEALTH,
-            ComponentID.ID,
-            ComponentID.POSITION
-        ]);
-    }
-
- */
 
     private checkPlayerAlive(): boolean {
         const healthComponent = this.player.components.get(ComponentID.HEALTH) as HealthComponent | undefined;
@@ -207,27 +248,46 @@ export class CombatSystem {
 
 
     private makeEnemiesAttack(): void {
+        console.log(this.enemies);
+        let delay = 0;
+
         this.enemies.forEach((enemy) => {
             const healthComponent = enemy.components.get(ComponentID.HEALTH) as HealthComponent | undefined;
-            if(!healthComponent) { throw new Error("No HealthComponent found."); }
-
+            if(!healthComponent) {
+                throw new Error("No HealthComponent found.");
+            }
             if(healthComponent.currentHealth > 0) {
                 const attackDamageComponent = enemy.components.get(
                     ComponentID.ATTACK_DAMAGE
                 ) as AttackDamageComponent | undefined;
-                if(!attackDamageComponent) { throw new Error("No AttackDamageComponent found."); }
+                if(!attackDamageComponent) {
+                    throw new Error("No AttackDamageComponent found.");
+                }
 
+                const idComponent = enemy.components.get(ComponentID.ID) as IDComponent | undefined;
+                if(!idComponent) {
+                    throw new Error("No IDComponent found.");
+                }
+                const enemyID = idComponent.id;
 
-                this.scene.events.emit(CombatEvents.ENEMY_ATTACKS, attackDamageComponent.attackDamage);
+                this.scene.time.delayedCall(delay, () => {
+                    this.battleAnimationSystem.enemyMoveToAttack(enemyID);
+                    this.scene.time.delayedCall(3000, () => {
+                        this.scene.events.emit(CombatEvents.ENEMY_ATTACKS, attackDamageComponent.attackDamage);
+                        this.battleInterface.update(this.player, this.enemies);
+                    });
+                });
+
+                delay += 7500;
             }
         });
 
-        this.scene.time.delayedCall(3000, () => {
+        this.scene.time.delayedCall(delay, () => {
             this.evaluateCombatParameters();
             this.scene.events.emit(CombatEvents.ROUND_OVER);
         });
-
     }
+
 
     private getEntityIDbyAttackNumber(enemySelected: string): string {
         for(const enemy of this.enemies) {
@@ -248,14 +308,14 @@ export class CombatSystem {
         const enemyHealthComponent = enemy.components.get(ComponentID.HEALTH) as HealthComponent | undefined;
         if(!enemyHealthComponent) { throw new Error("No HealthComponent found."); }
 
-        enemyHealthComponent.currentHealth -= data.attackDamage;
+        enemyHealthComponent.decreaseCurrentHealth(data.attackDamage);
     }
 
     private executeEnemyAttack(attackDamage: number): void {
         const healthComponent = this.player.components.get(ComponentID.HEALTH) as HealthComponent | undefined;
         if(!healthComponent) { throw new Error("No HealthComponent found."); }
 
-        healthComponent.currentHealth -= attackDamage;
+        healthComponent.decreaseCurrentHealth(attackDamage);
     }
 
     private evaluateCombatParameters(): void {
@@ -266,11 +326,13 @@ export class CombatSystem {
         if(!this.enemiesAlive) {
             this.gameOver = true;
             this.stopCombat();
+            console.log("Game is over!");
         }
 
         if(!this.playerAlive) {
             this.gameOver = true;
             this.stopCombat();
+            console.log("Game is over!");
         }
         console.log("Done: Evaluating combat!");
 
@@ -286,14 +348,14 @@ export class CombatSystem {
         const entitiesWithHealth = this.entityManager.getEntitiesWithComponent(ComponentID.HEALTH);
 
         entitiesWithHealth.forEach((entity) => {
-           const healthComp = entity.components.get(ComponentID.HEALTH) as HealthComponent;
-           const spriteComp = entity.components.get(ComponentID.SPRITE) as SpriteComponent;
+            const healthComp = entity.components.get(ComponentID.HEALTH) as HealthComponent;
+            const spriteComp = entity.components.get(ComponentID.SPRITE) as SpriteComponent;
 
-           console.log(`key: ${spriteComp.spriteKey} health: ${healthComp.currentHealth} / ${healthComp.maxHealth}`);
+            console.log(`key: ${spriteComp.spriteKey} health: ${healthComp.currentHealth} / ${healthComp.maxHealth}`);
         });
     }
 
-
+    //TODO use this
     private handleGameOver(): void {
         this.resetPlayerHealth();
 
@@ -320,19 +382,19 @@ export class CombatSystem {
 
     private offsetPlayerPosition(): void {
         const position = StateManager.loadPlayerPosition();
-
         console.warn("Player position has been offset. To not re-trigger combat. This will be fixed in the future!");
-
         StateManager.savePlayerPosition(position.x + 250, position.y);
     }
 
     private deleteEnemies(): void {
+        //TODO Check this
         this.enemies.forEach((enemy) => {
             this.entityManager.removeEntity(enemy);
         });
     }
 
     private handleReactionInput(): void {
+        //TODO mb remove this
         const inputComponent = this.player.getComponent<InputComponent>(ComponentID.INPUT);
         const eKey = inputComponent.keys["E"];
 

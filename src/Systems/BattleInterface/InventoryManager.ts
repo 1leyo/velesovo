@@ -35,10 +35,12 @@ export class InventoryManager {
         actionIconsContainer: Phaser.GameObjects.Container,
         inventoryHelper: InventoryHelper,
         inventoryComponent: InventoryComponent,
-        onClose?: () => void
+        onClose?: () => void,
+        onPotionUsed?: (potionKey: string) => void
     ): boolean {
         const x = 40;
         const y = 377;
+        const inventoryDepth = 6;
         if(onClose) {
             this.onCloseCallback = onClose;
         }
@@ -46,13 +48,13 @@ export class InventoryManager {
         if(this.background) {
             this.background.setVisible(true);
         } else {
-            this.background = this.scene.add.image(x, y, "inventoryBattleBackground").setOrigin(0, 0);
+            this.background = this.scene.add.image(x, y, "inventoryBattleBackground").setOrigin(0, 0).setDepth(inventoryDepth);
         }
 
         if(this.frame) {
             this.frame.setVisible(true);
         } else {
-            this.frame = this.scene.add.image(x, y, "inventoryBattleFrame").setOrigin(0, 0);
+            this.frame = this.scene.add.image(x, y, "inventoryBattleFrame").setOrigin(0, 0).setDepth(inventoryDepth);
         }
         actionIconsContainer.setVisible(false);
         const potions = this.filterPotions(inventoryHelper, inventoryComponent);
@@ -60,8 +62,9 @@ export class InventoryManager {
             this.potionContainers.forEach(container => container.setVisible(true));
         } else {
             this.potionContainers = this.displayPotions(x, y, inventoryHelper, potions);
+            this.potionContainers.forEach(container => container.setDepth(inventoryDepth));
         }
-        this.enablePotionSwitching(this.potionContainers, inventoryHelper, inventoryComponent, potions);
+        this.enablePotionSwitching(this.potionContainers, inventoryHelper, inventoryComponent, potions, onPotionUsed);
         this.enableInventoryKeys();
         return false;
     }
@@ -106,7 +109,6 @@ export class InventoryManager {
             this.onCloseCallback = null;
         }
 
-        console.log("Inventory closed. Switched back to ActionIcons.");
     }
 
     /**
@@ -227,7 +229,8 @@ export class InventoryManager {
         containers: Phaser.GameObjects.Container[],
         inventoryHelper: InventoryHelper,
         inventoryComponent: InventoryComponent,
-        potions: Array<{ key: string; count: number }>
+        potions: Array<{ key: string; count: number }>,
+        onPotionUsed?: (potionKey: string) => void
     ): void {
         if(!this.scene.input.keyboard) {
             throw new Error("Keyboard input is not available in this scene.");
@@ -260,13 +263,17 @@ export class InventoryManager {
         this.scene.input.keyboard.on("keydown-ENTER", () => {
             const selectedPotionKey = this.getSelectedPotionKey();
             if(selectedPotionKey) {
-                console.log(`Selected potion key: ${selectedPotionKey}`);
                 this.usePotion(
                     this.selectedIndex,
                     potions,
                     containers,
                     inventoryHelper,
-                    inventoryComponent
+                    inventoryComponent,
+                    (potionKey) => {
+                        if (onPotionUsed) {
+                            onPotionUsed(potionKey);
+                        }
+                    }
                 );
             }
         });
@@ -283,10 +290,11 @@ export class InventoryManager {
         potions: Array<{ key: string; count: number }>,
         containers: Phaser.GameObjects.Container[],
         inventoryHelper: InventoryHelper,
-        inventoryComponent: InventoryComponent
+        inventoryComponent: InventoryComponent,
+        onPotionUsed?: (potionKey: string) => void
     ): void {
         if(potions.length === 0 || selectedIndex < 0 || selectedIndex >= potions.length) {return;}
-
+        console.log(potions);
         const potion = potions[selectedIndex];
         potion.count -= 1;
 
@@ -318,6 +326,10 @@ export class InventoryManager {
         this.enablePotionSwitching(this.potionContainers, inventoryHelper, inventoryComponent, potions);
 
         this.closePotionInventory();
+
+        if (onPotionUsed) {
+            onPotionUsed(potions[selectedIndex].key);
+        }
     }
 
 

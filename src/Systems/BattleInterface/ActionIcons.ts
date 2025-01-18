@@ -5,6 +5,7 @@ import { InventoryHelper } from "../../Helper/InventoryHelper.ts";
 import {AttackManager} from "./AttackManager.ts";
 import {EntityManager} from "../../Entity/EntityManager.ts";
 import {InventoryManager} from "./InventoryManager.ts";
+import {PotionEffects} from "../../Constants/PotionEffects.ts";
 
 export class ActionIcons {
     private scene: Phaser.Scene;
@@ -189,6 +190,14 @@ export class ActionIcons {
                     this.inventoryComponent,
                     () => {
                         this.activateIcons();
+                    },
+                    (potionKey) => {
+                        const potionEffects = PotionEffects.EFFECTS[potionKey];
+                        if (potionEffects?.attackMultiplier) {
+                            console.log("Selecte potion");
+                            console.log(potionEffects.attackMultiplier);
+                            this.attackManager.setDamageMultiplier(potionEffects.attackMultiplier);
+                        }
                     }
                 );
                 break;

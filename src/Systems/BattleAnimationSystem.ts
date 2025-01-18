@@ -135,10 +135,16 @@ export class BattleAnimationSystem {
                 idleKey = "leshy_startPosition";
                 break;
 
-            case "minion":
+            case "minion":{
                 characterKey = "Umrun";
-                idleKey = "umrun_startPosition";
+                const spriteComponent = this.entityManager.getComponent<SpriteComponent>(enemyID, ComponentID.SPRITE);
+                if (!spriteComponent) {
+                    throw new Error(`SpriteComponent not found for minion ID: ${enemyID}`);
+                }
+                idleKey = spriteComponent.sprite.texture.key; // Используем уникальный ключ текстуры
                 break;
+            }
+
 
             default:
                 throw new Error("Unknown enemy type: ${enemyType}");
@@ -146,8 +152,10 @@ export class BattleAnimationSystem {
 
         const duration = 1500;
         const sprite = this.getSprite(enemyID);
-        const milaPositionComponent = this.entityManager.getComponent<PositionComponent>(milaEntityID, ComponentID.POSITION);
-        const enemyPositionComponent = this.entityManager.getComponent<PositionComponent>(enemyID, ComponentID.POSITION);
+        const milaPositionComponent = this.entityManager
+            .getComponent<PositionComponent>(milaEntityID, ComponentID.POSITION);
+        const enemyPositionComponent = this.entityManager
+            .getComponent<PositionComponent>(enemyID, ComponentID.POSITION);
 
         if (!milaPositionComponent || !enemyPositionComponent) {
             throw new Error("Required components for attack animation were not found.");
@@ -170,10 +178,13 @@ export class BattleAnimationSystem {
 
         sprite.scene.time.delayedCall(3000, () => {
 
+            console.log("Mila pre-defense");
             // Анимация защиты для Милы
             sprite.scene.time.delayedCall(200, () => {
+                console.log("Mila defense");
                 this.milaProtection();
             });
+
 
             // Анимация атаки врага
             this.battleAnimationManager.playStaticAnimation(
@@ -181,8 +192,10 @@ export class BattleAnimationSystem {
                 this.getAnimationData(characterKey, "attack"),
                 20
             );
+            console.log("atack");
 
             sprite.scene.time.delayedCall(2000, () => {
+                console.log("go back");
                 // Возвращение врага на исходную позицию
                 this.battleAnimationManager.returnToStartPoint(
                     sprite,
@@ -194,6 +207,7 @@ export class BattleAnimationSystem {
                 );
             });
             sprite.scene.time.delayedCall(4000, () => {
+                console.log("i sleep");
                 this.resetTargetAndAttackerLayers(enemyID, milaEntityID);
             });
         });
