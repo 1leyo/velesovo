@@ -329,10 +329,9 @@ export class InventoryManager {
 
         if(onPotionUsed) {
             onPotionUsed(potions[selectedIndex].key);
+            onPotionUsed(potion.key);
         }
     }
-
-
 
     private recreatePotionContainers(
         inventoryHelper: InventoryHelper,

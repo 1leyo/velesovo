@@ -66,6 +66,7 @@ export class CombatSystem {
         // Подписываемся на события
         this.scene.events.on(CombatEvents.ROUND_START, () => {
             console.log("New round started.");
+            this.actionIconsManager.actionIcons.setPotionUsed(false);
             // Делаем кнопки видимыми в начале раунда
             this.actionIconsManager.activateIcons();
         });

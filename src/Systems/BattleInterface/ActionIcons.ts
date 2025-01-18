@@ -20,6 +20,7 @@ export class ActionIcons {
     private iconSwitchingEventsBound: boolean = false; // Prevents duplicate event listeners
     private currentEnemyType: "boss" | "minion" | null = null;
     private currentEnemyIDs: string[] = [];
+    private potionUsed: boolean = false;
 
 
 
@@ -38,6 +39,22 @@ export class ActionIcons {
     public setBattleParams(enemyType: "boss" | "minion", enemyIDs: string[]): void {
         this.currentEnemyType = enemyType;
         this.currentEnemyIDs = enemyIDs;
+    }
+
+    public setPotionUsed(state: boolean): void {
+        this.potionUsed = state;
+        this.updatePotionIconState();
+    }
+
+    public isPotionUsed(): boolean {
+        return this.potionUsed;
+    }
+
+    private updatePotionIconState(): void {
+        const potionIcon = this.actionIconsArray.find(icon => icon.texture.key === "iconPotion");
+        if (potionIcon) {
+            potionIcon.setAlpha(this.potionUsed ? 0.5 : 1);
+        }
     }
 
     /**
@@ -183,6 +200,10 @@ export class ActionIcons {
                 if(!this.inventoryHelper) {
                     this.initializeInventory(this.inventoryComponent);
                 }
+                if (this.potionUsed) {
+                    console.log("Potion already used this round.");
+                    return; // Блокируем открытие инвентаря
+                }
                 this.deactivateIcons();
                 this.inventoryManager.openPotionInventory(
                     this.actionIconsContainer,
@@ -192,6 +213,7 @@ export class ActionIcons {
                         this.activateIcons();
                     },
                     (potionKey) => {
+                        this.setPotionUsed(true);
                         const potionEffects = PotionEffects.EFFECTS[potionKey];
                         if(potionEffects?.attackMultiplier) {
                             console.log("Selecte potion");

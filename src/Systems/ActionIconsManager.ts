@@ -6,7 +6,7 @@ import {InventoryComponent} from "../Components/InventoryComponent.ts";
 import {EnemyTypeComponent} from "../Components/EnemyTypeComponent.ts";
 
 export class ActionIconsManager {
-    private actionIcons: ActionIcons;
+    public actionIcons: ActionIcons;
     private entityManager: EntityManager;
     private inventoryComponent: InventoryComponent | undefined;
 
