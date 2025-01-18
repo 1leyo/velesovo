@@ -452,10 +452,26 @@ export class InGameGUISystemLW {
         });
     }
 
+    /**
+    * Checks if the given collectible is part of the current quest.
+    *
+    * @param {string} collectibleKey - The key of the collectible to check.
+    * @returns {boolean} - Returns `true` if the collectible is part of the quest, 
+    * otherwise `false` (e.g. if no quest is open).
+    */
     private isCollectiblePartOfQuest(collectibleKey: string): boolean {
+        if(!this.currentQuest) {
+            return false;
+        }
         return this.currentQuest.some(questItem => questItem.itemKey === collectibleKey);
     }
 
+
+    /**
+    * Updates the current collectible type and key in the quest based on the given collectible key.
+    *
+    * @param {string} collectibleKey - The key of the collectible used to change the quest type.
+    */
     private changeTypeInQuest(collectibleKey: string): void {
         const index = this.currentQuest.findIndex(questItem => questItem.itemKey === collectibleKey);
     
@@ -465,6 +481,12 @@ export class InGameGUISystemLW {
         this.currentCollectibleKey = this.currentQuest[this.currentCollectibleType].itemKey;
     }
 
+    /**
+    * Checks if the current quest is completed by verifying that all required collectibles
+    * have either been collected or already taken by the npc.
+    *
+    * @returns {boolean} - Returns `true` if the quest is completed, otherwise `false`.
+    */
     private isQuestCompleted(): boolean {
         if(!this.currentQuest) {
             return false;
@@ -474,7 +496,6 @@ export class InGameGUISystemLW {
             this.inventoryHelper.getCollectibleCountByKey(questItem.itemKey) >= questItem.amount
         );
     
-        // ebenfalls eine hinreichende Bedingung, falls die Collectibles bereits abgegeben wurden
         const allItemsDelivered = this.currentQuest.every(questItem => 
             this.npcDeliveredCollectibles.includes(questItem.itemKey)
         );
@@ -482,6 +503,12 @@ export class InGameGUISystemLW {
         return allItemsCollected || allItemsDelivered;
     }
 
+    /**
+    * Finds the next collectible type in the current quest that still requires items to be collected.
+    *
+    * @throws {Error} - Throws an error if no open collectible type is found in the current quest.
+    * @returns {number} - The index of the next open collectible type in the quest.
+    */
     private findNextOpenCollectibleTypeInQuest(): number {
         for(let i = 0; i < this.currentQuest.length; i++) {
             const collectedAmount = this.inventoryHelper.getCollectibleCountByKey(this.currentQuest[i].itemKey);
