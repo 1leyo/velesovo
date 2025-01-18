@@ -109,7 +109,7 @@ export class DialogueInteractionSystem {
 
                 if(metCondition && currentInteraction.reward) {
                     this.moveRewardToInventory(currentInteraction.reward);
-                    this.scene.events.emit(GUIEvents.RESET_QUESTDISPLAY_2);
+                    this.scene.events.emit(GUIEvents.RESET_QUESTDISPLAY);
                     this.scene.events.emit(GUIEvents.PROMPT_OFF, entity.id);
                     this.scene.events.emit(GUIEvents.PROMPT_DELETE, entity.id);
                     this.setDialogueInteractionCompleted(dialogueComponent.dialogueInteractions);
@@ -164,6 +164,7 @@ export class DialogueInteractionSystem {
 
         this.inventoryHelper.removeEntitiesOfType(type, amount);
         this.scene.events.emit(GUIEvents.UPDATE_INVENTORY, type);
+        this.scene.events.emit(GUIEvents.UPDATE_STATE_OF_QUESTS, type);
     }
 
     /**

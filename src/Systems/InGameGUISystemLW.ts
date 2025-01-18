@@ -37,6 +37,7 @@ export class InGameGUISystemLW {
     private pickupMessage: Entity;
     private questHelper: QuestHelper;
     private currentQuest: CollectibleData[];
+    private npcDeliveredCollectibles: string[] = [];
     private currentCollectibleKey: string;
     private amountOfCollectibleTypesInQuest = 0;
     private currentCollectibleType = 0;
@@ -92,8 +93,14 @@ export class InGameGUISystemLW {
         this.scene.events.on(GUIEvents.SET_QUESTDISPLAY, (npcKey: string) => {
             this.currentQuest = this.getCurrentQuest(npcKey);
             this.currentCollectibleKey = this.currentQuest[this.currentCollectibleType].itemKey;
-            this.setQuestImage(this.currentQuest);
-            this.setQuestAmount(this.currentQuest);
+            // Bug: QuestAmount und Image wird wieder auf 0 oder anderes Collectible zurückgesetzt, wenn man alles 
+            // bei NPC abgibt. Keine Lösung gefunden, das zu beheben, trotz eingebauter Bedingung
+            if(this.isQuestCompleted()) {
+                return;
+            } else {
+                this.setQuestImage(this.currentQuest);
+                this.setQuestAmount(this.currentQuest);
+            }
         });
 
         this.scene.events.on(GUIEvents.UPDATE_QUESTDISPLAY, (collectibleKey: string) => {
@@ -110,20 +117,13 @@ export class InGameGUISystemLW {
         });
 
         this.scene.events.on(GUIEvents.RESET_QUESTDISPLAY, () => {
-            if(!(this.amountOfCollectibleTypesInQuest > 1)) {
+            if(this.isQuestCompleted()) {
                 this.resetQuestDisplay();
             }
         });
 
-        this.scene.events.on(GUIEvents.RESET_QUESTDISPLAY_2, () => {
-            if(this.isQuestCompleted()) {
-                this.resetQuestDisplay();
-            }
-
-            // alt
-/*             if(this.currentCollectibleType + 1 == this.amountOfCollectibleTypesInQuest) {
-                this.resetQuestDisplay();
-            } */
+        this.scene.events.on(GUIEvents.UPDATE_STATE_OF_QUESTS, (collectibleKey: string) => {
+            this.npcDeliveredCollectibles.push(collectibleKey);
         });
     }
 
@@ -466,9 +466,20 @@ export class InGameGUISystemLW {
     }
 
     private isQuestCompleted(): boolean {
-        return this.currentQuest.every(questItem => 
+        if(!this.currentQuest) {
+            return false;
+        }
+
+        const allItemsCollected = this.currentQuest.every(questItem => 
             this.inventoryHelper.getCollectibleCountByKey(questItem.itemKey) >= questItem.amount
         );
+    
+        // ebenfalls eine hinreichende Bedingung, falls die Collectibles bereits abgegeben wurden
+        const allItemsDelivered = this.currentQuest.every(questItem => 
+            this.npcDeliveredCollectibles.includes(questItem.itemKey)
+        );
+    
+        return allItemsCollected || allItemsDelivered;
     }
 
     private findNextOpenCollectibleTypeInQuest(): number {
