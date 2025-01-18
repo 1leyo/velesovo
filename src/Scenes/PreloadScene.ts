@@ -35,7 +35,7 @@ export class PreloadScene extends Phaser.Scene {
     }
 
     private loadPreloadText(): void {
-        this.add.text(960, 1000, "Magic is loading...", {
+        this.add.text(960, 1000, "Magie lädt...", {
             fontFamily: "serif",
             fontSize: "45px",
             color: "#ffffff"
