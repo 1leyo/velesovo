@@ -35,7 +35,7 @@ export class PreloadScene extends Phaser.Scene {
     }
 
     private loadPreloadText(): void {
-        this.add.text(960, 1000, "Magic is loading...", {
+        this.add.text(960, 1000, "Magie lädt...", {
             fontFamily: "serif",
             fontSize: "45px",
             color: "#ffffff"
@@ -76,6 +76,7 @@ export class PreloadScene extends Phaser.Scene {
         this.load.audio("snd_Steps", "fxSnd_steps.wav");
         this.load.audio("snd_Dialogue", "fxSnd_dialogue.wav");
         this.load.audio("snd_Collectible", "fxSnd_collect.wav");
+        this.load.audio("snd_Inventory", "fxSnd_inventory.wav");
     }
 
     private loadIsometricMap(): void {
@@ -131,6 +132,9 @@ export class PreloadScene extends Phaser.Scene {
         this.load.image("collectible_potion_attack", "potion_attack.png");
         this.load.image("collectible_potion_defense", "potion_defense.png");
         this.load.image("collectible_potion_health", "potion_health.png");
+        this.load.image("collectible_potion_attack_strong", "potion_attack_strong.png");
+        this.load.image("collectible_potion_defense_strong", "potion_defense_strong.png");
+        this.load.image("collectible_potion_health_strong", "potion_health_strong.png");
         this.load.image("collectible_scroll", "scroll.png");
         this.load.image("collectible_skull", "skull.png");
         this.load.image("collectible_waterbucket", "waterbucket.png");

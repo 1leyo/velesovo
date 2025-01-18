@@ -25,7 +25,7 @@ export class StartScreenScene extends Phaser.Scene {
             color: "#ffffff"
         }).setOrigin(0.5,0.5);
 
-        this.add.text(960, 1000, "Press enter", {
+        this.add.text(960, 1000, "Drücke Enter", {
             fontFamily: "Gurmukhi",
             fontSize: "50px",
             color: "#ffffff"

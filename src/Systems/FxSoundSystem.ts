@@ -45,5 +45,11 @@ export class FxSoundSystem {
                 volume: 1
             });
         });
+
+        this.scene.events.on(SoundEvents.INVENTORY, () => {
+            this.scene.sound.play("snd_Inventory", {
+                volume: 1
+            });
+        });
     }
 }
