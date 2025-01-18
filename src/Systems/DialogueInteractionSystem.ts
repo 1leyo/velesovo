@@ -304,6 +304,10 @@ export class DialogueInteractionSystem {
 
             if(this.isClose(playerSpriteComponent, npcSpriteComponent)) {
                 this.scene.events.emit(GUIEvents.PROMPT_ON, (entity.id));
+
+                if(npcSpriteComponent.spriteKey === "npc_milas_mother") {
+                    this.scene.events.emit(GUIEvents.SHOW_INTERACTION_INSTRUCTION);
+                }
                 return true;
             }
             this.scene.events.emit(GUIEvents.PROMPT_OFF, (entity.id));

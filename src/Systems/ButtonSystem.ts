@@ -116,6 +116,7 @@ export class ButtonSystem {
                     this.isInventoryOpen = true;
                     this.setVisibilityBackButton(true);
                     this.scene.events.emit(GUIEvents.OPEN_INVENTORY);
+                    this.scene.events.emit(GUIEvents.HIDE_INVENTORY_INSTRUCTION);
                     this.scene.events.emit(SoundEvents.INVENTORY);
                     break;
                 case "button_back":
