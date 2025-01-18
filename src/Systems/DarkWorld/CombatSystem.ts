@@ -66,7 +66,6 @@ export class CombatSystem {
         // Подписываемся на события
         this.scene.events.on(CombatEvents.ROUND_START, () => {
             console.log("New round started.");
-            this.actionIconsManager.actionIcons.setPotionUsed(false);
             // Делаем кнопки видимыми в начале раунда
             this.actionIconsManager.activateIcons();
         });
@@ -273,7 +272,7 @@ export class CombatSystem {
 
                 this.scene.time.delayedCall(delay, () => {
                     this.battleAnimationSystem.enemyMoveToAttack(enemyID);
-                    this.scene.time.delayedCall(3000, () => {
+                    this.scene.time.delayedCall(4000, () => {
                         this.scene.events.emit(CombatEvents.ENEMY_ATTACKS, attackDamageComponent.attackDamage);
                         this.battleInterface.update(this.player, this.enemies);
                     });
@@ -304,19 +303,43 @@ export class CombatSystem {
     }
 
     private executePlayerAttack(data: PlayerAttackData): void {
-        const enemy = this.entityManager.getEntity(data.attackedEnemyID)!;
+        const enemy = this.entityManager.getEntity(data.attackedEnemyID);
+
+        if (!enemy) {
+            console.error(`Enemy with ID ${data.attackedEnemyID} not found.`);
+            return;
+        }
 
         const enemyHealthComponent = enemy.components.get(ComponentID.HEALTH) as HealthComponent | undefined;
-        if(!enemyHealthComponent) { throw new Error("No HealthComponent found."); }
+        if (!enemyHealthComponent) {
+            throw new Error("No HealthComponent found.");
+        }
 
+        // Уменьшаем здоровье врага
         enemyHealthComponent.decreaseCurrentHealth(data.attackDamage);
+
+        // Проверяем, достигло ли здоровье 0
+        if (enemyHealthComponent.currentHealth <= 0) {
+            console.log(`Enemy ${data.attackedEnemyID} is dead. Triggering fade-out.`);
+            this.fadeOutAndRemove(enemy);
+        }
     }
 
     private executeEnemyAttack(attackDamage: number): void {
         const healthComponent = this.player.components.get(ComponentID.HEALTH) as HealthComponent | undefined;
-        if(!healthComponent) { throw new Error("No HealthComponent found."); }
+        if (!healthComponent) {
+            throw new Error("No HealthComponent found.");
+        }
 
         healthComponent.decreaseCurrentHealth(attackDamage);
+
+        console.log(`Player health: ${healthComponent.currentHealth}`);
+
+        // Если здоровье игрока достигло 0, запустим анимацию затухания
+        if (healthComponent.currentHealth <= 0) {
+            console.log("Player is dead. Starting fade-out animation.");
+            this.fadeOutPlayer();
+        }
     }
 
     private evaluateCombatParameters(): void {
@@ -407,5 +430,49 @@ export class CombatSystem {
 
         console.log("Key hit!");
         this.reactionKeyHit = true;
+    }
+
+    private fadeOutAndRemove(enemy: Entity): void {
+        const spriteComponent = enemy.components.get(ComponentID.SPRITE) as SpriteComponent | undefined;
+        if (!spriteComponent) {
+            throw new Error("No SpriteComponent found.");
+        }
+
+        const sprite = spriteComponent.sprite;
+
+        // Задержка перед началом анимации
+        this.scene.time.delayedCall(4500, () => {
+            // Анимация затухания
+            this.scene.tweens.add({
+                targets: sprite,
+                alpha: 0, // Прозрачность до 0
+                duration: 1000, // Длительность анимации в миллисекундах
+                onComplete: () => {
+                    sprite.destroy(); // Удаляем спрайт после завершения
+                    this.entityManager.removeEntity(enemy); // Удаляем врага из системы
+                },
+            });
+        });
+    }
+
+    private fadeOutPlayer(): void {
+        const spriteComponent = this.player.components.get(ComponentID.SPRITE) as SpriteComponent | undefined;
+        if (!spriteComponent) {
+            throw new Error("No SpriteComponent found for the player.");
+        }
+
+        const sprite = spriteComponent.sprite;
+
+        // Анимация затухания
+        this.scene.tweens.add({
+            targets: sprite,
+            alpha: 0, // Прозрачность до 0
+            duration: 1000, // Длительность анимации в миллисекундах
+            onComplete: () => {
+                sprite.destroy(); // Удаляем спрайт после завершения
+                console.log("Player has been removed.");
+                this.handleGameOver(); // Вызываем метод обработки конца игры
+            },
+        });
     }
 }
