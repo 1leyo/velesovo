@@ -57,7 +57,7 @@ export class EnemyFactory implements Factory {
                 );
 
                 // Убедитесь, что координаты корректны
-                if (sprite.x !== enemy.x || sprite.y !== enemy.y) {
+                if(sprite.x !== enemy.x || sprite.y !== enemy.y) {
                     console.warn(`Sprite coordinates (${sprite.x}, ${sprite.y}) do not match JSON data (${enemy.x}, ${enemy.y})`);
                 }
 

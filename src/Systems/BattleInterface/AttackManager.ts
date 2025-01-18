@@ -39,14 +39,14 @@ export class AttackManager {
     public openIcons(enemyType: "boss" | "minion", enemyIDs: string[], onCloseCallback?: () => void): void {
         this.enemyIDs = enemyIDs;
 
-        if (!this.enemyIDs || this.enemyIDs.length === 0) {
+        if(!this.enemyIDs || this.enemyIDs.length === 0) {
             console.error("Enemy IDs are not initialized!");
         }
 
-        if (!this.iconsContainer) {
+        if(!this.iconsContainer) {
             this.createIcons(enemyType);
         }
-        if (onCloseCallback) {
+        if(onCloseCallback) {
             this.onCloseCallback = onCloseCallback;
         }
         this.activateIcons();
@@ -62,7 +62,7 @@ export class AttackManager {
         this.iconsContainer = this.scene.add.container(250, 400);
         let iconsConfig;
 
-        if (enemyType === "boss") {
+        if(enemyType === "boss") {
             iconsConfig = [
                 { key: "attackIcon1_boss", x: 120, y: 0 },
             ];
@@ -78,7 +78,7 @@ export class AttackManager {
             const icon = this.scene.add.image(config.x, config.y, config.key);
             this.iconsContainer?.add(icon);
             this.attackIcons.push(icon);
-            if (index === 0) {
+            if(index === 0) {
                 icon.setTexture(config.key.replace("_light", "_dark"));
             }
         });
@@ -89,7 +89,7 @@ export class AttackManager {
      * Makes the icons visible and enables keyboard controls for navigation and selection.
      */
     public activateIcons(): void {
-        if (!this.iconsContainer) {
+        if(!this.iconsContainer) {
             console.error("Icons container is not initialized.");
             return;
         }
@@ -102,7 +102,7 @@ export class AttackManager {
      * Hides the icons and disables keyboard controls.
      */
     public deactivateIcons(): void {
-        if (!this.iconsContainer) { return; }
+        if(!this.iconsContainer) { return; }
         this.iconsContainer.setVisible(false);
         this.disableKeyboardListeners();
     }
@@ -112,8 +112,8 @@ export class AttackManager {
      * Listens for ESC, LEFT, RIGHT, and ENTER key events.
      */
     private enableKeyboardListeners(): void {
-        if (!this.scene.input.keyboard) { return; }
-        if (this.keyboardListenersBound) { return; }
+        if(!this.scene.input.keyboard) { return; }
+        if(this.keyboardListenersBound) { return; }
         this.scene.input.keyboard.on("keydown-ESC", () => this.closeAttackIcons(), this);
         this.scene.input.keyboard.on("keydown-LEFT", () => this.switchIcon(-1), this);
         this.scene.input.keyboard.on("keydown-RIGHT", () => this.switchIcon(1), this);
@@ -127,8 +127,8 @@ export class AttackManager {
      * Stops listening for key events to prevent unnecessary input handling.
      */
     private disableKeyboardListeners(): void {
-        if (!this.scene.input.keyboard) { return; }
-        if (!this.keyboardListenersBound) { return; }
+        if(!this.scene.input.keyboard) { return; }
+        if(!this.keyboardListenersBound) { return; }
         this.scene.input.keyboard.off("keydown-ESC");
         this.scene.input.keyboard.off("keydown-LEFT");
         this.scene.input.keyboard.off("keydown-RIGHT");
@@ -142,12 +142,12 @@ export class AttackManager {
      * Hides the icon container, disables keyboard controls, and calls the onClose callback if set.
      */
     private closeAttackIcons(): void {
-        if (this.iconsContainer) {
+        if(this.iconsContainer) {
             this.iconsContainer.setVisible(false);
         }
         this.disableKeyboardListeners();
 
-        if (this.onCloseCallback) {
+        if(this.onCloseCallback) {
             this.onCloseCallback();
             this.onCloseCallback = null;
         }
@@ -178,7 +178,7 @@ export class AttackManager {
         const selectedIcon = this.attackIcons[this.selectedIconIndex];
         const enemyID = this.enemyIDs[this.selectedIconIndex];
 
-        if (!enemyID) {
+        if(!enemyID) {
             console.warn(`No enemy ID found for selected index: ${this.selectedIconIndex}`);
             return;
 

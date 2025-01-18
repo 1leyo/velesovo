@@ -17,12 +17,12 @@ export class ActionIconsManager {
             .getComponent<InventoryComponent>(playerEntityID, ComponentID.INVENTORY);
 
 
-        if (!playerEntityID) {
+        if(!playerEntityID) {
             console.error("Player entity not found.");
             throw new Error("Player entity is undefined.");
         }
 
-        if (!inventoryComponent) {
+        if(!inventoryComponent) {
             console.error(`InventoryComponent not found for player with ID: ${playerEntityID}`);
             throw new Error("InventoryComponent is undefined.");
         }
@@ -46,11 +46,11 @@ export class ActionIconsManager {
             return typeComponent?.enemyType === "minion";
         });
 
-        if (bossID) {
+        if(bossID) {
             this.initializeActionIcons("boss", [bossID]);
         }
 
-        if (minionIDs.length > 0) {
+        if(minionIDs.length > 0) {
             this.initializeActionIcons("minion", minionIDs);
         }
     }
@@ -66,7 +66,7 @@ export class ActionIconsManager {
         const playerEntityID = this.getPlayerEntity();
         const magicComponent = this.entityManager.getComponent<MagicComponent>(playerEntityID, ComponentID.MAGIC);
 
-        if (!magicComponent) {
+        if(!magicComponent) {
             throw new Error(`Could not find the necessary components to create a character interface with ID: ${playerEntityID}`);
         }
 
@@ -84,7 +84,7 @@ export class ActionIconsManager {
             .getEntitiesWithComponents([ComponentID.TYPE])
             .find(entity => this.entityManager.getComponent<string>(entity.id, ComponentID.TYPE) === "player");
 
-        if (!playerEntity) {
+        if(!playerEntity) {
             throw new Error("Player entity not found.");
         }
 
@@ -92,7 +92,7 @@ export class ActionIconsManager {
     }
 
     public activateIcons(): void {
-        if (!this.actionIcons) {
+        if(!this.actionIcons) {
             console.error("ActionIcons is not initialized.");
             return;
         }

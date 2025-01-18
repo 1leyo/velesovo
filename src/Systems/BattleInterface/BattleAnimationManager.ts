@@ -13,7 +13,7 @@ export class BattleAnimationManager {
      * Creates an animation if it doesn't exist.
      */
     private createAnimation(sprite: Phaser.GameObjects.Sprite, animationKey: string, start: number, end: number, repeat: number, frameRate: number): void {
-        if (!sprite.anims.exists(animationKey)) {
+        if(!sprite.anims.exists(animationKey)) {
             sprite.scene.anims.create({
                 key: animationKey,
                 frames: sprite.scene.anims.generateFrameNumbers(animationKey, { start, end }),

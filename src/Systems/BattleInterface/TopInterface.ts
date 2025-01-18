@@ -74,8 +74,8 @@ export class TopInterface {
         isFlipped: boolean,
         isMinion: boolean
     ): void {
-        const background = this.scene.add.image(x, y, 'BarBackground').setOrigin(0, 0).setDisplaySize(305, 35).setFlipX(isFlipped);
-        const healthBar = this.scene.add.image(x + 1, y + 7, 'healthBarFill').setOrigin(0, 0).setDisplaySize(295, 20).setFlipX(isFlipped);
+        const background = this.scene.add.image(x, y, "BarBackground").setOrigin(0, 0).setDisplaySize(305, 35).setFlipX(isFlipped);
+        const healthBar = this.scene.add.image(x + 1, y + 7, "healthBarFill").setOrigin(0, 0).setDisplaySize(295, 20).setFlipX(isFlipped);
 
         const fontSize = isMinion ? "16px" : "30px";
         const nameYOffset = isMinion ? -15 : -30;
@@ -99,9 +99,9 @@ export class TopInterface {
         hasMagic: boolean,
         isFlipped: boolean
     ): void {
-        if (hasMagic) {
-            const background = this.scene.add.image(x, y, 'BarBackground').setOrigin(0, 0).setDisplaySize(305, 35).setFlipX(isFlipped);
-            const magicBar = this.scene.add.image(x + 10, y + 7, 'magicBarFill').setOrigin(0, 0).setDisplaySize(295, 20).setFlipX(isFlipped);
+        if(hasMagic) {
+            const background = this.scene.add.image(x, y, "BarBackground").setOrigin(0, 0).setDisplaySize(305, 35).setFlipX(isFlipped);
+            const magicBar = this.scene.add.image(x + 10, y + 7, "magicBarFill").setOrigin(0, 0).setDisplaySize(295, 20).setFlipX(isFlipped);
 
             const magicTextX = isFlipped ? x + 230 : x + 30;
             const magicText = this.scene.add.text(magicTextX, y + 9, `${currentMagic} / ${maxMagic}`, { font: "18px Deutsch", color: "#ffffff" });
@@ -119,7 +119,7 @@ export class TopInterface {
 
         const width = 295 * (currentValue / maxValue);
 
-        if (isFlipped) {
+        if(isFlipped) {
             const maskX = x + 295 - width;
             maskGraphics.fillRoundedRect(maskX, y, width, 20, 10);
         } else {

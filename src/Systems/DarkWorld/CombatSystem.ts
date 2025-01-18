@@ -158,7 +158,7 @@ export class CombatSystem {
     private getEnemyIDs(): string[] {
         return this.enemies.map(enemy => {
             const idComponent = enemy.components.get(ComponentID.ID) as IDComponent | undefined;
-            if (!idComponent) {
+            if(!idComponent) {
                 throw new Error("No IDComponent found for an enemy.");
             }
             return idComponent.id;

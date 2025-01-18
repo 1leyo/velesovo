@@ -24,7 +24,7 @@ export class ActionIcons {
 
 
     constructor(scene: Phaser.Scene, inventoryComponent: InventoryComponent, entityManager: EntityManager) {
-        if (!inventoryComponent) {
+        if(!inventoryComponent) {
             console.error("InventoryComponent is not provided to ActionIcons.");
             throw new Error("InventoryComponent is required.");
         }
@@ -65,7 +65,7 @@ export class ActionIcons {
                 this.actionIconsContainer
             );
 
-            if (index === this.selectedIconIndex) {
+            if(index === this.selectedIconIndex) {
                 this.actionIconTextsArray[index].setVisible(true);
             }
         });
@@ -87,7 +87,7 @@ export class ActionIcons {
         const iconKey = `icon${type}`;
         const icon = this.scene.add.image(x, y, iconKey).setInteractive();
 
-        if (isDisabled) {
+        if(isDisabled) {
             icon.setAlpha(0.5);
         }
 
@@ -119,8 +119,8 @@ export class ActionIcons {
      * Prevents duplicate event listeners by checking if they are already active.
      */
     public enableIconSwitching(): void {
-        if (!this.scene.input.keyboard) { return; }
-        if (this.iconSwitchingEventsBound) { return; }
+        if(!this.scene.input.keyboard) { return; }
+        if(this.iconSwitchingEventsBound) { return; }
 
         this.scene.input.keyboard.on("keydown-LEFT", () => this.switchIcon(-1), this);
         this.scene.input.keyboard.on("keydown-RIGHT", () => this.switchIcon(1), this);
@@ -134,8 +134,8 @@ export class ActionIcons {
      * Removes all associated event listeners.
      */
     public disableIconSwitching(): void {
-        if (!this.scene.input.keyboard) { return; }
-        if (!this.iconSwitchingEventsBound) { return; }
+        if(!this.scene.input.keyboard) { return; }
+        if(!this.iconSwitchingEventsBound) { return; }
 
         this.scene.input.keyboard.off("keydown-LEFT");
         this.scene.input.keyboard.off("keydown-RIGHT");
@@ -149,7 +149,7 @@ export class ActionIcons {
      * Makes the container visible and enables input.
      */
     public activateIcons(): void {
-        if (!this.actionIconsContainer) {
+        if(!this.actionIconsContainer) {
             console.error("actionIconsContainer is not initialized.");
             return;
         }
@@ -162,7 +162,7 @@ export class ActionIcons {
      * Hides the container and disables input.
      */
     public deactivateIcons(): void {
-        if (!this.actionIconsContainer) { return; }
+        if(!this.actionIconsContainer) { return; }
         this.disableIconSwitching();
         this.actionIconsContainer.setVisible(false);
     }
@@ -180,7 +180,7 @@ export class ActionIcons {
         switch (selectedIcon.texture.key) {
             case "iconPotion":
                 console.log("Potion icon selected. Opening inventory.");
-                if (!this.inventoryHelper) {
+                if(!this.inventoryHelper) {
                     this.initializeInventory(this.inventoryComponent);
                 }
                 this.deactivateIcons();
@@ -193,7 +193,7 @@ export class ActionIcons {
                     },
                     (potionKey) => {
                         const potionEffects = PotionEffects.EFFECTS[potionKey];
-                        if (potionEffects?.attackMultiplier) {
+                        if(potionEffects?.attackMultiplier) {
                             console.log("Selecte potion");
                             console.log(potionEffects.attackMultiplier);
                             this.attackManager.setDamageMultiplier(potionEffects.attackMultiplier);
@@ -210,7 +210,7 @@ export class ActionIcons {
                 console.log("Attack icon selected. (TODO)");
                 this.deactivateIcons();
 
-                if (!this.currentEnemyType || this.currentEnemyIDs.length === 0) {
+                if(!this.currentEnemyType || this.currentEnemyIDs.length === 0) {
                     console.error("currentEnemyType or currentEnemyIDs are not set.");
                     this.activateIcons(); // Возвращаемся к действиям
                     return;
@@ -239,10 +239,10 @@ export class ActionIcons {
     private switchIcon(direction: number): void {
         this.actionIconTextsArray[this.selectedIconIndex].setVisible(false);
         this.selectedIconIndex += direction;
-        if (this.selectedIconIndex < 0) {
+        if(this.selectedIconIndex < 0) {
             this.selectedIconIndex = this.actionIconsArray.length - 1;
         }
-        if (this.selectedIconIndex >= this.actionIconsArray.length) {
+        if(this.selectedIconIndex >= this.actionIconsArray.length) {
             this.selectedIconIndex = 0;
         }
 
@@ -274,7 +274,7 @@ export class ActionIcons {
      * @param inventoryComponent - The InventoryComponent to use for initialization.
      */
     public initializeInventory(inventoryComponent: InventoryComponent): void {
-        if (!inventoryComponent) {
+        if(!inventoryComponent) {
             throw new Error("InventoryComponent is required to initialize InventoryManager.");
         }
         this.inventoryHelper = new InventoryHelper(inventoryComponent);

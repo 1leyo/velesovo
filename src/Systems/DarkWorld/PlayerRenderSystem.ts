@@ -38,7 +38,7 @@ export class PlayerRenderSystem {
 
         // Получаем SpriteComponent
         const spriteComponent = this.playerEntity.components.get(ComponentID.SPRITE) as SpriteComponent | undefined;
-        if (!spriteComponent) {
+        if(!spriteComponent) {
             throw new Error("SpriteComponent could not be found.");
         }
 
@@ -47,11 +47,11 @@ export class PlayerRenderSystem {
         // Получаем PositionComponent
         const positionComponent = this.playerEntity.components
             .get(ComponentID.POSITION) as PositionComponent | undefined;
-        if (!positionComponent) {
+        if(!positionComponent) {
             throw new Error("PositionComponent could not be found.");
         }
 
-        if (sprite) {
+        if(sprite) {
             sprite.setVisible(false); // Скрыть спрайт светлого мира
         }
 

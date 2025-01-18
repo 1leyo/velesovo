@@ -41,11 +41,11 @@ export class BattleInterface {
             return typeComponent?.enemyType === "minion";
         });
 
-        if (bossID) {
+        if(bossID) {
             this.initialize(bossID, 1680, 50, "leshyAvatar", "boss");
         }
 
-        if (minionIDs.length > 0) {
+        if(minionIDs.length > 0) {
             this.initialize(null, 1680, 50, "umrunAvatar", "minion", minionIDs);
         }
     }
@@ -69,12 +69,12 @@ export class BattleInterface {
         type: "player" | "boss" | "minion",
         entityIDs?: string[]
     ): void {
-        if (type === "player") {
+        if(type === "player") {
             const nameComponent = this.entityManager.getComponent<NameComponent>(entityID!, ComponentID.NAME);
             const healthComponent = this.entityManager.getComponent<HealthComponent>(entityID!, ComponentID.HEALTH);
             const magicComponent = this.entityManager.getComponent<MagicComponent>(entityID!, ComponentID.MAGIC);
 
-            if (!nameComponent || !healthComponent || !magicComponent) {
+            if(!nameComponent || !healthComponent || !magicComponent) {
                 throw new Error(`Could not find the necessary components for player with ID: ${entityID}`);
             }
 
@@ -89,12 +89,12 @@ export class BattleInterface {
                 magicComponent.currentMagic || 0,
                 magicComponent.maxMagic || 0
             );
-        } else if (type === "boss") {
+        } else if(type === "boss") {
             const nameComponent = this.entityManager.getComponent<NameComponent>(entityID!, ComponentID.NAME);
             const healthComponent = this.entityManager.getComponent<HealthComponent>(entityID!, ComponentID.HEALTH);
             const magicComponent = this.entityManager.getComponent<MagicComponent>(entityID!, ComponentID.MAGIC);
 
-            if (!nameComponent || !healthComponent || !magicComponent) {
+            if(!nameComponent || !healthComponent || !magicComponent) {
                 throw new Error(`Could not find the necessary components for boss with ID: ${entityID}`);
             }
 
@@ -109,12 +109,12 @@ export class BattleInterface {
                 magicComponent.currentMagic || 0,
                 magicComponent.maxMagic || 0
             );
-        } else if (type === "minion" && entityIDs) {
+        } else if(type === "minion" && entityIDs) {
             const minions = entityIDs.map(id => {
                 const nameComponent = this.entityManager.getComponent<NameComponent>(id, ComponentID.NAME);
                 const healthComponent = this.entityManager.getComponent<HealthComponent>(id, ComponentID.HEALTH);
 
-                if (!nameComponent || !healthComponent) {
+                if(!nameComponent || !healthComponent) {
                     throw new Error(`Could not find the necessary components for player with ID: ${entityID}`);
                 }
                 return {
@@ -136,7 +136,7 @@ export class BattleInterface {
             .getEntitiesWithComponents([ComponentID.TYPE])
             .find(entity => this.entityManager.getComponent<string>(entity.id, ComponentID.TYPE) === "player");
 
-        if (!playerEntity) {
+        if(!playerEntity) {
             throw new Error("Player entity not found.");
         }
 

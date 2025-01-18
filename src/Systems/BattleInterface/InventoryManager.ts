@@ -270,7 +270,7 @@ export class InventoryManager {
                     inventoryHelper,
                     inventoryComponent,
                     (potionKey) => {
-                        if (onPotionUsed) {
+                        if(onPotionUsed) {
                             onPotionUsed(potionKey);
                         }
                     }
@@ -327,7 +327,7 @@ export class InventoryManager {
 
         this.closePotionInventory();
 
-        if (onPotionUsed) {
+        if(onPotionUsed) {
             onPotionUsed(potions[selectedIndex].key);
         }
     }

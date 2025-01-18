@@ -27,7 +27,7 @@ export class BattleAnimationSystem {
      */
     private getSprite(entityID: string): Phaser.GameObjects.Sprite {
         const spriteComponent = this.entityManager.getComponent<SpriteComponent>(entityID, ComponentID.SPRITE);
-        if (!spriteComponent) {
+        if(!spriteComponent) {
             throw new Error(`SpriteComponent not found for entity ID: ${entityID}`);
         }
         return spriteComponent.sprite;  // <-- теперь тут будет ТЁМНЫЙ спрайт
@@ -38,7 +38,7 @@ export class BattleAnimationSystem {
      */
     private getAnimationData(characterKey: string, actionType: string): { key: string; start: number; end: number } {
         const animationData = AnimationFrames[characterKey]?.[actionType];
-        if (!animationData) {
+        if(!animationData) {
             throw new Error(`Animation data not found for character "${characterKey}" and action "${actionType}".`);
         }
         return animationData;
@@ -49,7 +49,7 @@ export class BattleAnimationSystem {
             .getEntitiesWithComponents([ComponentID.TYPE]) // Получаем все сущности с компонентом TYPE
             .find(entity => this.entityManager.getComponent<string>(entity.id, ComponentID.TYPE) === "player"); // Проверяем тип сущности
 
-        if (!playerEntity) {
+        if(!playerEntity) {
             throw new Error("Player entity not found.");
         }
 
@@ -67,7 +67,7 @@ export class BattleAnimationSystem {
         const positionComponent = this.entityManager.getComponent<PositionComponent>(milaEntityID, ComponentID.POSITION);
         const attackPoint = this.calculateAttackPoint(milaEntityID, enemyID);
 
-        if (!positionComponent) {
+        if(!positionComponent) {
             throw new Error("Required components for attack animation were not found.");
         }
 
@@ -120,7 +120,7 @@ export class BattleAnimationSystem {
         const milaEntityID = this.getPlayerEntityID();
         const enemyTypeComponent = this.entityManager.getComponent<EnemyTypeComponent>(enemyID, ComponentID.ENEMY_TYPE);
 
-        if (!enemyTypeComponent) {
+        if(!enemyTypeComponent) {
             throw new Error("EnemyTypeComponent not found for entity ID: ${enemyID}");
         }
 
@@ -138,7 +138,7 @@ export class BattleAnimationSystem {
             case "minion":{
                 characterKey = "Umrun";
                 const spriteComponent = this.entityManager.getComponent<SpriteComponent>(enemyID, ComponentID.SPRITE);
-                if (!spriteComponent) {
+                if(!spriteComponent) {
                     throw new Error(`SpriteComponent not found for minion ID: ${enemyID}`);
                 }
                 idleKey = spriteComponent.sprite.texture.key; // Используем уникальный ключ текстуры
@@ -157,7 +157,7 @@ export class BattleAnimationSystem {
         const enemyPositionComponent = this.entityManager
             .getComponent<PositionComponent>(enemyID, ComponentID.POSITION);
 
-        if (!milaPositionComponent || !enemyPositionComponent) {
+        if(!milaPositionComponent || !enemyPositionComponent) {
             throw new Error("Required components for attack animation were not found.");
         }
 
@@ -244,7 +244,7 @@ export class BattleAnimationSystem {
         );
 
         const rootDuration = 1000;
-        sprite.scene.time.delayedCall(rootDuration, () => this.milaCastRoots())
+        sprite.scene.time.delayedCall(rootDuration, () => this.milaCastRoots());
     }
 
     public calculateAttackPoint(
@@ -252,7 +252,7 @@ export class BattleAnimationSystem {
         targetID: string
     ): { x: number; y: number } {
         const position = this.entityManager.getComponent<PositionComponent>(targetID, ComponentID.POSITION);
-        if (!position) {
+        if(!position) {
             throw new Error(`PositionComponent not found for enemy ID: ${targetID}`);
         }
 
@@ -267,14 +267,14 @@ export class BattleAnimationSystem {
 
     private getOffsetByEntityType(attackerID: string, targetID: string): { x: number; y: number } {
         const typeComponent = this.entityManager.getComponent<string>(attackerID, ComponentID.TYPE);
-        if (!typeComponent) {
+        if(!typeComponent) {
             throw new Error(`TypeComponent not found for entity ID: ${attackerID}`);
         }
 
-        if (typeComponent === "player") {
+        if(typeComponent === "player") {
             const enemyTypeComponent = this.entityManager.getComponent<EnemyTypeComponent>(targetID, ComponentID.ENEMY_TYPE);
 
-            if (!enemyTypeComponent) {
+            if(!enemyTypeComponent) {
                 throw new Error(`EnemyTypeComponent not found for entity ID: ${targetID}`);
             }
             const enemyType = enemyTypeComponent.enemyType;
@@ -289,9 +289,9 @@ export class BattleAnimationSystem {
             }
         }
 
-        if (typeComponent === "enemy") {
+        if(typeComponent === "enemy") {
             const enemyTypeComponent = this.entityManager.getComponent<EnemyTypeComponent>(attackerID, ComponentID.ENEMY_TYPE);
-            if (!enemyTypeComponent) {
+            if(!enemyTypeComponent) {
                 throw new Error(`EnemyTypeComponent not found for entity ID: ${attackerID}`);
             }
             const enemyType = enemyTypeComponent.enemyType;
@@ -313,16 +313,16 @@ export class BattleAnimationSystem {
         const targetSprite = this.entityManager.getComponent<SpriteComponent>(targetID, ComponentID.SPRITE)?.sprite;
         const attackerSprite = this.entityManager.getComponent<SpriteComponent>(attackerID, ComponentID.SPRITE)?.sprite;
 
-        if (!targetSprite || !attackerSprite) {
+        if(!targetSprite || !attackerSprite) {
             console.error(`Sprite not found for target ID: ${targetID} or attacker ID: ${attackerID}`);
             return;
         }
 
         // Сохраняем начальные слои, если их ещё нет в originalDepths
-        if (!this.originalDepths.has(targetID)) {
+        if(!this.originalDepths.has(targetID)) {
             this.originalDepths.set(targetID, targetSprite.depth ?? 0);
         }
-        if (!this.originalDepths.has(attackerID)) {
+        if(!this.originalDepths.has(attackerID)) {
             this.originalDepths.set(attackerID, attackerSprite.depth ?? 0);
         }
 
@@ -340,7 +340,7 @@ export class BattleAnimationSystem {
         const targetSprite = this.entityManager.getComponent<SpriteComponent>(targetID, ComponentID.SPRITE)?.sprite;
         const attackerSprite = this.entityManager.getComponent<SpriteComponent>(attackerID, ComponentID.SPRITE)?.sprite;
 
-        if (!targetSprite || !attackerSprite) {
+        if(!targetSprite || !attackerSprite) {
             console.error(`Sprite not found for target ID: ${targetID} or attacker ID: ${attackerID}`);
             return;
         }
@@ -348,14 +348,14 @@ export class BattleAnimationSystem {
         const initialTargetDepth = this.originalDepths.get(targetID);
         const initialAttackerDepth = this.originalDepths.get(attackerID);
 
-        if (initialTargetDepth !== undefined) {
+        if(initialTargetDepth !== undefined) {
             targetSprite.setDepth(initialTargetDepth);
             console.log(`Target ${targetID} restored to initial depth: ${initialTargetDepth}`);
         } else {
             console.warn(`No initial depth found for target ID: ${targetID}`);
         }
 
-        if (initialAttackerDepth !== undefined) {
+        if(initialAttackerDepth !== undefined) {
             attackerSprite.setDepth(initialAttackerDepth);
             console.log(`Attacker ${attackerID} restored to initial depth: ${initialAttackerDepth}`);
         } else {
