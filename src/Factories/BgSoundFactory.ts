@@ -22,11 +22,9 @@ export class BgSoundFactory implements Factory {
         this.makeBgSoundEntity();
     }
 
-    private makeBgSoundEntity(): string {
+    private makeBgSoundEntity(): void {
         const entityID = this.entityManager.addEntity();
 
         this.entityManager.addComponent(entityID, ComponentID.BG_SOUND, new BgSoundComponent(this.audioKey));
-
-        return entityID;
     }
 }
