@@ -1,11 +1,10 @@
 import { Component } from "./Component.ts";
-import Video = Phaser.GameObjects.Video;
 
 /**
- * Represents a component that encapsulates a Phaser video object.
+ * Represents a component that encapsulates a key for a video object.
  *
- * This component is used to associate a Phaser.Device.Video instance with an entity in the ECS framework.
- * It allows storing a video for a story item.
+ * This component is used to associate a video key with an entity in the ECS framework.
+ * It helps to store a video for a story item.
  */
 export class VideoComponent implements Component {
 
