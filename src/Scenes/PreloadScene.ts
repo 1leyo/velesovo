@@ -151,6 +151,7 @@ export class PreloadScene extends Phaser.Scene {
         this.load.image("quest_background", "quest_background.png");
         this.load.image("home_icon", "home_wt.png");
         this.load.image("actionPrompt", "actionPrompt.png");
+        this.load.image("keys_info", "keys_info.png");
     }
 
     private loadInventoryGUI(): void {
