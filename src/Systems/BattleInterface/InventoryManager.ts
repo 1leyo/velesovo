@@ -15,6 +15,9 @@ export class InventoryManager {
     private potionContainers: Phaser.GameObjects.Container[] = [];
     private potionListContainer: Phaser.GameObjects.Container | null = null;
 
+    private potions: Array<{ key: string; count: number }> = []; // Список всех напитков
+    private selectedIndex: number = 0; // Индекс выбранного напитка
+
     constructor(scene: Phaser.Scene) {
         this.scene = scene;
     }
@@ -36,24 +39,24 @@ export class InventoryManager {
     ): boolean {
         const x = 40;
         const y = 377;
-        if (onClose) {
+        if(onClose) {
             this.onCloseCallback = onClose;
         }
 
-        if (this.background) {
+        if(this.background) {
             this.background.setVisible(true);
         } else {
             this.background = this.scene.add.image(x, y, "inventoryBattleBackground").setOrigin(0, 0);
         }
 
-        if (this.frame) {
+        if(this.frame) {
             this.frame.setVisible(true);
         } else {
             this.frame = this.scene.add.image(x, y, "inventoryBattleFrame").setOrigin(0, 0);
         }
         actionIconsContainer.setVisible(false);
         const potions = this.filterPotions(inventoryHelper, inventoryComponent);
-        if (this.potionContainers.length > 0) {
+        if(this.potionContainers.length > 0) {
             this.potionContainers.forEach(container => container.setVisible(true));
         } else {
             this.potionContainers = this.displayPotions(x, y, inventoryHelper, potions);
@@ -73,9 +76,9 @@ export class InventoryManager {
     private syncWithInventory(potions: Array<{ key: string; count: number }>, inventoryHelper: InventoryHelper): void {
         potions.forEach(potion => {
             const currentCount = inventoryHelper.getCollectibleCountByKey(potion.key);
-            if (potion.count > currentCount) {
+            if(potion.count > currentCount) {
                 inventoryHelper.removeEntitiesOfType(potion.key, potion.count - currentCount);
-            } else if (potion.count < currentCount) {
+            } else if(potion.count < currentCount) {
                 inventoryHelper.removeEntitiesOfType(potion.key, currentCount - potion.count);
             }
             potion.count = inventoryHelper.getCollectibleCountByKey(potion.key);
@@ -87,18 +90,18 @@ export class InventoryManager {
      * Hides the background, frame, and potion containers. Executes the onClose callback if defined.
      */
     private closePotionInventory(): void {
-        if (this.background) { this.background.setVisible(false); }
-        if (this.frame) { this.frame.setVisible(false); }
+        if(this.background) { this.background.setVisible(false); }
+        if(this.frame) { this.frame.setVisible(false); }
         this.potionContainers.forEach(container => container.destroy());
         this.potionContainers.length = 0;
 
-        if (this.potionListContainer) {
+        if(this.potionListContainer) {
             this.potionListContainer.destroy();
             this.potionListContainer = null;
         }
 
         this.disableInventoryKeys();
-        if (this.onCloseCallback) {
+        if(this.onCloseCallback) {
             this.onCloseCallback();
             this.onCloseCallback = null;
         }
@@ -110,8 +113,8 @@ export class InventoryManager {
      * Enables key listeners for interacting with the inventory (e.g., closing with ESC).
      */
     private enableInventoryKeys(): void {
-        if (!this.scene.input.keyboard) { return; }
-        if (this.inventoryKeysBound) { return; }
+        if(!this.scene.input.keyboard) { return; }
+        if(this.inventoryKeysBound) { return; }
         this.scene.input.keyboard.on("keydown-ESC", () => this.closePotionInventory(), this);
 
         this.inventoryKeysBound = true;
@@ -121,8 +124,8 @@ export class InventoryManager {
      * Disables key listeners for the inventory, removing event bindings.
      */
     private disableInventoryKeys(): void {
-        if (!this.scene.input.keyboard) { return; }
-        if (!this.inventoryKeysBound) { return; }
+        if(!this.scene.input.keyboard) { return; }
+        if(!this.inventoryKeysBound) { return; }
 
         this.scene.input.keyboard.off("keydown-ESC");
         this.scene.input.keyboard.off("keydown-UP");
@@ -197,6 +200,21 @@ export class InventoryManager {
     }
 
     /**
+     * Возвращает ключ текущего выбранного напитка.
+     *
+     * @returns {string | null} Ключ напитка или null, если ничего не выбрано.
+     */
+    public getSelectedPotionKey(): string | null {
+        if(this.potions.length === 0 || this.selectedIndex < 0 || this.selectedIndex >= this.potions.length) {
+            console.warn("No potion selected or invalid index.");
+            return null;
+        }
+
+        const potion = this.potions[this.selectedIndex];
+        return potion ? potion.key : null;
+    }
+
+    /**
      * Enables switching between potion containers using the UP and DOWN keys.
      * Allows the player to select and use a potion with the ENTER key.
      *
@@ -211,50 +229,51 @@ export class InventoryManager {
         inventoryComponent: InventoryComponent,
         potions: Array<{ key: string; count: number }>
     ): void {
-        if (!this.scene.input.keyboard) {
+        if(!this.scene.input.keyboard) {
             throw new Error("Keyboard input is not available in this scene.");
         }
-        let selectedIndex = 0;
-        let enterCooldown = false;
 
-        const updateSelection: () => void = () =>  {
+        this.potions = potions; // Сохраняем список напитков
+        this.selectedIndex = 0; // Сбрасываем выбранный индекс
+
+        const updateSelection: () => void = () => {
             containers.forEach((container, index) => {
                 const background = container.list[0] as Phaser.GameObjects.Image;
-                background.setAlpha(index === selectedIndex ? 1 : 0.5);
+                background.setAlpha(index === this.selectedIndex ? 1 : 0.5);
             });
         };
+
         this.scene.input.keyboard.off("keydown-UP");
         this.scene.input.keyboard.off("keydown-DOWN");
         this.scene.input.keyboard.off("keydown-ENTER");
 
         this.scene.input.keyboard.on("keydown-UP", () => {
-            selectedIndex = (selectedIndex - 1 + containers.length) % containers.length;
+            this.selectedIndex = (this.selectedIndex - 1 + containers.length) % containers.length;
             updateSelection();
         });
 
         this.scene.input.keyboard.on("keydown-DOWN", () => {
-            selectedIndex = (selectedIndex + 1) % containers.length;
+            this.selectedIndex = (this.selectedIndex + 1) % containers.length;
             updateSelection();
         });
 
         this.scene.input.keyboard.on("keydown-ENTER", () => {
-            if (enterCooldown) { return; }
-            enterCooldown = true;
-
-            this.usePotion(
-                selectedIndex,
-                potions,
-                containers,
-                inventoryHelper,
-                inventoryComponent
-            );
-            this.scene.time.delayedCall(200, () => {
-                enterCooldown = false;
-            });
+            const selectedPotionKey = this.getSelectedPotionKey();
+            if(selectedPotionKey) {
+                console.log(`Selected potion key: ${selectedPotionKey}`);
+                this.usePotion(
+                    this.selectedIndex,
+                    potions,
+                    containers,
+                    inventoryHelper,
+                    inventoryComponent
+                );
+            }
         });
 
         updateSelection();
     }
+
 
     /**
      * Логика использования зелья.
@@ -266,7 +285,7 @@ export class InventoryManager {
         inventoryHelper: InventoryHelper,
         inventoryComponent: InventoryComponent
     ): void {
-        if (potions.length === 0 || selectedIndex < 0 || selectedIndex >= potions.length) {return;}
+        if(potions.length === 0 || selectedIndex < 0 || selectedIndex >= potions.length) {return;}
 
         const potion = potions[selectedIndex];
         potion.count -= 1;
@@ -275,12 +294,12 @@ export class InventoryManager {
         this.syncWithInventory(potions, inventoryHelper);
 
         // Удаляем зелье, если его количество стало 0
-        if (potion.count <= 0) {
+        if(potion.count <= 0) {
             potions.splice(selectedIndex, 1);
         }
 
         // Уничтожаем текущие контейнеры
-        if (this.potionListContainer) {
+        if(this.potionListContainer) {
             this.potionListContainer.destroy();
             this.potionListContainer = null;
         }
@@ -288,7 +307,7 @@ export class InventoryManager {
         containers.length = 0;
 
         // Если все напитки удалены, очищаем массив `this.potions`
-        if (potions.length === 0) {
+        if(potions.length === 0) {
             potions = [];
         }
 
@@ -311,7 +330,7 @@ export class InventoryManager {
         const y = 377; // Начальная координата Y
 
         // Уничтожаем старый общий контейнер
-        if (this.potionListContainer) {
+        if(this.potionListContainer) {
             this.potionListContainer.destroy();
             this.potionListContainer = null;
         }
@@ -353,7 +372,7 @@ export class InventoryManager {
         inventoryComponent: InventoryComponent
     ): Array<{ key: string, count: number }> {
 
-        if (!inventoryHelper) {
+        if(!inventoryHelper) {
             throw new Error("InventoryHelper is not initialized. Call initializeInventory first.");
         }
 
@@ -361,7 +380,7 @@ export class InventoryManager {
 
 
         // Если инвентарь пуст, сразу возвращаем пустой массив
-        if (inventoryComponent.inventory.size === 0) {
+        if(inventoryComponent.inventory.size === 0) {
             console.log("Inventory is empty. No potions to display.");
             return [];
         }
@@ -371,14 +390,14 @@ export class InventoryManager {
                 ComponentID.COLLECTIBLE_TYPE
             ) as CollectibleTypeComponent | undefined;
 
-            if (
+            if(
                 collectibleTypeComponent &&
                 collectibleTypeComponent.type === CollectibleType.POTION
             ) {
                 const spriteComponent = entity.components.get(
                     ComponentID.SPRITE
                 ) as SpriteComponent | undefined;
-                if (spriteComponent) {
+                if(spriteComponent) {
                     const key = spriteComponent.spriteKey;
                     potionsMap.set(key, (potionsMap.get(key) || 0) + 1);
                 }

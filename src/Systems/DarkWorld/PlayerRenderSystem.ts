@@ -11,9 +11,6 @@ export class PlayerRenderSystem {
     private entityManager: EntityManager;
     private scene: Phaser.Scene;
 
-    // Храним координаты и текстуру светлого мира
-    private lastBrightWorldCoordinates: { x: number; y: number };
-    private brightWorldSpriteKey: string;
 
     private playerEntity: Entity;
     //private playerSprite: Sprite;
@@ -22,8 +19,6 @@ export class PlayerRenderSystem {
         this.entityManager = entityManager;
         this.scene = scene;
 
-        this.lastBrightWorldCoordinates = { x: Constants.SPAWN_COORDINATES.X, y: Constants.SPAWN_COORDINATES.Y };
-        this.brightWorldSpriteKey = "default_bright_sprite"; // Значение по умолчанию
     }
 
     public create(): void {
@@ -41,9 +36,6 @@ export class PlayerRenderSystem {
     private renderPlayer(): void {
         this.playerEntity = this.findPlayerEntity();
 
-        // Лог всех компонентов игрока
-        console.log("All Components of Player Entity:", this.playerEntity.components);
-
         // Получаем SpriteComponent
         const spriteComponent = this.playerEntity.components.get(ComponentID.SPRITE) as SpriteComponent | undefined;
         if (!spriteComponent) {
@@ -51,7 +43,6 @@ export class PlayerRenderSystem {
         }
 
         const sprite = spriteComponent.sprite;
-        console.log("Sprite:", sprite);
 
         // Получаем PositionComponent
         const positionComponent = this.playerEntity.components
@@ -59,11 +50,6 @@ export class PlayerRenderSystem {
         if (!positionComponent) {
             throw new Error("PositionComponent could not be found.");
         }
-        console.log("PositionComponent:", positionComponent);
-
-        // Сохраняем координаты и фиксированный ключ для светлого мира
-        this.lastBrightWorldCoordinates = { x: positionComponent.x, y: positionComponent.y };
-        this.brightWorldSpriteKey = "mila_front"; // Ключ для светлого мира фиксирован
 
         if (sprite) {
             sprite.setVisible(false); // Скрыть спрайт светлого мира
@@ -89,35 +75,4 @@ export class PlayerRenderSystem {
 
     }
 
-    public renderPlayerInBrightWorld(): void {
-        const spriteComponent = this.playerEntity.components.get(ComponentID.SPRITE) as SpriteComponent | undefined;
-        if (!spriteComponent) {
-            throw new Error("SpriteComponent not found for player.");
-        }
-
-        // Убираем спрайт тёмного мира
-        if (spriteComponent.sprite) {
-            spriteComponent.sprite.setVisible(false);
-        }
-
-        // Восстанавливаем спрайт для светлого мира
-        const newSprite = this.scene.add.sprite(
-            this.lastBrightWorldCoordinates.x,
-            this.lastBrightWorldCoordinates.y,
-            this.brightWorldSpriteKey
-        );
-
-        // Устанавливаем параметры спрайта
-        newSprite.setDepth(1);
-        spriteComponent.sprite = newSprite;
-
-        // Обновляем PositionComponent для светлого мира
-        const positionComponent = this.playerEntity.components.get(ComponentID.POSITION) as PositionComponent | undefined;
-        if (!positionComponent) {
-            throw new Error("PositionComponent not found for player.");
-        }
-
-        positionComponent.x = this.lastBrightWorldCoordinates.x;
-        positionComponent.y = this.lastBrightWorldCoordinates.y;
-    }
 }
