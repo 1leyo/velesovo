@@ -24,6 +24,8 @@ export class PreloadScene extends Phaser.Scene {
         this.loadInventoryGUI();
         this.loadAnimations();
         this.loadButtonsJson();
+        this.loadCutScene();
+        this.loadStoryItems();
 
         this.load.on("complete", () => {
             this.makeAnimations();
@@ -77,6 +79,7 @@ export class PreloadScene extends Phaser.Scene {
         this.load.audio("snd_Dialogue", "fxSnd_dialogue.wav");
         this.load.audio("snd_Collectible", "fxSnd_collect.wav");
         this.load.audio("snd_Inventory", "fxSnd_inventory.wav");
+        this.load.audio("snd_Transition", "fxSnd_transition.wav");
     }
 
     private loadIsometricMap(): void {
@@ -180,7 +183,20 @@ export class PreloadScene extends Phaser.Scene {
     }
 
     private loadButtonsJson(): void {
-        this.load.json("buttons_levelMenu", "../src/JSON/buttons_levelMenu.json");
-        this.load.json("buttons_lightWorldScene", "../src/JSON/buttons_lightWorldScene.json");
+        this.load.setPath(FilePaths.BUTTON_JSON);
+        this.load.json("buttons_levelMenu", "buttons_levelMenu.json");
+        this.load.json("buttons_lightWorldScene", "buttons_lightWorldScene.json");
+    }
+
+    private loadCutScene(): void {
+        this.load.setPath(FilePaths.CUTSCENES);
+        this.load.video("cs_crystal", "cs_crystal.mp4");
+        this.load.video("cs_paperScroll", "cs_paperScroll.mp4");
+    }
+
+    private loadStoryItems(): void {
+        this.load.setPath(FilePaths.STORYITEMS);
+        this.load.image("crystal", "crystal.png");
+        this.load.image("paperScroll", "paperScroll.png");
     }
 }

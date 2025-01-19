@@ -41,5 +41,6 @@ export enum ComponentID {
     ID = "IDComponent",
     ACTION_KEY = "ActionKey",
     ACTION_PROMPT = "ActionPrompt ",
+    VIDEO = "Video",
     INSTRUCTION_CONTENT = "InstructionContent"
 }

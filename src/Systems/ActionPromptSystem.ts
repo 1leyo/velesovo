@@ -5,7 +5,7 @@ import { ActionPromptComponent } from "../Components/ActionPromptComponent.ts";
 import { GUIEvents } from "../Constants/GUIEvents.ts";
 
 /**
- * A system that manages the action prompts played in the scene.
+ * A system that manages the action prompts displayed in the scene.
  */
 export class ActionPromptSystem {
     private entityManager: EntityManager;

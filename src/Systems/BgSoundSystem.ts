@@ -11,7 +11,6 @@ export class BgSoundSystem {
     private scene: Phaser.Scene;
 
     private audioKey: string;
-    //private bgSound: Phaser.Sound.BaseSound;
 
     /**
      * Creates an instance of the `BgSoundSystem`.
@@ -32,7 +31,7 @@ export class BgSoundSystem {
         });
 
         this.scene.events.on(SoundEvents.BG_STOP, () => {
-            this.stopSound(this.audioKey);
+            this.stopSound();
         });
     }
 
@@ -42,7 +41,11 @@ export class BgSoundSystem {
      */
     private initializeBgSound(): void {
         const bgSoundEntity = this.entityManager.getEntitiesWithComponents([ComponentID.BG_SOUND])[0];
-        const bgSoundComponent = bgSoundEntity.getComponent<BgSoundComponent>(ComponentID.BG_SOUND);
+        const bgSoundComponent = bgSoundEntity.components.get(ComponentID.BG_SOUND) as BgSoundComponent | undefined;
+
+        if(!bgSoundComponent) {
+            throw new Error("BgSoundComponent not found.");
+        }
 
         this.audioKey = bgSoundComponent.audioKey;
     }
@@ -63,8 +66,8 @@ export class BgSoundSystem {
     /**
      * Stops the background music when the event is fired.
      */
-    private stopSound(audioKey: string): void {
-        const sound = this.scene.sound.get(audioKey);
+    private stopSound(): void {
+        const sound = this.scene.sound.get(this.audioKey);
         sound.stop();
         sound.destroy();
     }

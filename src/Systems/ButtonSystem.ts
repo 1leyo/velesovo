@@ -7,6 +7,7 @@ import { IDComponent } from "../Components/IDComponent.ts";
 import { ActionKeyComponent } from "../Components/ActionKeyComponent.ts";
 import { VisibilityComponent } from "../Components/VisibilityComponent.ts";
 import { SoundEvents } from "../Constants/SoundEvents.ts";
+import { ErrorMessage } from "../Constants/ErrorMessage.ts";
 
 /**
  * A system that creates a button with its functionality.
@@ -47,6 +48,12 @@ export class ButtonSystem {
             const guiTextComponent = entity.components.get(ComponentID.GUI_TEXT) as GUITextComponent;
             const visibilityComponent = entity.components.get(ComponentID.VISIBILITY) as VisibilityComponent;
 
+            if(!idComponent) { throw new Error("IDComponent not found."); }
+            if(!guiImageComponent) { throw new Error("GUIImageComponent not found."); }
+            if(!actionKeyComponent) { throw new Error("ActionKeyComponent not found."); }
+            if(!guiTextComponent) { throw new Error("GUITextComponent not found."); }
+            if(!visibilityComponent) { throw new Error("VisibilityComponent not found."); }
+
             this.emitEvents(idComponent, guiImageComponent, guiTextComponent, actionKeyComponent, visibilityComponent);
         }
     }
@@ -68,9 +75,8 @@ export class ButtonSystem {
         actionKeyComponent: ActionKeyComponent,
         visibilityComponent: VisibilityComponent
     ): void {
-        if(!this.scene.input.keyboard) {
-            throw new Error("Keyboard Input unavailable.");
-        }
+
+        if(!this.scene.input.keyboard) { throw new Error(ErrorMessage.KEYBOARD_INPUT_NOT_AVAILABLE); }
 
         this.scene.input.keyboard.on(`keydown-${actionKeyComponent.key}`, () => {
             let id;
@@ -106,6 +112,7 @@ export class ButtonSystem {
                 case "button_home":
                     this.scene.scene.start("MainMenuScene");
                     this.scene.events.emit(SoundEvents.CHANGE_SELECTION);
+                    this.scene.events.off(SoundEvents.CHANGE_SELECTION);
                     break;
                 case "button_pause":
                     this.scene.scene.pause();
