@@ -556,7 +556,7 @@ export class CombatSystem {
             return false;
         }
 
-        return healthComponent && healthComponent.currentHealth > 0;
+        return !!healthComponent && healthComponent.currentHealth > 0;
     }
 
     private hideEnemy(enemy: Entity): void {
