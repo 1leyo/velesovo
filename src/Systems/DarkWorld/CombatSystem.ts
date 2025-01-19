@@ -56,25 +56,26 @@ export class CombatSystem {
     public create(): void {
         console.log("Initializing combat system...");
 
-        // Получаем IDs врагов
         const enemyIDs = this.getEnemyIDs();
-
-        // Инициализируем кнопки действий
-        console.log("Initializing action icons...");
         this.actionIconsManager.initializeParticipantsIcons(enemyIDs);
 
         // Подписываемся на события
         this.scene.events.on(CombatEvents.ROUND_START, () => {
             console.log("New round started.");
-            // Делаем кнопки видимыми в начале раунда
             this.actionIconsManager.activateIcons();
         });
 
 
         this.scene.events.on(CombatEvents.PLAYER_ATTACKS, (data: PlayerAttackData) => {
-            //TODO hideActionIcons()
+            if (!this.combatRunning) {
+                console.log("false - Бой был остановлен");
+                return;
+            }
             this.executePlayerAttack(data);
-            console.log("player attacks");
+            if (this.gameOver) {
+                console.log("бой уже завершился");
+                return;
+            }
             this.scene.time.delayedCall(3750, () => {
                 this.battleInterface.update(this.player, this.enemies);
             }, [], this);
@@ -85,14 +86,19 @@ export class CombatSystem {
         });
 
         this.scene.events.on(CombatEvents.ENEMY_ATTACK_START, () => {
-            //this.setButtonState(false);
-            //TODO тож не знаю что скрыть кнопки или что
+            if (!this.combatRunning) {
+                console.log("false - Бой был остановлен");
+                return;
+            }
             this.makeEnemiesAttack();
-
             console.log("enemy starts to attack");
         });
 
         this.scene.events.on(CombatEvents.ENEMY_ATTACKS, (attackDamage: number) => {
+            if (!this.combatRunning || this.gameOver) {
+                console.log("Enemy attack ignored because combat is over.");
+                return;
+            }
             this.executeEnemyAttack(attackDamage);
             console.log("enemy attacks");
         });
@@ -125,35 +131,20 @@ export class CombatSystem {
         }
     }
 
-    /*
-    TODO:
-        - Trank Button implementieren (inkl. deaktivierung für die Runde, wenn benutzt)
-     */
-    /*
-        private initializePlayerEntity(): void {
-            const validEntities = this.entityManager.getEntitiesWithComponents([
-                ComponentID.INPUT,
-                ComponentID.POSITION,
-                ComponentID.SPRITE,
-                ComponentID.VELOCITY,
-                ComponentID.HEALTH
-            ]);
 
-            if(validEntities.length != 1) { throw new Error("There might be no player or more than one."); }
-
-            this.player = validEntities[0];
+    public getCombatOutcome(): "win" | "lose" | null {
+        // Если игрок не жив, то он проиграл
+        if (!this.playerAlive) {
+            return "lose";
         }
-
-        private initializeEnemyEntities(): void {
-            this.enemies = this.entityManager.getEntitiesWithComponents([
-                ComponentID.SPRITE,
-                ComponentID.HEALTH,
-                ComponentID.ID,
-                ComponentID.POSITION
-            ]);
+        // Если враги все мертвы, то победа
+        if (!this.enemiesAlive) {
+            return "win";
         }
+        // Если бой ещё идёт
+        return null;
+    }
 
-     */
 
     private getEnemyIDs(): string[] {
         return this.enemies.map(enemy => {
@@ -251,6 +242,12 @@ export class CombatSystem {
         console.log(this.enemies);
         let delay = 0;
 
+        // Прерываем атаку, если бой уже завершён
+        if (!this.combatRunning || this.gameOver) {
+            console.log("Combat is over. Enemies will not attack.");
+            return;
+        }
+
         this.enemies.forEach((enemy) => {
             const healthComponent = enemy.components.get(ComponentID.HEALTH) as HealthComponent | undefined;
             if(!healthComponent) {
@@ -271,8 +268,10 @@ export class CombatSystem {
                 const enemyID = idComponent.id;
 
                 this.scene.time.delayedCall(delay, () => {
+                    if (!this.combatRunning) return;
                     this.battleAnimationSystem.enemyMoveToAttack(enemyID);
                     this.scene.time.delayedCall(4000, () => {
+                        if (!this.combatRunning) return;
                         this.scene.events.emit(CombatEvents.ENEMY_ATTACKS, attackDamageComponent.attackDamage);
                         this.battleInterface.update(this.player, this.enemies);
                     });
@@ -284,7 +283,13 @@ export class CombatSystem {
 
         this.scene.time.delayedCall(delay, () => {
             this.evaluateCombatParameters();
-            this.scene.events.emit(CombatEvents.ROUND_OVER);
+            if (!this.gameOver) {
+                // Если бой не закончился, запускаем новый раунд
+                this.scene.events.emit(CombatEvents.ROUND_OVER);
+            } else {
+                // Если закончился, обрабатываем немедленно
+                this.handleGameOver();
+            }
         });
     }
 
@@ -323,6 +328,15 @@ export class CombatSystem {
             console.log(`Enemy ${data.attackedEnemyID} is dead. Triggering fade-out.`);
             this.fadeOutAndRemove(enemy);
         }
+
+        // Откладываем проверку состояния боя на середину анимации
+        this.scene.time.delayedCall(7000, () => {
+            // Проверяем, не завершился ли бой
+            this.evaluateCombatParameters();
+            if (this.gameOver) {
+                this.handleGameOver(); // Завершаем игру, если это необходимо
+            }
+        });
     }
 
     private executeEnemyAttack(attackDamage: number): void {
@@ -340,6 +354,12 @@ export class CombatSystem {
             console.log("Player is dead. Starting fade-out animation.");
             this.fadeOutPlayer();
         }
+
+        // Сразу проверяем, не закончился ли бой
+        this.evaluateCombatParameters();
+        if (this.gameOver) {
+            this.handleGameOver();
+        }
     }
 
     private evaluateCombatParameters(): void {
@@ -350,13 +370,13 @@ export class CombatSystem {
         if(!this.enemiesAlive) {
             this.gameOver = true;
             this.stopCombat();
-            console.log("Game is over!");
+            console.log("you win!");
         }
 
         if(!this.playerAlive) {
             this.gameOver = true;
             this.stopCombat();
-            console.log("Game is over!");
+            console.log("you lost!");
         }
         console.log("Done: Evaluating combat!");
 
@@ -381,11 +401,12 @@ export class CombatSystem {
 
     //TODO use this
     private handleGameOver(): void {
-        this.resetPlayerHealth();
+        // Определяем, кто победил
+        const outcome = this.getCombatOutcome(); // "win" | "lose" | null
+        console.log(outcome);
 
         // Give rewards to player if necessary.
         this.deleteEnemies();
-
         this.sendPlayerToLightWorld();
         this.scene.events.emit(CombatEvents.COMBAT_STOP);
     }
@@ -398,6 +419,7 @@ export class CombatSystem {
     }
 
     private sendPlayerToLightWorld(): void {
+        this.resetPlayerHealth();
         this.offsetPlayerPosition();
 
         this.scene.scene.stop();
@@ -442,6 +464,8 @@ export class CombatSystem {
 
         // Задержка перед началом анимации
         this.scene.time.delayedCall(4500, () => {
+            this.entityManager.removeEntity(enemy); // Удаляем врага из системы
+            this.battleInterface.update(this.player, this.enemies);
             // Анимация затухания
             this.scene.tweens.add({
                 targets: sprite,
@@ -449,7 +473,6 @@ export class CombatSystem {
                 duration: 1000, // Длительность анимации в миллисекундах
                 onComplete: () => {
                     sprite.destroy(); // Удаляем спрайт после завершения
-                    this.entityManager.removeEntity(enemy); // Удаляем врага из системы
                 },
             });
         });
@@ -463,16 +486,16 @@ export class CombatSystem {
 
         const sprite = spriteComponent.sprite;
 
-        // Анимация затухания
-        this.scene.tweens.add({
-            targets: sprite,
-            alpha: 0, // Прозрачность до 0
-            duration: 1000, // Длительность анимации в миллисекундах
-            onComplete: () => {
-                sprite.destroy(); // Удаляем спрайт после завершения
-                console.log("Player has been removed.");
-                this.handleGameOver(); // Вызываем метод обработки конца игры
-            },
+        this.scene.time.delayedCall(4500, () => {
+            this.scene.tweens.add({
+                targets: sprite,
+                alpha: 0, // Прозрачность до 0
+                duration: 500, // Длительность анимации в миллисекундах
+                onComplete: () => {
+                    sprite.destroy(); // Удаляем спрайт после завершения
+                    //this.handleGameOver(); // Вызываем метод обработки конца игры
+                },
+            });
         });
     }
 }

@@ -75,8 +75,8 @@ export class BattleAnimationSystem {
 
         //console.log("Mila Entity ID:", milaEntityID);
         //console.log("Enemy Entity ID:", enemyID);
-        console.log("Sprite:", sprite);
-        console.log("PositionComponent:", positionComponent);
+       // console.log("Sprite:", sprite);
+        //console.log("PositionComponent:", positionComponent);
 
         this.battleAnimationManager.moveToAttackPoint(
             sprite,
@@ -178,10 +178,10 @@ export class BattleAnimationSystem {
 
         sprite.scene.time.delayedCall(3000, () => {
 
-            console.log("Mila pre-defense");
+           // console.log("Mila pre-defense");
             // Анимация защиты для Милы
             sprite.scene.time.delayedCall(200, () => {
-                console.log("Mila defense");
+                //console.log("Mila defense");
                 this.milaProtection();
             });
 
@@ -192,10 +192,10 @@ export class BattleAnimationSystem {
                 this.getAnimationData(characterKey, "attack"),
                 20
             );
-            console.log("atack");
+            //console.log("atack");
 
             sprite.scene.time.delayedCall(2000, () => {
-                console.log("go back");
+                //console.log("go back");
                 // Возвращение врага на исходную позицию
                 this.battleAnimationManager.returnToStartPoint(
                     sprite,
@@ -207,7 +207,7 @@ export class BattleAnimationSystem {
                 );
             });
             sprite.scene.time.delayedCall(4000, () => {
-                console.log("i sleep");
+                //console.log("i sleep");
                 this.resetTargetAndAttackerLayers(enemyID, milaEntityID);
             });
         });
@@ -332,8 +332,8 @@ export class BattleAnimationSystem {
         const newTargetDepth = Math.max(attackerDepth - 1, 0);
         targetSprite.setDepth(newTargetDepth);
 
-        console.log(`Target ${targetID} moved to depth: ${newTargetDepth}`);
-        console.log(`Attacker ${attackerID} remains at depth: ${attackerDepth}`);
+        //console.log(`Target ${targetID} moved to depth: ${newTargetDepth}`);
+        //console.log(`Attacker ${attackerID} remains at depth: ${attackerDepth}`);
     }
 
     public resetTargetAndAttackerLayers(attackerID: string, targetID: string): void {
@@ -341,7 +341,7 @@ export class BattleAnimationSystem {
         const attackerSprite = this.entityManager.getComponent<SpriteComponent>(attackerID, ComponentID.SPRITE)?.sprite;
 
         if(!targetSprite || !attackerSprite) {
-            console.error(`Sprite not found for target ID: ${targetID} or attacker ID: ${attackerID}`);
+            //console.error(`Sprite not found for target ID: ${targetID} or attacker ID: ${attackerID}`);
             return;
         }
 
@@ -350,16 +350,16 @@ export class BattleAnimationSystem {
 
         if(initialTargetDepth !== undefined) {
             targetSprite.setDepth(initialTargetDepth);
-            console.log(`Target ${targetID} restored to initial depth: ${initialTargetDepth}`);
+            //console.log(`Target ${targetID} restored to initial depth: ${initialTargetDepth}`);
         } else {
-            console.warn(`No initial depth found for target ID: ${targetID}`);
+            //console.warn(`No initial depth found for target ID: ${targetID}`);
         }
 
         if(initialAttackerDepth !== undefined) {
             attackerSprite.setDepth(initialAttackerDepth);
-            console.log(`Attacker ${attackerID} restored to initial depth: ${initialAttackerDepth}`);
+            //console.log(`Attacker ${attackerID} restored to initial depth: ${initialAttackerDepth}`);
         } else {
-            console.warn(`No initial depth found for attacker ID: ${attackerID}`);
+            //console.warn(`No initial depth found for attacker ID: ${attackerID}`);
         }
     }
 }
