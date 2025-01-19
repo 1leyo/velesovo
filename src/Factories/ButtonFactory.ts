@@ -61,7 +61,7 @@ export class ButtonFactory implements Factory {
         infoText: Phaser.GameObjects.Text,
         key: string,
         isVisible: boolean
-    ): string {
+    ): void {
         const buttonID = this.entityManager.addEntity();
 
         const idComponent = new IDComponent(name);
@@ -80,8 +80,6 @@ export class ButtonFactory implements Factory {
 
         const tempEntity = this.entityManager.getEntity(buttonID);
         if(!tempEntity) { throw new Error("Error when creating button Entity."); }
-
-        return buttonID;
     }
 
     /**
