@@ -63,7 +63,7 @@
       ],
       "reward": [
         {
-          "itemKey": "collectible_potion_health",
+          "itemKey": "collectible_potion_health_strong",
           "amount": 1
         }
       ]
