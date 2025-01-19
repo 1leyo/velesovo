@@ -53,6 +53,9 @@ export class MenuSystem {
     private setBackground(): void {
         const backgroundEntity = this.entityManager.getEntitiesWithComponent(ComponentID.BGIMAGE)[0];
         const backgroundComponent = backgroundEntity.components.get(ComponentID.BGIMAGE) as BgImageComponent;
+
+        if(!backgroundComponent) { throw new Error("BgImageComponent not found."); }
+
         this.scene.add.image(this.scene.scale.width / 2, this.scene.scale.height / 2, backgroundComponent.imageKey);
     }
 
@@ -93,9 +96,7 @@ export class MenuSystem {
 
         iconEntities.forEach(entity => {
             const iconComponent = this.entityManager.getComponent<IconComponent>(entity.id, ComponentID.ICON);
-            if(!iconComponent) {
-                throw new Error("IconComponent not found.");
-            }
+            if(!iconComponent) { throw new Error("IconComponent not found."); }
 
             const positionComponent = this.entityManager.getComponent<PositionComponent>(
                 entity.id,
