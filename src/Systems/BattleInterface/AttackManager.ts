@@ -8,6 +8,7 @@ import {EntityManager} from "../../Entity/EntityManager.ts";
 import { PlayerAttackData } from "../../Data/PlayerAttackData.ts";
 import { CombatEvents } from "../../Constants/CombatEvents.ts";
 import {Combat} from "../../Constants/Combat.ts";
+import {CombatSystem} from "../DarkWorld/CombatSystem.ts";
 
 export class AttackManager {
     private scene: Phaser.Scene;
@@ -19,11 +20,15 @@ export class AttackManager {
     private onCloseCallback: (() => void) | null = null; // Callback for closing the inventory
     private enemyIDs: string[] = []; // Stores enemy IDs corresponding to icons
 
+
+    private combatSystem: CombatSystem;
+
     private damageMultiplier: number = 1;
 
-    constructor(scene: Phaser.Scene, entityManager: EntityManager) {
+    constructor(scene: Phaser.Scene, entityManager: EntityManager, combatSystem: CombatSystem) {
         this.scene = scene;
         this.battleAnimationSystem = new BattleAnimationSystem(entityManager);
+        this.combatSystem = combatSystem; // Сохраняем ссылку на CombatSystem
     }
 
 
@@ -184,6 +189,27 @@ export class AttackManager {
 
         }
 
+        // Проверяем, жив ли враг через CombatSystem
+        if (!this.combatSystem.isEnemyAlive(enemyID)) {
+            const warningText = this.scene.add.text(
+                360,
+                300,
+                "Dieses Ziel ist nicht mehr verfügbar.",
+                {
+                    font: "24px Gurmukhi",
+                    color: "#ffffff",
+                    align: "center",
+                }
+            ).setOrigin(0.5);
+
+            // Убираем текст через 2 секунды
+            this.scene.time.delayedCall(2000, () => {
+                warningText.destroy();
+            });
+
+            return;
+        }
+
         switch (selectedIcon.texture.key) {
             case "attackIcon1_boss":
                 console.log(`Attacking boss with ID: ${enemyID}`);
@@ -217,6 +243,22 @@ export class AttackManager {
     private resetDamageMultiplier(): void {
         this.damageMultiplier = 1;
         console.log("Damage multiplier reset to 1.");
+    }
+
+    public updateIconsState(): void {
+        this.attackIcons.forEach((icon, index) => {
+            const enemyID = this.enemyIDs[index];
+
+            if (!this.combatSystem.isEnemyAlive(enemyID)) {
+                console.log(`Enemy with ID ${enemyID} is hidden or dead.`);
+                icon.setAlpha(0.5);
+                icon.setInteractive(false); // Отключаем возможность выбора
+            } else {
+                console.log(`Enemy with ID ${enemyID} is alive.`);
+                icon.setAlpha(1);
+                icon.setInteractive(true); // Включаем возможность выбора
+            }
+        });
     }
 
 }

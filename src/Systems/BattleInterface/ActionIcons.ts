@@ -6,13 +6,14 @@ import {AttackManager} from "./AttackManager.ts";
 import {EntityManager} from "../../Entity/EntityManager.ts";
 import {InventoryManager} from "./InventoryManager.ts";
 import {PotionEffects} from "../../Constants/PotionEffects.ts";
+import {CombatSystem} from "../DarkWorld/CombatSystem.ts";
 
 export class ActionIcons {
     private scene: Phaser.Scene;
     private inventoryManager: InventoryManager;
     private inventoryComponent: InventoryComponent;
     private inventoryHelper: InventoryHelper | null = null;
-    private attackManager: AttackManager;
+    public attackManager: AttackManager;
     private selectedIconIndex: number = 0;
     private actionIconsArray: Phaser.GameObjects.Image[] = [];
     private actionIconTextsArray: Phaser.GameObjects.Text[] = [];
@@ -22,9 +23,11 @@ export class ActionIcons {
     private currentEnemyIDs: string[] = [];
     private potionUsed: boolean = false;
 
+    private combatSystem: CombatSystem;
 
 
-    constructor(scene: Phaser.Scene, inventoryComponent: InventoryComponent, entityManager: EntityManager) {
+
+    constructor(scene: Phaser.Scene, inventoryComponent: InventoryComponent, entityManager: EntityManager, combatSystem: CombatSystem) {
         if(!inventoryComponent) {
             console.error("InventoryComponent is not provided to ActionIcons.");
             throw new Error("InventoryComponent is required.");
@@ -33,7 +36,7 @@ export class ActionIcons {
         this.inventoryComponent = inventoryComponent;
         this.inventoryManager = new InventoryManager(scene);
         this.inventoryHelper = new InventoryHelper(inventoryComponent);
-        this.attackManager = new AttackManager(scene, entityManager);
+        this.attackManager = new AttackManager(scene, entityManager, combatSystem);
     }
 
     public setBattleParams(enemyType: "boss" | "minion", enemyIDs: string[]): void {
@@ -224,9 +227,28 @@ export class ActionIcons {
                 );
                 break;
 
-            case "iconMagic":
+            case "iconMagic":{
                 console.log("Magic icon selected.");
+
+                // Добавление текста на немецком
+                const magicText = this.scene.add.text(
+                    360,
+                    300,
+                    "Magie ist derzeit nicht verfügbar.", // Текст на немецком
+                    {
+                        font: "24px Gurmukhi",
+                        color: "#ffffff",
+                        align: "center",
+                    }
+                ).setOrigin(0.5); // Центрируем текст относительно его позиции
+
+                // Удаление текста через 2 секунды
+                this.scene.time.delayedCall(2000, () => {
+                    magicText.destroy(); // Удаляем текст
+                });
+
                 break;
+            }
 
             case "iconAttack":
                 console.log("Attack icon selected. (TODO)");

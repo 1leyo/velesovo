@@ -4,13 +4,16 @@ import {MagicComponent} from "../Components/MagicComponent.ts";
 import {ComponentID} from "../Constants/ComponentID.ts";
 import {InventoryComponent} from "../Components/InventoryComponent.ts";
 import {EnemyTypeComponent} from "../Components/EnemyTypeComponent.ts";
+import {CombatSystem} from "./DarkWorld/CombatSystem.ts";
 
 export class ActionIconsManager {
     public actionIcons: ActionIcons;
     private entityManager: EntityManager;
     private inventoryComponent: InventoryComponent | undefined;
 
-    constructor(scene: Phaser.Scene, entityManager: EntityManager) {
+    private combatSystem: CombatSystem;
+
+    constructor(scene: Phaser.Scene, entityManager: EntityManager, combatSystem: CombatSystem) {
         this.entityManager = entityManager;
         const playerEntityID = this.getPlayerEntity();
         const inventoryComponent = this.entityManager
@@ -28,7 +31,7 @@ export class ActionIconsManager {
         }
 
         this.inventoryComponent = inventoryComponent;
-        this.actionIcons = new ActionIcons(scene, this.inventoryComponent, this.entityManager);
+        this.actionIcons = new ActionIcons(scene, this.inventoryComponent, this.entityManager, combatSystem);
     }
 
 

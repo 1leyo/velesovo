@@ -39,6 +39,11 @@ export class DarkWorldScene extends Phaser.Scene {
     }
 
     public create(): void {
+
+        if(this.input.mouse) {
+            this.input.mouse.enabled = false;
+        }
+
         this.add.image(960, 540, "InterfaceBattle").setOrigin(0.5, 0.5).setDisplaySize(1920, 1080);
         const player = this.initializePlayerEntity();
 

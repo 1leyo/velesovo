@@ -47,4 +47,5 @@ export enum ComponentID {
     NAME = "Name",
     ENEMY_TYPE = "enemyType",
     MAGIC = "Magic",
+    STATUS = "Status",
 }

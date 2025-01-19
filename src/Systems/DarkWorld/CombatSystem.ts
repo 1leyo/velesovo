@@ -14,6 +14,7 @@ import Text = Phaser.GameObjects.Text;
 import { BattleAnimationSystem } from "../BattleAnimationSystem.ts";
 import {BattleInterface} from "../BattleInterface.ts";
 import {ActionIconsManager} from "../ActionIconsManager.ts";
+import {StatusComponent} from "../../Components/StatusComponent.ts";
 
 export class CombatSystem {
     private entityManager: EntityManager;
@@ -49,7 +50,7 @@ export class CombatSystem {
         this.battleAnimationSystem = new BattleAnimationSystem(entityManager);
         this.battleInterface = new BattleInterface(this.scene, this.entityManager);
         this.battleInterface.initializeParticipantsInterface(enemyIDs);
-        this.actionIconsManager = new ActionIconsManager(this.scene, this.entityManager);
+        this.actionIconsManager = new ActionIconsManager(this.scene, this.entityManager, this);
         //this.selectedEnemy = "1";
     }
 
@@ -466,13 +467,19 @@ export class CombatSystem {
         this.scene.time.delayedCall(4500, () => {
             this.entityManager.removeEntity(enemy); // Удаляем врага из системы
             this.battleInterface.update(this.player, this.enemies);
+
+
+
+            this.actionIconsManager.actionIcons.attackManager.updateIconsState();
+
+
             // Анимация затухания
             this.scene.tweens.add({
                 targets: sprite,
                 alpha: 0, // Прозрачность до 0
                 duration: 1000, // Длительность анимации в миллисекундах
                 onComplete: () => {
-                    sprite.destroy(); // Удаляем спрайт после завершения
+                    this.hideEnemy(enemy); // Скрываем врага;
                 },
             });
         });
@@ -497,5 +504,51 @@ export class CombatSystem {
                 },
             });
         });
+    }
+
+
+    public isEnemyAlive(enemyID: string): boolean {
+        const enemy = this.enemies.find((e) => {
+            const idComponent = e.components.get(ComponentID.ID) as IDComponent;
+            return idComponent && idComponent.id === enemyID;
+        });
+
+        if (!enemy) {
+            console.warn(`Enemy with ID ${enemyID} not found.`);
+            return false;
+        }
+
+        const healthComponent = enemy.components.get(ComponentID.HEALTH) as HealthComponent | undefined;
+        const statusComponent = enemy.components.get(ComponentID.STATUS) as StatusComponent | undefined;
+
+        if (statusComponent?.isHidden) {
+            console.log(`Enemy with ID ${enemyID} is hidden.`);
+            return false;
+        }
+
+        return healthComponent && healthComponent.currentHealth > 0;
+    }
+
+    private hideEnemy(enemy: Entity): void {
+        const spriteComponent = enemy.components.get(ComponentID.SPRITE) as SpriteComponent | undefined;
+        if (!spriteComponent) {
+            throw new Error("No SpriteComponent found.");
+        }
+
+        const healthComponent = enemy.components.get(ComponentID.HEALTH) as HealthComponent | undefined;
+        if (healthComponent) {
+            healthComponent.currentHealth = 0; // Устанавливаем здоровье в 0
+        }
+
+        const statusComponent = enemy.components.get(ComponentID.STATUS) as StatusComponent | undefined;
+        if (statusComponent) {
+            statusComponent.isHidden = true; // Отмечаем врага как скрытого
+        }
+
+        const sprite = spriteComponent.sprite;
+
+        // Прозрачность и отключение взаимодействия
+        sprite.setAlpha(0);
+        sprite.disableInteractive();
     }
 }
