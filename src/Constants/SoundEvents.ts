@@ -10,7 +10,6 @@ export enum SoundEvents {
     DIALOGUE = "dialogue",
     BG_PLAY = "bgPlay",
     BG_STOP = "bgStop",
-    BG_FADE = "bgFade",
     TRANSITION = "transition",
     INVENTORY = "inventory"
 }
