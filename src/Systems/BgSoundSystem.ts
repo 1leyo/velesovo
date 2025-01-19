@@ -86,7 +86,7 @@ export class BgSoundSystem {
             volume: 0,
             duration: 1000,
             onComplete: () => {
-                sound.stop();
+                this.stopSound();
             }
         });
     }
