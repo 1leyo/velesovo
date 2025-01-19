@@ -232,6 +232,10 @@ export class AttackManager {
         console.log(this.damageMultiplier);
         const attackData = new PlayerAttackData(baseDamage, enemyID, this.damageMultiplier);
         this.scene.events.emit(CombatEvents.PLAYER_ATTACKS, attackData);
+
+        // Эмитируем событие ATTACK_SELECTED с enemyID
+        this.scene.events.emit(CombatEvents.ATTACK_SELECTED, enemyID);
+
         this.resetDamageMultiplier();
         this.deactivateIcons();
     }

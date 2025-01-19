@@ -16,6 +16,7 @@ import {BattleInterface} from "../BattleInterface.ts";
 import {ActionIconsManager} from "../ActionIconsManager.ts";
 import {StatusComponent} from "../../Components/StatusComponent.ts";
 
+
 export class CombatSystem {
     private entityManager: EntityManager;
     private scene: Phaser.Scene;
@@ -30,6 +31,7 @@ export class CombatSystem {
 
     private reactionKeyVisible: boolean;
     private reactionKeyHit: boolean;
+
     private battleAnimationSystem: BattleAnimationSystem;
     private battleInterface: BattleInterface;
     private actionIconsManager: ActionIconsManager;
@@ -45,13 +47,15 @@ export class CombatSystem {
         this.combatRunning = true;
         this.gameOver = !this.playerAlive && !this.enemiesAlive;
 
+        this.reactionKeyVisible = false;
+        this.reactionKeyHit = false;
+
         this.player = player;
         this.enemies = enemies;
         this.battleAnimationSystem = new BattleAnimationSystem(entityManager);
         this.battleInterface = new BattleInterface(this.scene, this.entityManager);
         this.battleInterface.initializeParticipantsInterface(enemyIDs);
         this.actionIconsManager = new ActionIconsManager(this.scene, this.entityManager, this);
-        //this.selectedEnemy = "1";
     }
 
     public create(): void {
@@ -64,6 +68,13 @@ export class CombatSystem {
         this.scene.events.on(CombatEvents.ROUND_START, () => {
             console.log("New round started.");
             this.actionIconsManager.activateIcons();
+        });
+
+
+        // Обработка события ATTACK_SELECTED
+        this.scene.events.on(CombatEvents.ATTACK_SELECTED, (enemyID: string) => {
+            this.selectedEnemy = enemyID;
+            this.scene.events.emit(CombatEvents.TRIGGER_REACTION_KEY);
         });
 
 
@@ -117,18 +128,120 @@ export class CombatSystem {
         });
 
 
-        // this.scene.events.on(CombatEvents.TRIGGER_REACTION_KEY, () => {
-        //     this.onTriggerReactionKey();
-        // });
-        //
-        // this.scene.events.on(CombatEvents.REACTION_KEY_DONE, (multiplier: number) => {
-        //     this.onReactionKeyDone(multiplier);
-        // });
+        // === Эти два события как раз и нужны для «реакционной» клавиши ===
+        // Когда срабатывает TRIGGER_REACTION_KEY → показываем кнопку/текст «E»
+        this.scene.events.on(CombatEvents.TRIGGER_REACTION_KEY, () => {
+            this.onTriggerReactionKey();
+        });
+        // Когда ожидание «реакции» заканчивается → множитель передаётся сюда
+        this.scene.events.on(CombatEvents.REACTION_KEY_DONE, (multiplier: number) => {
+            this.onReactionKeyDone(multiplier);
+        });
     }
 
     public update(): void {
         if(this.reactionKeyVisible) {
             this.handleReactionInput();
+        }
+    }
+
+
+
+// ============ ЛОГИКА «РЕАКЦИОННОЙ» КЛАВИШИ ============
+
+    /**
+     * Вызывается при событии CombatEvents.TRIGGER_REACTION_KEY.
+     * Создаёт на экране большой текст «E», отсчитывает ~1 сек.
+     * После чего проверяет, нажата ли клавиша (reactionKeyHit).
+     */
+    private onTriggerReactionKey(): void {
+        let multiplierValue = 1;
+        const text = this.showReactionKey();
+
+        // Через 1 секунду проверяем, успел ли игрок нажать E
+        this.scene.time.delayedCall(1000, () => {
+            if (this.reactionKeyHit) {
+                multiplierValue = Combat.DAMAGE_MULTIPLIER;
+                console.log("Множитель урона применён!");
+            }
+
+            // Говорим системе боя, что «реакция завершена» и передаём коэффициент
+            this.scene.events.emit(CombatEvents.REACTION_KEY_DONE, multiplierValue);
+            this.hideReactionKey(text);
+        });
+    }
+
+
+    /**
+     * Скрываем «кнопку E» после окончания «окна» реакции.
+     */
+    private hideReactionKey(text: Text): void {
+        text.destroy();
+
+        this.reactionKeyHit = false;
+        this.reactionKeyVisible = false;
+    }
+
+    /**
+     * Показываем «кнопку» (просто текст «E») в центре экрана.
+     */
+    private showReactionKey(): Text {
+        const letter = "E";
+
+        const textStyle = {
+            font: "48px Arial",
+            fill: "#ff0000",
+            stroke: "#ffffff",
+            strokeThickness: 6,
+        };
+
+        const x = this.scene.cameras.main.width / 2;
+        const y = this.scene.cameras.main.height / 2;
+
+        this.reactionKeyVisible = true;
+        return this.scene.add.text(x, y, letter, textStyle).setOrigin(0.5);
+    }
+
+    private onReactionKeyDone(multiplier: number): void {
+        if (!this.selectedEnemy) {
+            console.error("No enemy selected for the attack.");
+            return;
+        }
+
+        const attackDamageComponent = this.player.getComponent<AttackDamageComponent>(ComponentID.ATTACK_DAMAGE);
+        if (!attackDamageComponent) {
+            console.error("No AttackDamageComponent found for the player.");
+            return;
+        }
+
+        const baseDamage = attackDamageComponent.attackDamage;
+        const totalDamage = baseDamage * multiplier;
+
+        const attackData = new PlayerAttackData(
+            totalDamage,
+            this.selectedEnemy,
+            multiplier
+        );
+        this.scene.events.emit(CombatEvents.PLAYER_ATTACKS, attackData);
+    }
+
+    /**
+     * Каждый кадр проверяем: нажата ли клавиша E?
+     * Если нажата — reactionKeyHit = true
+     */
+    private handleReactionInput(): void {
+        const inputComponent = this.player.getComponent<InputComponent>(ComponentID.INPUT);
+        const eKey = inputComponent.keys["E"];
+
+        // Убеждаемся, что Phaser умеет слушать эту клавишу
+        if (this.scene.input.keyboard) {
+            this.scene.input.keyboard.addKey(eKey);
+        }
+
+        // JustDown проверяет, произошла ли «одноразовая» активация
+        if (Phaser.Input.Keyboard.JustDown(eKey)) {
+            console.log("Нажата клавиша E!");
+            this.reactionKeyHit = true;
         }
     }
 
@@ -191,54 +304,6 @@ export class CombatSystem {
     }
 
 
-    private onTriggerReactionKey(): void {
-        let multiplierValue = 1;
-        const text = this.showReactionKey();
-
-        this.scene.time.delayedCall(1000, () => {
-            if(this.reactionKeyHit) {
-                multiplierValue = Combat.DAMAGE_MULTIPLIER;
-                console.log("Multiplier lol!");
-            }
-
-            this.scene.events.emit(CombatEvents.REACTION_KEY_DONE, multiplierValue);
-            this.hideReactionKey(text);
-        });
-    }
-
-    private hideReactionKey(text: Text): void {
-        text.destroy();
-
-        this.reactionKeyHit = false;
-        this.reactionKeyVisible = false;
-    }
-
-    private showReactionKey(): Text {
-        const letter = "E";
-
-        const textStyle = {
-            font: "48px Arial",
-            fill: "#770000",
-            stroke: "#ffffff",
-            strokeThickness: 6,
-        };
-
-        const x = this.scene.cameras.main.width / 2;
-        const y = this.scene.cameras.main.height / 2;
-
-        this.reactionKeyVisible = true;
-        return this.scene.add.text(x, y, letter, textStyle).setOrigin(0.5);
-    }
-
-    private onReactionKeyDone(multiplier: number): void {
-        const attackDamageComponent = this.player.getComponent<AttackDamageComponent>(ComponentID.ATTACK_DAMAGE);
-        const id = this.getEntityIDbyAttackNumber(this.selectedEnemy);
-
-        const attackData = new PlayerAttackData(attackDamageComponent.attackDamage, id, multiplier);
-        this.scene.events.emit(CombatEvents.PLAYER_ATTACKS, attackData);
-    }
-
-
     private makeEnemiesAttack(): void {
         console.log(this.enemies);
         let delay = 0;
@@ -292,20 +357,6 @@ export class CombatSystem {
                 this.handleGameOver();
             }
         });
-    }
-
-
-    private getEntityIDbyAttackNumber(enemySelected: string): string {
-        for(const enemy of this.enemies) {
-            const idComponent = enemy.components.get(ComponentID.ID) as IDComponent | undefined;
-            if(!idComponent) { throw new Error("No IDComponent found."); }
-
-            if(idComponent.id === enemySelected) {
-                return enemy.id;
-            }
-        }
-
-        throw new Error("No Enemy found or selected!");
     }
 
     private executePlayerAttack(data: PlayerAttackData): void {
@@ -470,20 +521,7 @@ export class CombatSystem {
         });
     }
 
-    private handleReactionInput(): void {
-        //TODO mb remove this
-        const inputComponent = this.player.getComponent<InputComponent>(ComponentID.INPUT);
-        const eKey = inputComponent.keys["E"];
 
-        if(this.scene.input.keyboard) {
-            this.scene.input.keyboard.addKey(eKey);
-        }
-
-        if(!Phaser.Input.Keyboard.JustDown(eKey)) { return; }
-
-        console.log("Key hit!");
-        this.reactionKeyHit = true;
-    }
 
     private fadeOutAndRemove(enemy: Entity): void {
         const spriteComponent = enemy.components.get(ComponentID.SPRITE) as SpriteComponent | undefined;

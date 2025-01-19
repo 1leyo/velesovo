@@ -8,4 +8,6 @@ export enum CombatEvents {
     ROUND_OVER = "COMBAT_ROUND_OVER",
     TRIGGER_REACTION_KEY = "COMBAT_START_REACTION_KEY",
     REACTION_KEY_DONE = "COMBAT_REACTION_KEY_END",
+    ATTACK_SELECTED = "attack_selected",
+
 }
