@@ -398,7 +398,6 @@ export class InventoryGUISystem {
     /**
      * Makes the inventory items in the inventory invisible when the player closes the inventory.
      */
-    // Bedingung, dass es nur für die Items gemacht wird, die sich in den Slots 1-8 befinden - sobald Tränke klar
     private setInventoryItemsInvisible(): void {
         const occupiedItems = this.itemsInInventory.filter(item => item.isOccupied);
     
