@@ -408,8 +408,38 @@ export class CombatSystem {
 
         // Give rewards to player if necessary.
         this.deleteEnemies();
-        this.sendPlayerToLightWorld();
+
+        const endMessage = outcome === "win" ? "You Win!" : "You Lose!";
+        this.displayEndMessage(endMessage);
+
+        // Задержка перед переходом
+        const delayBeforeTransition = 4000; // Задержка в миллисекундах (5 секунд)
+        this.scene.time.delayedCall(delayBeforeTransition, () => {
+            this.sendPlayerToLightWorld();
+        });
+
         this.scene.events.emit(CombatEvents.COMBAT_STOP);
+    }
+
+    private displayEndMessage(message: string): void {
+        const textStyle = {
+            font: "150px Deutsch",
+            color: "#880000",
+            align: "center",
+        };
+
+        const endMessage = this.scene.add.text(
+            this.scene.cameras.main.centerX,
+            this.scene.cameras.main.centerY,
+            message,
+            textStyle
+        ).setOrigin(0.5).setDepth(10);
+
+        // Удаляем сообщение через несколько секунд
+        const displayDuration = 4000; // 5 секунд
+        this.scene.time.delayedCall(displayDuration, () => {
+            endMessage.destroy();
+        });
     }
 
     private resetPlayerHealth(): void {
