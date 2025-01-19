@@ -23,7 +23,7 @@ export class ActionIcons {
     private currentEnemyIDs: string[] = [];
     private potionUsed: boolean = false;
 
-    private combatSystem: CombatSystem;
+
 
 
 

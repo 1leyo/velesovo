@@ -11,7 +11,6 @@ export class ActionIconsManager {
     private entityManager: EntityManager;
     private inventoryComponent: InventoryComponent | undefined;
 
-    private combatSystem: CombatSystem;
 
     constructor(scene: Phaser.Scene, entityManager: EntityManager, combatSystem: CombatSystem) {
         this.entityManager = entityManager;
