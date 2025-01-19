@@ -173,11 +173,11 @@ export class MenuSystem {
                 this.scene.scene.stop();
                 break;
             case "Level starten":
-                this.scene.events.emit(SoundEvents.BG_FADE);
+                this.scene.events.emit(SoundEvents.BG_STOP);
                 this.sceneTransition("LightWorldScene");
                 break;
             case "Spiel fortsetzen":
-                this.scene.events.emit(SoundEvents.BG_FADE);
+                this.scene.events.emit(SoundEvents.BG_STOP);
                 this.sceneTransition("LightWorldScene");
                 break;
             case "Einstellungen":
