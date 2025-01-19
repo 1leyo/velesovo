@@ -11,6 +11,7 @@ export class FxSoundSystem {
     }
 
     public create(): void {
+        this.scene.events.off(SoundEvents.CHANGE_SELECTION);
         this.scene.events.on(SoundEvents.CHANGE_SELECTION, () => {
             this.scene.sound.play("snd_Selection", {
                 volume: 1
@@ -48,6 +49,12 @@ export class FxSoundSystem {
 
         this.scene.events.on(SoundEvents.INVENTORY, () => {
             this.scene.sound.play("snd_Inventory", {
+                volume: 1
+            });
+        });
+
+        this.scene.events.on(SoundEvents.TRANSITION, () => {
+            this.scene.sound.play("snd_Transition", {
                 volume: 1
             });
         });
