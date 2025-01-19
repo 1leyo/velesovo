@@ -7,6 +7,8 @@ import {EntityManager} from "../../Entity/EntityManager.ts";
 import {InventoryManager} from "./InventoryManager.ts";
 import {PotionEffects} from "../../Constants/PotionEffects.ts";
 import {CombatSystem} from "../DarkWorld/CombatSystem.ts";
+import {ComponentID} from "../../Constants/ComponentID.ts";
+import {HealthComponent} from "../../Components/HealthComponent.ts";
 
 export class ActionIcons {
     private scene: Phaser.Scene;
@@ -22,6 +24,8 @@ export class ActionIcons {
     private currentEnemyType: "boss" | "minion" | null = null;
     private currentEnemyIDs: string[] = [];
     private potionUsed: boolean = false;
+    private entityManager: EntityManager;
+    combatSystem: CombatSystem
 
 
 
@@ -37,6 +41,8 @@ export class ActionIcons {
         this.inventoryManager = new InventoryManager(scene);
         this.inventoryHelper = new InventoryHelper(inventoryComponent);
         this.attackManager = new AttackManager(scene, entityManager, combatSystem);
+        this.entityManager = entityManager;
+        this.combatSystem = combatSystem;
     }
 
     public setBattleParams(enemyType: "boss" | "minion", enemyIDs: string[]): void {
@@ -218,10 +224,44 @@ export class ActionIcons {
                     (potionKey) => {
                         this.setPotionUsed(true);
                         const potionEffects = PotionEffects.EFFECTS[potionKey];
-                        if(potionEffects?.attackMultiplier) {
-                            console.log("Selecte potion");
-                            console.log(potionEffects.attackMultiplier);
-                            this.attackManager.setDamageMultiplier(potionEffects.attackMultiplier);
+                        switch (true) {
+                            case potionKey.includes("collectible_potion_attack"):
+                                if (potionEffects?.attackMultiplier) {
+                                    console.log("Selected potion ATTACK");
+                                    console.log(potionEffects.attackMultiplier);
+                                    this.attackManager.setDamageMultiplier(potionEffects.attackMultiplier);
+                                }
+                                break;
+                            case potionKey.includes("collectible_potion_health") :
+                                const playerEntity = this.entityManager
+                                    .getEntitiesWithComponents([ComponentID.TYPE])
+                                    .find(entity => this.entityManager.getComponent<string>(entity.id, ComponentID.TYPE) === "player");
+
+                                if (!playerEntity) {
+                                    throw new Error("No Player found.");
+                                }
+                                const healthComponent = this.entityManager.getComponent<HealthComponent>(playerEntity.id!, ComponentID.HEALTH);
+
+                                if (!healthComponent) {
+                                    throw new Error("No HealthComponent found.");
+                                }
+                                if(potionEffects?.healthChange) {
+                                    console.log("Selected potion HEALTH");
+                                    console.log(potionEffects.healthChange);
+                                    healthComponent.increaseCurrentHealth(potionEffects.healthChange);
+                                    this.combatSystem.updateBattleInterface();
+                                }
+                                break;
+                            case potionKey.includes("collectible_potion_defense"):
+                                if (potionEffects?.damageReduction) {
+                                    console.log("Selected potion DEFENSE");
+                                    console.log(potionEffects.damageReduction);
+                                    this.combatSystem.setDefenseMultiplier(potionEffects.damageReduction);
+                                }
+                                break;
+                            default:
+                                console.warn("Unknown potion type:", potionKey);
+                                break;
                         }
                     }
                 );
@@ -267,6 +307,7 @@ export class ActionIcons {
                         this.activateIcons();
                     }
                 );
+                this.setPotionUsed(false);
                 break;
 
             default:

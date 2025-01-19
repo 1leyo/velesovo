@@ -36,6 +36,8 @@ export class CombatSystem {
     private battleInterface: BattleInterface;
     private actionIconsManager: ActionIconsManager;
 
+    private defenseMultiplier: number;
+
 // Временно храним выбранного врага и базовый урон
     private selectedEnemyID: string = "";
     private playerBaseDamage: number = 0; // <-- сюда будем сохранять урон с учётом зелья
@@ -58,6 +60,8 @@ export class CombatSystem {
         this.battleInterface = new BattleInterface(this.scene, this.entityManager);
         this.battleInterface.initializeParticipantsInterface(enemyIDs);
         this.actionIconsManager = new ActionIconsManager(this.scene, this.entityManager, this);
+
+        this.defenseMultiplier = 1;
     }
 
     public create(): void {
@@ -70,6 +74,7 @@ export class CombatSystem {
         this.scene.events.on(CombatEvents.ROUND_START, () => {
             console.log("New round started.");
             this.actionIconsManager.activateIcons();
+            this.resetDefenseMultiplier();
         });
 
 
@@ -364,7 +369,7 @@ export class CombatSystem {
         }
 
         // Уменьшаем здоровье врага
-        enemyHealthComponent.decreaseCurrentHealth(data.attackDamage);
+        enemyHealthComponent.decreaseCurrentHealth(data.attackDamage, 1);
 
         // Проверяем, достигло ли здоровье 0
         if(enemyHealthComponent.currentHealth <= 0) {
@@ -388,7 +393,7 @@ export class CombatSystem {
             throw new Error("No HealthComponent found.");
         }
 
-        healthComponent.decreaseCurrentHealth(attackDamage);
+        healthComponent.decreaseCurrentHealth(attackDamage, this.defenseMultiplier);
 
         console.log(`Player health: ${healthComponent.currentHealth}`);
 
@@ -609,5 +614,20 @@ export class CombatSystem {
         // Прозрачность и отключение взаимодействия
         sprite.setAlpha(0);
         sprite.disableInteractive();
+    }
+
+    public updateBattleInterface(): void {
+        this.battleInterface.update(this.player, this.enemies);
+    }
+
+
+    public setDefenseMultiplier(value: number): void {
+        this.defenseMultiplier = value;
+        console.log("Defense multiplier set to: " + this.defenseMultiplier);
+    }
+
+    private resetDefenseMultiplier(): void {
+        this.defenseMultiplier = 1;
+        console.log("Defense multiplier reset to: " + this.defenseMultiplier);
     }
 }
