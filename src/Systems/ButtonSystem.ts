@@ -106,6 +106,7 @@ export class ButtonSystem {
                 case "button_home":
                     this.scene.scene.start("MainMenuScene");
                     this.scene.events.emit(SoundEvents.CHANGE_SELECTION);
+                    this.scene.events.off(SoundEvents.CHANGE_SELECTION);
                     break;
                 case "button_pause":
                     this.scene.scene.pause();
