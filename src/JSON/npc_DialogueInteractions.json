@@ -18,7 +18,7 @@
             "rejectionMessage": "Hast du sie nicht gefunden? Gehe am besten in den dichten Wald außerhalb des Dorfes."
           },
           "reward": {
-            "rewardKey": "collectible_potion_health",
+            "rewardKey": "collectible_potion_health_strong",
             "amount": 1
           }
         }
