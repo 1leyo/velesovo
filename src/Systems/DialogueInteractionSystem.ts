@@ -172,7 +172,7 @@ export class DialogueInteractionSystem {
 
             const collectibleComponent = new CollectibleComponent(true);
             const visibilityComponent = new VisibilityComponent(false);
-            const typeComponent = new CollectibleTypeComponent(CollectibleType.POTION);
+            const typeComponent = new CollectibleTypeComponent(CollectibleType.POTION_STRONG);
 
             this.entityManager.addComponent(rewardEntityID, ComponentID.COLLECTIBLE_TYPE, typeComponent);
             this.entityManager.addComponent(rewardEntityID, ComponentID.COLLECTIBLE, collectibleComponent);
@@ -182,6 +182,10 @@ export class DialogueInteractionSystem {
             inventoryComponent.inventory.set(rewardEntityID, entity);
 
             this.scene.events.emit(GUIEvents.ADD_REWARD_TO_INVENTORY, spriteComponent.spriteKey);
+
+            const collectibleName = this.inventoryHelper.getCollectibleDisplayName(spriteComponent.spriteKey);
+            const collectibleKey = spriteComponent.spriteKey;
+            this.scene.events.emit(GUIEvents.SHOW_PICKUPMESSAGE, collectibleName, collectibleKey);
         }
     }
 
