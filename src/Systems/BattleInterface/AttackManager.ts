@@ -227,26 +227,34 @@ export class AttackManager {
                 console.warn(`Unknown action for texture key: ${selectedIcon.texture.key}`);
                 break;
         }
+// 1) Считаем базовый урон игрока (учитывая зелье, если multiplier > 1)
+        //    Допустим, Combat.PLAYER_ATTACK_DAMAGE = 5
         const baseDamage = Combat.PLAYER_ATTACK_DAMAGE;
-        console.log("damage mp");
-        console.log(this.damageMultiplier);
-        const attackData = new PlayerAttackData(baseDamage, enemyID, this.damageMultiplier);
-        this.scene.events.emit(CombatEvents.PLAYER_ATTACKS, attackData);
+        const finalDamageWithPotion = baseDamage * this.damageMultiplier;
+        console.log("baseDamage" + baseDamage + "finalDamage" + finalDamageWithPotion);
 
-        // Эмитируем событие ATTACK_SELECTED с enemyID
-        this.scene.events.emit(CombatEvents.ATTACK_SELECTED, enemyID);
+        // 2) НЕ вызываем PLAYER_ATTACKS здесь — вместо этого
+        //    передаём всё в событие ATTACK_SELECTED
+        this.scene.events.emit(CombatEvents.ATTACK_SELECTED, {
+            enemyID: enemyID,
+            baseDamage: finalDamageWithPotion
+        });
 
+        // Сбрасываем multiplier на 1 (после удара)
         this.resetDamageMultiplier();
+
+        // Закрываем иконки
         this.deactivateIcons();
     }
 
     public setDamageMultiplier(multiplier: number): void {
         this.damageMultiplier = multiplier;
-        console.log(`Damage multiplier set to: ${this.damageMultiplier}`);
+        console.log(`Damage multiplier (зелье) set to: ${this.damageMultiplier}`);
     }
+
     private resetDamageMultiplier(): void {
         this.damageMultiplier = 1;
-        console.log("Damage multiplier reset to 1.");
+        console.log("Potion damage multiplier reset to 1.");
     }
 
     public updateIconsState(): void {

@@ -36,7 +36,9 @@ export class CombatSystem {
     private battleInterface: BattleInterface;
     private actionIconsManager: ActionIconsManager;
 
-    private selectedEnemy: string;
+// Временно храним выбранного врага и базовый урон
+    private selectedEnemyID: string = "";
+    private playerBaseDamage: number = 0; // <-- сюда будем сохранять урон с учётом зелья
 
     constructor(entityManager: EntityManager, scene: Phaser.Scene, player: Entity, enemies: Entity[], enemyIDs: string | string[]) {
         this.entityManager = entityManager;
@@ -71,11 +73,18 @@ export class CombatSystem {
         });
 
 
-        // Обработка события ATTACK_SELECTED
-        this.scene.events.on(CombatEvents.ATTACK_SELECTED, (enemyID: string) => {
-            this.selectedEnemy = enemyID;
-            this.scene.events.emit(CombatEvents.TRIGGER_REACTION_KEY);
-        });
+        // Когда игрок выбрал врага и урон (после бафа зелья),
+        // но до реакционной кнопки
+        this.scene.events.on(
+            CombatEvents.ATTACK_SELECTED,
+            (data: { enemyID: string; baseDamage: number }) => {
+                this.selectedEnemyID = data.enemyID;
+                this.playerBaseDamage = data.baseDamage; // <-- сохраняем урон от напитка
+
+                // Запускаем реакцию «нажатия E»
+                this.scene.events.emit(CombatEvents.TRIGGER_REACTION_KEY);
+            }
+        );
 
 
         this.scene.events.on(CombatEvents.PLAYER_ATTACKS, (data: PlayerAttackData) => {
@@ -128,15 +137,16 @@ export class CombatSystem {
         });
 
 
-        // === Эти два события как раз и нужны для «реакционной» клавиши ===
-        // Когда срабатывает TRIGGER_REACTION_KEY → показываем кнопку/текст «E»
+// === «Реакционная» клавиша ===
         this.scene.events.on(CombatEvents.TRIGGER_REACTION_KEY, () => {
             this.onTriggerReactionKey();
         });
-        // Когда ожидание «реакции» заканчивается → множитель передаётся сюда
-        this.scene.events.on(CombatEvents.REACTION_KEY_DONE, (multiplier: number) => {
-            this.onReactionKeyDone(multiplier);
-        });
+        this.scene.events.on(
+            CombatEvents.REACTION_KEY_DONE,
+            (reactionMultiplier: number) => {
+                this.onReactionKeyDone(reactionMultiplier);
+            }
+        );
     }
 
     public update(): void {
@@ -158,92 +168,73 @@ export class CombatSystem {
         let multiplierValue = 1;
         const text = this.showReactionKey();
 
-        // Через 1 секунду проверяем, успел ли игрок нажать E
+        // Через ~1 секунду проверяем, нажал ли игрок E
         this.scene.time.delayedCall(1000, () => {
             if (this.reactionKeyHit) {
-                multiplierValue = Combat.DAMAGE_MULTIPLIER;
-                console.log("Множитель урона применён!");
+                multiplierValue = Combat.DAMAGE_MULTIPLIER; // 1.5
+                console.log("Множитель урона применён (reaction)!");
             }
-
-            // Говорим системе боя, что «реакция завершена» и передаём коэффициент
+            // Говорим системе, что реакция завершена
             this.scene.events.emit(CombatEvents.REACTION_KEY_DONE, multiplierValue);
             this.hideReactionKey(text);
         });
     }
 
-
-    /**
-     * Скрываем «кнопку E» после окончания «окна» реакции.
-     */
     private hideReactionKey(text: Text): void {
         text.destroy();
-
         this.reactionKeyHit = false;
         this.reactionKeyVisible = false;
     }
 
-    /**
-     * Показываем «кнопку» (просто текст «E») в центре экрана.
-     */
     private showReactionKey(): Text {
         const letter = "E";
-
-        const textStyle = {
-            font: "48px Arial",
-            fill: "#ff0000",
-            stroke: "#ffffff",
-            strokeThickness: 6,
-        };
-
         const x = this.scene.cameras.main.width / 2;
         const y = this.scene.cameras.main.height / 2;
 
         this.reactionKeyVisible = true;
-        return this.scene.add.text(x, y, letter, textStyle).setOrigin(0.5);
+        return this.scene.add
+            .text(x, y, letter, {
+                font: "48px Arial",
+                fill: "#ff0000",
+                stroke: "#ffffff",
+                strokeThickness: 6
+            })
+            .setOrigin(0.5);
     }
 
-    private onReactionKeyDone(multiplier: number): void {
-        if (!this.selectedEnemy) {
+    private onReactionKeyDone(reactionMultiplier: number): void {
+        if (!this.selectedEnemyID) {
             console.error("No enemy selected for the attack.");
             return;
         }
+        // Итоговый урон = (база с учётом зелья) * (нажатие E или 1)
+        const totalDamage = this.playerBaseDamage * reactionMultiplier;
 
-        const attackDamageComponent = this.player.getComponent<AttackDamageComponent>(ComponentID.ATTACK_DAMAGE);
-        if (!attackDamageComponent) {
-            console.error("No AttackDamageComponent found for the player.");
-            return;
-        }
+        console.log("Base damage from AttackManager:", this.playerBaseDamage);
+        console.log("Reaction multiplier:", reactionMultiplier);
+        console.log("Total final damage:", totalDamage);
 
-        const baseDamage = attackDamageComponent.attackDamage;
-        const totalDamage = baseDamage * multiplier;
-
-        const attackData = new PlayerAttackData(
-            totalDamage,
-            this.selectedEnemy,
-            multiplier
-        );
+        const attackData = new PlayerAttackData(totalDamage, this.selectedEnemyID, 1);
         this.scene.events.emit(CombatEvents.PLAYER_ATTACKS, attackData);
     }
 
     /**
-     * Каждый кадр проверяем: нажата ли клавиша E?
-     * Если нажата — reactionKeyHit = true
+     * Проверяем каждую кадровую итерацию, нажал ли игрок E (JustDown).
      */
     private handleReactionInput(): void {
         const inputComponent = this.player.getComponent<InputComponent>(ComponentID.INPUT);
         const eKey = inputComponent.keys["E"];
 
-        // Убеждаемся, что Phaser умеет слушать эту клавишу
         if (this.scene.input.keyboard) {
             this.scene.input.keyboard.addKey(eKey);
         }
 
-        // JustDown проверяет, произошла ли «одноразовая» активация
         if (Phaser.Input.Keyboard.JustDown(eKey)) {
             console.log("Нажата клавиша E!");
             this.reactionKeyHit = true;
         }
     }
+
 
 
     public getCombatOutcome(): "win" | "lose" | null {
