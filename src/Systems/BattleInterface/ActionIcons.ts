@@ -55,7 +55,7 @@ export class ActionIcons {
 
     private updatePotionIconState(): void {
         const potionIcon = this.actionIconsArray.find(icon => icon.texture.key === "iconPotion");
-        if (potionIcon) {
+        if(potionIcon) {
             potionIcon.setAlpha(this.potionUsed ? 0.5 : 1);
         }
     }
@@ -203,7 +203,7 @@ export class ActionIcons {
                 if(!this.inventoryHelper) {
                     this.initializeInventory(this.inventoryComponent);
                 }
-                if (this.potionUsed) {
+                if(this.potionUsed) {
                     console.log("Potion already used this round.");
                     return; // Блокируем открытие инвентаря
                 }

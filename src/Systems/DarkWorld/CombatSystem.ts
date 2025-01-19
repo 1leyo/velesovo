@@ -68,12 +68,12 @@ export class CombatSystem {
 
 
         this.scene.events.on(CombatEvents.PLAYER_ATTACKS, (data: PlayerAttackData) => {
-            if (!this.combatRunning) {
+            if(!this.combatRunning) {
                 console.log("false - Бой был остановлен");
                 return;
             }
             this.executePlayerAttack(data);
-            if (this.gameOver) {
+            if(this.gameOver) {
                 console.log("бой уже завершился");
                 return;
             }
@@ -87,7 +87,7 @@ export class CombatSystem {
         });
 
         this.scene.events.on(CombatEvents.ENEMY_ATTACK_START, () => {
-            if (!this.combatRunning) {
+            if(!this.combatRunning) {
                 console.log("false - Бой был остановлен");
                 return;
             }
@@ -96,7 +96,7 @@ export class CombatSystem {
         });
 
         this.scene.events.on(CombatEvents.ENEMY_ATTACKS, (attackDamage: number) => {
-            if (!this.combatRunning || this.gameOver) {
+            if(!this.combatRunning || this.gameOver) {
                 console.log("Enemy attack ignored because combat is over.");
                 return;
             }
@@ -135,11 +135,11 @@ export class CombatSystem {
 
     public getCombatOutcome(): "win" | "lose" | null {
         // Если игрок не жив, то он проиграл
-        if (!this.playerAlive) {
+        if(!this.playerAlive) {
             return "lose";
         }
         // Если враги все мертвы, то победа
-        if (!this.enemiesAlive) {
+        if(!this.enemiesAlive) {
             return "win";
         }
         // Если бой ещё идёт
@@ -244,7 +244,7 @@ export class CombatSystem {
         let delay = 0;
 
         // Прерываем атаку, если бой уже завершён
-        if (!this.combatRunning || this.gameOver) {
+        if(!this.combatRunning || this.gameOver) {
             console.log("Combat is over. Enemies will not attack.");
             return;
         }
@@ -269,10 +269,10 @@ export class CombatSystem {
                 const enemyID = idComponent.id;
 
                 this.scene.time.delayedCall(delay, () => {
-                    if (!this.combatRunning) return;
+                    if(!this.combatRunning) {return;}
                     this.battleAnimationSystem.enemyMoveToAttack(enemyID);
                     this.scene.time.delayedCall(4000, () => {
-                        if (!this.combatRunning) return;
+                        if(!this.combatRunning) {return;}
                         this.scene.events.emit(CombatEvents.ENEMY_ATTACKS, attackDamageComponent.attackDamage);
                         this.battleInterface.update(this.player, this.enemies);
                     });
@@ -284,7 +284,7 @@ export class CombatSystem {
 
         this.scene.time.delayedCall(delay, () => {
             this.evaluateCombatParameters();
-            if (!this.gameOver) {
+            if(!this.gameOver) {
                 // Если бой не закончился, запускаем новый раунд
                 this.scene.events.emit(CombatEvents.ROUND_OVER);
             } else {
@@ -311,13 +311,13 @@ export class CombatSystem {
     private executePlayerAttack(data: PlayerAttackData): void {
         const enemy = this.entityManager.getEntity(data.attackedEnemyID);
 
-        if (!enemy) {
+        if(!enemy) {
             console.error(`Enemy with ID ${data.attackedEnemyID} not found.`);
             return;
         }
 
         const enemyHealthComponent = enemy.components.get(ComponentID.HEALTH) as HealthComponent | undefined;
-        if (!enemyHealthComponent) {
+        if(!enemyHealthComponent) {
             throw new Error("No HealthComponent found.");
         }
 
@@ -325,7 +325,7 @@ export class CombatSystem {
         enemyHealthComponent.decreaseCurrentHealth(data.attackDamage);
 
         // Проверяем, достигло ли здоровье 0
-        if (enemyHealthComponent.currentHealth <= 0) {
+        if(enemyHealthComponent.currentHealth <= 0) {
             console.log(`Enemy ${data.attackedEnemyID} is dead. Triggering fade-out.`);
             this.fadeOutAndRemove(enemy);
         }
@@ -334,7 +334,7 @@ export class CombatSystem {
         this.scene.time.delayedCall(7000, () => {
             // Проверяем, не завершился ли бой
             this.evaluateCombatParameters();
-            if (this.gameOver) {
+            if(this.gameOver) {
                 this.handleGameOver(); // Завершаем игру, если это необходимо
             }
         });
@@ -342,7 +342,7 @@ export class CombatSystem {
 
     private executeEnemyAttack(attackDamage: number): void {
         const healthComponent = this.player.components.get(ComponentID.HEALTH) as HealthComponent | undefined;
-        if (!healthComponent) {
+        if(!healthComponent) {
             throw new Error("No HealthComponent found.");
         }
 
@@ -351,14 +351,14 @@ export class CombatSystem {
         console.log(`Player health: ${healthComponent.currentHealth}`);
 
         // Если здоровье игрока достигло 0, запустим анимацию затухания
-        if (healthComponent.currentHealth <= 0) {
+        if(healthComponent.currentHealth <= 0) {
             console.log("Player is dead. Starting fade-out animation.");
             this.fadeOutPlayer();
         }
 
         // Сразу проверяем, не закончился ли бой
         this.evaluateCombatParameters();
-        if (this.gameOver) {
+        if(this.gameOver) {
             this.handleGameOver();
         }
     }
@@ -457,7 +457,7 @@ export class CombatSystem {
 
     private fadeOutAndRemove(enemy: Entity): void {
         const spriteComponent = enemy.components.get(ComponentID.SPRITE) as SpriteComponent | undefined;
-        if (!spriteComponent) {
+        if(!spriteComponent) {
             throw new Error("No SpriteComponent found.");
         }
 
@@ -487,7 +487,7 @@ export class CombatSystem {
 
     private fadeOutPlayer(): void {
         const spriteComponent = this.player.components.get(ComponentID.SPRITE) as SpriteComponent | undefined;
-        if (!spriteComponent) {
+        if(!spriteComponent) {
             throw new Error("No SpriteComponent found for the player.");
         }
 
@@ -513,7 +513,7 @@ export class CombatSystem {
             return idComponent && idComponent.id === enemyID;
         });
 
-        if (!enemy) {
+        if(!enemy) {
             console.warn(`Enemy with ID ${enemyID} not found.`);
             return false;
         }
@@ -521,7 +521,7 @@ export class CombatSystem {
         const healthComponent = enemy.components.get(ComponentID.HEALTH) as HealthComponent | undefined;
         const statusComponent = enemy.components.get(ComponentID.STATUS) as StatusComponent | undefined;
 
-        if (statusComponent?.isHidden) {
+        if(statusComponent?.isHidden) {
             console.log(`Enemy with ID ${enemyID} is hidden.`);
             return false;
         }
@@ -531,17 +531,17 @@ export class CombatSystem {
 
     private hideEnemy(enemy: Entity): void {
         const spriteComponent = enemy.components.get(ComponentID.SPRITE) as SpriteComponent | undefined;
-        if (!spriteComponent) {
+        if(!spriteComponent) {
             throw new Error("No SpriteComponent found.");
         }
 
         const healthComponent = enemy.components.get(ComponentID.HEALTH) as HealthComponent | undefined;
-        if (healthComponent) {
+        if(healthComponent) {
             healthComponent.currentHealth = 0; // Устанавливаем здоровье в 0
         }
 
         const statusComponent = enemy.components.get(ComponentID.STATUS) as StatusComponent | undefined;
-        if (statusComponent) {
+        if(statusComponent) {
             statusComponent.isHidden = true; // Отмечаем врага как скрытого
         }
 

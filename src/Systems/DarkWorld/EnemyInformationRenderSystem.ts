@@ -44,17 +44,17 @@ export class EnemyInformationRenderSystem {
 
     private displaySingleEnemyNumber(enemy: Entity): void {
         const nameComponent = enemy.components.get(ComponentID.NAME) as NameComponent | undefined;
-        if (!nameComponent) {
+        if(!nameComponent) {
             throw new Error("No NameComponent found.");
         }
 
         const positionComponent = enemy.components.get(ComponentID.POSITION) as PositionComponent | undefined;
-        if (!positionComponent) {
+        if(!positionComponent) {
             throw new Error("No PositionComponent found.");
         }
 
         const enemyTypeComponent = enemy.components.get(ComponentID.ENEMY_TYPE) as EnemyTypeComponent | undefined;
-        if (!enemyTypeComponent) {
+        if(!enemyTypeComponent) {
             throw new Error("No EnemyTypeComponent found.");
         }
 

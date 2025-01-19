@@ -190,7 +190,7 @@ export class AttackManager {
         }
 
         // Проверяем, жив ли враг через CombatSystem
-        if (!this.combatSystem.isEnemyAlive(enemyID)) {
+        if(!this.combatSystem.isEnemyAlive(enemyID)) {
             const warningText = this.scene.add.text(
                 360,
                 300,
@@ -249,7 +249,7 @@ export class AttackManager {
         this.attackIcons.forEach((icon, index) => {
             const enemyID = this.enemyIDs[index];
 
-            if (!this.combatSystem.isEnemyAlive(enemyID)) {
+            if(!this.combatSystem.isEnemyAlive(enemyID)) {
                 console.log(`Enemy with ID ${enemyID} is hidden or dead.`);
                 icon.setAlpha(0.5);
                 icon.setInteractive(false); // Отключаем возможность выбора
