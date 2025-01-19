@@ -33,10 +33,6 @@ export class BgSoundSystem {
         this.scene.events.on(SoundEvents.BG_STOP, () => {
             this.stopSound();
         });
-
-        this.scene.events.on(SoundEvents.BG_FADE, () => {
-            this.fadeSound();
-        });
     }
 
     /**
@@ -74,20 +70,5 @@ export class BgSoundSystem {
         const sound = this.scene.sound.get(this.audioKey);
         sound.stop();
         sound.destroy();
-    }
-
-    /**
-     * Fades out the background music when the event is fired.
-     */
-    private fadeSound(): void {
-        const sound = this.scene.sound.get(this.audioKey);
-        this.scene.tweens.add({
-            targets: sound,
-            volume: 0,
-            duration: 1000,
-            onComplete: () => {
-                this.stopSound();
-            }
-        });
     }
 }
