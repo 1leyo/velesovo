@@ -274,6 +274,7 @@ export class DialogueInteractionSystem {
     private showDialogue(dialogueInteractions: DialogueInteraction[], closeUpImage: Image, spriteKey: string): void {
         for(const interaction of dialogueInteractions) {
             if(!interaction.isCompleted) {
+                this.scene.events.emit(GUIEvents.HIDE_INITIAL_INSTRUCTION);
                 this.scene.events.emit(GUIEvents.SHOW_TEXT);
                 this.scene.events.emit(GUIEvents.UPDATE_CLOSEUP, closeUpImage);
 
