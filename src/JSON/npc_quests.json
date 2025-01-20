@@ -4,17 +4,17 @@
       "type": "npc_fisher",
       "collectiblesRequired": [
         {
-          "item": "collectible_waterbucket",
+          "itemKey": "collectible_waterbucket",
           "amount": 1
         },
         {
-          "item": "collectible_worms",
+          "itemKey": "collectible_worms",
           "amount": 4
         }
       ],
       "reward": [
         {
-          "item": "collectible_potion_defense",
+          "itemKey": "collectible_potion_defense_strong",
           "amount": 1
         }
       ]
@@ -23,13 +23,13 @@
       "type": "npc_villager",
       "collectiblesRequired": [
         {
-          "item": "collectible_wool",
+          "itemKey": "collectible_wool",
           "amount": 1
         }
       ],
       "reward": [
         {
-          "item": "collectible_potion_health",
+          "itemKey": "collectible_potion_health_strong",
           "amount": 1
         }
       ]
@@ -38,17 +38,32 @@
       "type": "npc_witch",
       "collectiblesRequired": [
         {
-          "item": "collectible_skull",
+          "itemKey": "collectible_skull",
           "amount": 1
         },
         {
-          "item": "collectible_branches",
+          "itemKey": "collectible_branches",
           "amount": 10
         }
       ],
       "reward": [
         {
-          "item": "collectible_potion_attack",
+          "itemKey": "collectible_potion_attack_strong",
+          "amount": 1
+        }
+      ]
+    },
+    {
+      "type": "npc_milas_mother",
+      "collectiblesRequired": [
+        {
+          "itemKey": "collectible_mushroom",
+          "amount": 5
+        }
+      ],
+      "reward": [
+        {
+          "itemKey": "collectible_potion_health_strong",
           "amount": 1
         }
       ]

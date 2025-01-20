@@ -33,8 +33,7 @@ export class InventoryHelper {
         let count = 0;
 
         this.inventoryComponent.inventory.forEach((entity: Entity) => {
-            const spriteComponent = entity.components.get(ComponentID.SPRITE) as SpriteComponent | undefined;
-            if(!spriteComponent) { throw new Error("SpriteComponent not found."); }
+            const spriteComponent = entity.getComponent<SpriteComponent>(ComponentID.SPRITE);
 
             if(spriteComponent.spriteKey === assetKey) { count += 1; }
         });
@@ -86,8 +85,7 @@ export class InventoryHelper {
         for(const [id, entity] of this.inventoryComponent.inventory) {
             if(itemsDeleted == amount) { return true; }
 
-            const spriteComponent = entity.components.get(ComponentID.SPRITE) as SpriteComponent | undefined;
-            if(!spriteComponent) { throw new Error("SpriteComponent not found."); }
+            const spriteComponent = entity.getComponent<SpriteComponent>(ComponentID.SPRITE);
 
             if(spriteComponent.spriteKey === assetKey) {
                 this.inventoryComponent.inventory.delete(id);

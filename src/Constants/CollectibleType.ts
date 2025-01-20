@@ -5,5 +5,6 @@
 export enum CollectibleType {
     STORY = "STORY",
     NPC_QUEST = "NPC_QUEST",
-    POTION = "POTION"
+    POTION = "POTION",
+    POTION_STRONG = "POTION_STRONG"
 }

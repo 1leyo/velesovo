@@ -6,6 +6,9 @@ import { PositionComponent } from "../Components/PositionComponent.ts";
 import { ComponentID } from "../Constants/ComponentID.ts";
 import { Scene } from "phaser";
 import { MenuItemColorScheme } from "../Data/MenuItemColorScheme.ts";
+import { SoundEvents } from "../Constants/SoundEvents.ts";
+import { ErrorMessage } from "../Constants/ErrorMessage.ts";
+import { SceneTransitionSystem } from "./SceneTransitionSystem.ts";
 
 /**
  * A system that manages displaying all the menus available in the game (e.g. main menu, pause menu, ...)
@@ -17,6 +20,7 @@ export class MenuSystem {
     private options: { text: Phaser.GameObjects.Text; component: MenuItemComponent }[] = [];
     private selectors: { icon: Phaser.GameObjects.Image; component: IconComponent }[] = [];
     private colors: MenuItemColorScheme;
+    private sceneTransitionSystem: SceneTransitionSystem;
 
     /**
      * Creates an instance of the "Menu System".
@@ -49,6 +53,9 @@ export class MenuSystem {
     private setBackground(): void {
         const backgroundEntity = this.entityManager.getEntitiesWithComponent(ComponentID.BGIMAGE)[0];
         const backgroundComponent = backgroundEntity.components.get(ComponentID.BGIMAGE) as BgImageComponent;
+
+        if(!backgroundComponent) { throw new Error("BgImageComponent not found."); }
+
         this.scene.add.image(this.scene.scale.width / 2, this.scene.scale.height / 2, backgroundComponent.imageKey);
     }
 
@@ -89,9 +96,7 @@ export class MenuSystem {
 
         iconEntities.forEach(entity => {
             const iconComponent = this.entityManager.getComponent<IconComponent>(entity.id, ComponentID.ICON);
-            if(!iconComponent) {
-                throw new Error("IconComponent not found.");
-            }
+            if(!iconComponent) { throw new Error("IconComponent not found."); }
 
             const positionComponent = this.entityManager.getComponent<PositionComponent>(
                 entity.id,
@@ -117,7 +122,7 @@ export class MenuSystem {
         const initialOption = this.options[0];
         initialOption.text.setColor(this.colors.whenSelected);
 
-        if(!this.scene.input.keyboard) { throw new Error("Keyboard input not found or not properly initialized."); }
+        if(!this.scene.input.keyboard) { throw new Error(ErrorMessage.KEYBOARD_INPUT_NOT_AVAILABLE); }
 
         this.scene.input.keyboard.on("keydown-UP", () => this.changeMenuSelection(-1));
         this.scene.input.keyboard.on("keydown-DOWN", () => this.changeMenuSelection(1));
@@ -138,6 +143,8 @@ export class MenuSystem {
         currentOption.text.setColor(this.colors.whenSelected);
 
         this.updateSelectorPositions(currentOption.component, currentOption.text);
+
+        this.scene.events.emit(SoundEvents.CHANGE_SELECTION);
     }
 
     /**
@@ -157,14 +164,21 @@ export class MenuSystem {
      * Switches to the correct scene based on the user´s selected menu option.
      */
     private selectOption(): void {
+        this.scene.events.emit(SoundEvents.CHANGE_SELECTION);
+
         const selectedOption = this.options[this.selectedMenuIndex].component.content;
         switch (selectedOption) {
             case "Level":
-                // Levelübersicht noch zu implementieren
+                this.scene.scene.start("LevelMenuScene");
+                this.scene.scene.stop();
+                break;
+            case "Level starten":
+                this.scene.events.emit(SoundEvents.BG_STOP);
+                this.sceneTransition("LightWorldScene");
                 break;
             case "Spiel fortsetzen":
-                this.scene.scene.start("LightWorldScene");
-                this.scene.scene.stop();
+                this.scene.events.emit(SoundEvents.BG_STOP);
+                this.sceneTransition("LightWorldScene");
                 break;
             case "Einstellungen":
                 break;
@@ -173,14 +187,21 @@ export class MenuSystem {
                 this.scene.scene.stop();
                 break;
             case "Neustart":
+                this.scene.events.emit(SoundEvents.BG_STOP);
                 this.scene.scene.start("LightWorldScene");
                 this.scene.scene.stop();
                 break;
             case "Spiel beenden":
+                this.scene.events.emit(SoundEvents.BG_STOP);
                 this.scene.scene.start("MainMenuScene");
                 this.scene.scene.stop();
                 break;
         }
+    }
+
+    private sceneTransition(nextScene: string): void {
+        this.sceneTransitionSystem = new SceneTransitionSystem(this.scene, nextScene);
+        this.sceneTransitionSystem.create();
     }
 }
 

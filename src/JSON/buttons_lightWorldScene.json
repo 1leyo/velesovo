@@ -1,0 +1,52 @@
+{
+  "buttons": [
+    {
+      "name": "button_pause",
+      "x": 1553,
+      "y": 226,
+      "key": "ESC",
+      "image": "pause_icon",
+      "scale":  0.30,
+      "isVisible": true,
+      "infoText": [
+        {
+          "text": "Drücke ESC für Pause",
+          "x": 1305,
+          "y": 216
+        }
+      ]
+    },
+    {
+      "name": "button_back",
+      "x": 960,
+      "y": 785,
+      "key": "ESC",
+      "image": "button_back",
+      "scale":  0.23,
+      "isVisible": false,
+      "infoText": [
+        {
+          "text": "Drücke ESC für Zurück",
+          "x": 854,
+          "y": 855
+        }
+      ]
+    },
+    {
+      "name": "button_inventory",
+      "x": 495,
+      "y": 226,
+      "key": "I",
+      "image": "inventory_icon",
+      "scale":  0.28,
+      "isVisible": true,
+      "infoText": [
+        {
+          "text": "Drücke I für Inventar",
+          "x": 535,
+          "y": 216
+        }
+      ]
+    }
+  ]
+}

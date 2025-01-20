@@ -11,24 +11,28 @@ export class FxSoundSystem {
     }
 
     public create(): void {
+        this.scene.events.off(SoundEvents.CHANGE_SELECTION);
         this.scene.events.on(SoundEvents.CHANGE_SELECTION, () => {
             this.scene.sound.play("snd_Selection", {
                 volume: 1
             });
         });
 
-        const stepsSound: Phaser.Sound.BaseSound = this.scene.sound.add("snd_Steps", {
-            volume: 1,
-            loop: true,
-            rate: 1.5
-        });
-
         this.scene.events.on(SoundEvents.STEPS, () => {
-            stepsSound.play();
+            if(!this.scene.sound.get("snd_Steps")) {
+                const stepsSound = this.scene.sound.add("snd_Steps", {
+                    volume: 1,
+                    loop: true,
+                    rate: 1.5
+                });
+                stepsSound.play();
+            }
         });
 
         this.scene.events.on(SoundEvents.STEPS_STOP, () => {
-            stepsSound.stop();
+            const sound = this.scene.sound.get("snd_Steps");
+            sound.stop();
+            sound.destroy();
         });
 
         this.scene.events.on(SoundEvents.COLLECT_COLLECTIBLE, () => {
@@ -39,6 +43,18 @@ export class FxSoundSystem {
 
         this.scene.events.on(SoundEvents.DIALOGUE, () => {
             this.scene.sound.play("snd_Dialogue", {
+                volume: 1
+            });
+        });
+
+        this.scene.events.on(SoundEvents.INVENTORY, () => {
+            this.scene.sound.play("snd_Inventory", {
+                volume: 1
+            });
+        });
+
+        this.scene.events.on(SoundEvents.TRANSITION, () => {
+            this.scene.sound.play("snd_Transition", {
                 volume: 1
             });
         });

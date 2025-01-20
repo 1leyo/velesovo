@@ -1,0 +1,148 @@
+{
+  "inventoryItems": [
+    {
+      "name": "collectible_branches",
+      "containerPositionX": -2300,
+      "containerPositionY": 4444,
+      "imagePositionX": 2, 
+      "imagePositionY": 0,
+      "imageKey": "collectible_branches",
+      "scale": 0.10,
+      "textPositionX": 2,
+      "textPositionY": 50,
+      "text": "0x"
+    },
+    {
+      "name": "collectible_mushroom",
+      "containerPositionX": -2300,
+      "containerPositionY": 4444,
+      "imagePositionX": 0,
+      "imagePositionY": 0,
+      "imageKey": "collectible_mushroom",
+      "scale": 0.10,
+      "textPositionX": 2,
+      "textPositionY": 50,
+      "text": "0x"
+    },
+    {
+      "name": "collectible_potion_attack",
+      "containerPositionX": -2300,
+      "containerPositionY": 4444,
+      "imagePositionX": 0,
+      "imagePositionY": 0,
+      "imageKey": "collectible_potion_attack",
+      "scale": 0.12,
+      "textPositionX": 2,
+      "textPositionY": 50,
+      "text": "0x"
+    },
+    {
+      "name": "collectible_potion_defense",
+      "containerPositionX": -2300,
+      "containerPositionY": 4444,
+      "imagePositionX": 0,
+      "imagePositionY": 0,
+      "imageKey": "collectible_potion_defense",
+      "scale": 0.11,
+      "textPositionX": 2,
+      "textPositionY": 50,
+      "text": "0x"
+    },
+    {
+      "name": "collectible_potion_health",
+      "containerPositionX": -2300,
+      "containerPositionY": 4444,
+      "imagePositionX": 0,
+      "imagePositionY": 0,
+      "imageKey": "collectible_potion_health",
+      "scale": 0.12,
+      "textPositionX": 2,
+      "textPositionY": 50,
+      "text": "0x"
+    },
+    {
+      "name": "collectible_potion_attack_strong",
+      "containerPositionX": -2300,
+      "containerPositionY": 4444,
+      "imagePositionX": 0,
+      "imagePositionY": 0,
+      "imageKey": "collectible_potion_attack_strong",
+      "scale": 0.12,
+      "textPositionX": 2,
+      "textPositionY": 50,
+      "text": "0x"
+    },
+    {
+      "name": "collectible_potion_defense_strong",
+      "containerPositionX": -2300,
+      "containerPositionY": 4444,
+      "imagePositionX": 0,
+      "imagePositionY": 0,
+      "imageKey": "collectible_potion_defense_strong",
+      "scale": 0.11,
+      "textPositionX": 2,
+      "textPositionY": 50,
+      "text": "0x"
+    },
+    {
+      "name": "collectible_potion_health_strong",
+      "containerPositionX": -2300,
+      "containerPositionY": 4444,
+      "imagePositionX": 0,
+      "imagePositionY": 0,
+      "imageKey": "collectible_potion_health",
+      "scale": 0.12,
+      "textPositionX": 2,
+      "textPositionY": 50,
+      "text": "0x"
+    },
+    {
+      "name": "collectible_skull",
+      "containerPositionX": -2300,
+      "containerPositionY": 4444,
+      "imagePositionX": 0,
+      "imagePositionY": 0,
+      "imageKey": "collectible_skull",
+      "scale": 0.14,
+      "textPositionX": 2,
+      "textPositionY": 50,
+      "text": "0x"
+    },
+    {
+      "name": "collectible_waterbucket",
+      "containerPositionX": -2300,
+      "containerPositionY": 4444,
+      "imagePositionX": 0,
+      "imagePositionY": 0, 
+      "imageKey": "collectible_waterbucket",
+      "scale": 0.08,
+      "textPositionX": 2,
+      "textPositionY": 50,
+      "text": "0x"
+    },
+    {
+      "name": "collectible_wool",
+      "containerPositionX": -2300,
+      "containerPositionY": 4444,
+      "imagePositionX": 0,
+      "imagePositionY": 0,
+      "imageKey": "collectible_wool",
+      "scale": 0.13,
+      "textPositionX": 2,
+      "textPositionY": 50,
+      "text": "0x"
+    },
+    {
+      "name": "collectible_worms",
+      "containerPositionX": -2300,
+      "containerPositionY": 4444,
+      "imagePositionX": 0,
+      "imagePositionY": 0,
+      "imageKey": "collectible_worms",
+      "scale": 0.14,
+      "textPositionX": 2,
+      "textPositionY": 50,
+      "text": "0x"
+    }
+  ]
+}

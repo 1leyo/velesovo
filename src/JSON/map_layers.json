@@ -1,0 +1,50 @@
+[
+  {
+    "id": "Ground",
+    "depth": -2
+  },
+  {
+    "id": "DecorationWell",
+    "depth": 0
+  },
+  {
+    "id": "DecorationScarecrow",
+    "depth": 0
+  },
+  {
+    "id": "DecorationSign",
+    "depth": 0
+  },
+  {
+    "id": "DecorationSheep",
+    "depth": 0
+  },
+  {
+    "id": "BushesForest",
+    "depth": -1
+  },
+  {
+    "id": "TreesForest",
+    "depth": 1
+  },
+  {
+    "id": "Trees",
+    "depth": 1
+  },
+  {
+    "id": "Bushes",
+    "depth": 1
+  },
+  {
+    "id": "Plants",
+    "depth": 0
+  },
+  {
+    "id": "Wheat",
+    "depth": 1
+  },
+  {
+    "id": "Houses",
+    "depth": 1
+  }
+]

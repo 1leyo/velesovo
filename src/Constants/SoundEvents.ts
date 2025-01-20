@@ -7,5 +7,9 @@ export enum SoundEvents {
     STEPS = "steps",
     STEPS_STOP = "stepsStop",
     COLLECT_COLLECTIBLE = "collectCollectible",
-    DIALOGUE = "dialogue"
+    DIALOGUE = "dialogue",
+    BG_PLAY = "bgPlay",
+    BG_STOP = "bgStop",
+    TRANSITION = "transition",
+    INVENTORY = "inventory"
 }

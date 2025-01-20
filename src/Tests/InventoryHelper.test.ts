@@ -41,7 +41,7 @@ function addEntityWithSprite(): string {
     return entityID;
 }
 
-describe("Testing: class InventoryHelper", () => {
+describe("helper class InventoryHelper", () => {
     beforeEach(() => {
         entityManager = new EntityManager();
 
@@ -66,6 +66,7 @@ describe("Testing: class InventoryHelper", () => {
     });
 
     it("Should return right count of collectible entities", () => {
+    it("Should return right count of collectible entities.", () => {
         const entityID1 = addEntityWithSprite();
         const entity1 = entityManager.getEntity(entityID1)!;
 
@@ -78,7 +79,7 @@ describe("Testing: class InventoryHelper", () => {
         expect(inventoryHelper.getCollectibleCountByKey(COLLECTIBLE_KEY)).toBe(2);
     });
 
-    it("Should throw an error if a SpriteComponent is not found", () => {
+    it("Should throw an error if a SpriteComponent is not found.", () => {
         const entity = new Entity("mock");
         inventoryComponent.inventory.set(entity.id, entity);
 

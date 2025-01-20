@@ -2,6 +2,7 @@ import { EntityManager } from "../Entity/EntityManager.ts";
 import { TilemapComponent } from "../Components/TilemapComponent.ts";
 import { TilesetComponent } from "../Components/TilesetComponent.ts";
 import { ComponentID } from "../Constants/ComponentID.ts";
+import mapLayers from "../JSON/map_layers.json";
 import Tilemap = Phaser.Tilemaps.Tilemap;
 import Tileset = Phaser.Tilemaps.Tileset;
 import TilemapLayer = Phaser.Tilemaps.TilemapLayer;
@@ -37,11 +38,8 @@ export class TilemapRenderSystem {
             ComponentID.TILESET
         ])[0];
 
-        const tilemapComponent = mapEntity.components.get(ComponentID.TILEMAP) as TilemapComponent | undefined;
-        const tilesetComponent = mapEntity.components.get(ComponentID.TILESET) as TilesetComponent | undefined;
-
-        if(!tilesetComponent) { throw new Error("TilesetComponent not found."); }
-        if(!tilemapComponent) { throw new Error("TilemapComponent not found."); }
+        const tilemapComponent = mapEntity.getComponent<TilemapComponent>(ComponentID.TILEMAP);
+        const tilesetComponent = mapEntity.getComponent<TilesetComponent>(ComponentID.TILESET);
 
         this.tilemap = tilemapComponent.tilemap;
         this.tileset = tilesetComponent.tileset;
@@ -70,21 +68,7 @@ export class TilemapRenderSystem {
      * This method calls `addTilesetLayer` for each layer in the predefined list.
      */
     private createLayers(): void {
-        const layers = [
-            { id: "Ground", depth: -2 },
-            { id: "DecorationWell", depth: 0 },
-            { id: "DecorationScarecrow", depth: 0 },
-            { id: "DecorationSign", depth: 0 },
-            { id: "DecorationSheep", depth: 0 },
-            { id: "BushesForest", depth: -1 },
-            { id: "TreesForest", depth: 1 },
-            { id: "Trees", depth: 1 },
-            { id: "Bushes", depth: 1 },
-            { id: "Plants", depth: 0 },
-            { id: "CollectibleMushrooms", depth: 0 },
-            { id: "Wheat", depth: 1 },
-            { id: "Houses", depth: 1 }
-        ];
+        const layers = mapLayers;
 
         layers.forEach(({ id, depth }) => {
             const layer = this.addTilesetLayer(id);

@@ -7,11 +7,13 @@ import { GUIImageComponent } from "../Components/GUIImageComponent.ts";
 import { GUITextComponent } from "../Components/GUITextComponent.ts";
 import { GUIShapeComponent } from "../Components/GUIShapeComponent.ts";
 import { VisibilityComponent } from "../Components/VisibilityComponent.ts";
+import { InventoryComponent } from "../Components/InventoryComponent.ts";
 import { Constants } from "../Constants/Constants.ts";
 import { GUIConstants } from "../Constants/GUIConstants.ts";
 import { GUIEvents } from "../Constants/GUIEvents.ts";
 import { QuestHelper } from "../Helper/QuestHelper.ts";
 import { CollectibleData } from "../Data/CollectibleData.ts";
+import { InventoryHelper } from "../Helper/InventoryHelper.ts";
 import Image = Phaser.GameObjects.Image;
 import Container = Phaser.GameObjects.Container;
 import Text = Phaser.GameObjects.Text;
@@ -27,21 +29,22 @@ import Graphics = Phaser.GameObjects.Graphics;
 export class InGameGUISystemLW {
     private entityManager: EntityManager;
     private scene: Phaser.Scene;
-    private pauseButton: Entity;
-    private inventoryButton: Entity;
-    private infoText: Entity;
+
+    private playerEntity: Entity;
+    private inventoryHelper: InventoryHelper;
+
     private questDisplay: Entity;
     private pickupMessage: Entity;
+    private keysInfo: Entity;
     private questHelper: QuestHelper;
     private currentQuest: CollectibleData[];
+    private npcDeliveredCollectibles: string[] = [];
     private currentCollectibleKey: string;
     private amountOfCollectibleTypesInQuest = 0;
     private currentCollectibleType = 0;
-    private amountCollected = 0;
-    private amountNeeded = 0;
 
     /**
-     * Creates a new instance of the `DialogueGUISystem`.
+     * Creates a new instance of the `InGameGUISystem`.
      *
      * @param {EntityManager} entityManager - Manages all entities and their components in the ECS pattern.
      * @param {Phaser.Scene} scene - The current scene in which the GUI is rendered.
@@ -55,11 +58,12 @@ export class InGameGUISystemLW {
      * Initializes GUI elements like buttons, quest displays, and messages. Sets up required entities.
      */
     public create(): void {
-        this.initializeButtons();
         this.initializeQuestDisplay();
         this.initializePickupMessage();
+        this.initializeKeysInfo();
         this.initializeQuestHelper();
-        this.initializeInfoText();
+        this.initializePlayerEntityReference();
+        this.initializeInventoryHelper();
         this.registerEvents();
     }
 
@@ -67,24 +71,20 @@ export class InGameGUISystemLW {
      * Registers events which update the in game GUI by listening to various GUI events.
      *
      * Listens for the following GUIEvents:
+     * - `HIDE_KEYS_INFO`: To hide the initially shown instruction of the keys.
      * - `SHOW_PICKUPMESSAGE`: To inform the player which collectible he has collected.
      * - `SET_QUESTDISPLAY`: To inform the player about his new task and show him which and how many collectibles
      *    he has to collect.
      * - `UPDATE_QUESTDISPLAY`: Updates the progress text of the quest display after collecting a collectible so that 
      *    the player knows how many are left to collect (e.g. 0/5 -> 1/5).
      * - `RESET_QUESTDISPLAY`: Resets the quest display to the initial state (empty) to inform the player
-     *    that no quest is currently open. This event is used if the npc only requires one type
-     *    of collectible in his quest.
-     * -  `RESET_QUESTDISPLAY_2`: Resets the quest display to the initial state (empty) to inform the player
-     *    that no quest is currently open. This event is used if the npc only requires multiple types 
-     *    of collectibles in his quest.
-     * - `SHOW_INFOTEXT_PAUSE`: To inform the player which key to press to pause the game.
-     * - `HIDE_INFOTEXT_PAUSE`: To hide the info which key to press when he no longer needs the information.
-     * - `PRESSED_PAUSE`: To open the pause menu and pause the game.
-     * - `SHOW_INFOTEXT_INVENTORY`: To inform the player which key to press to open the inventory.
-     * - `HIDE_INFOTEXT_INVENTORY`: To hide the info which key to press when he no longer needs the information.
+     *    that no quest is currently open.
      */
     private registerEvents(): void {
+        this.scene.events.once(GUIEvents.HIDE_KEYS_INFO, () => {
+            this.setKeysInfoInvisible(false);
+        });
+
         this.scene.events.on(GUIEvents.SHOW_PICKUPMESSAGE, (collectibleName: string, imageKey: string) => {
             this.updateMessagePosition();
             this.updateMessageContent(collectibleName);
@@ -96,121 +96,41 @@ export class InGameGUISystemLW {
         this.scene.events.on(GUIEvents.SET_QUESTDISPLAY, (npcKey: string) => {
             this.currentQuest = this.getCurrentQuest(npcKey);
             this.currentCollectibleKey = this.currentQuest[this.currentCollectibleType].itemKey;
-            this.setQuestImage(this.currentQuest);
-            this.setQuestAmount(this.currentQuest);
+            // Bug: QuestAmount und Image wird wieder auf 0 oder anderes Collectible zurückgesetzt, wenn man alles 
+            // bei NPC abgibt. Keine Lösung gefunden, das zu beheben, trotz eingebauter Bedingung
+            if(this.isQuestCompleted()) {
+                return;
+            } else {
+                this.setQuestImage(this.currentQuest);
+                this.setQuestAmount(this.currentQuest);
+            }
         });
 
-        this.scene.events.on(GUIEvents.UPDATE_QUESTDISPLAY_PROGRESS, (collectibleKey: string) => {
-            if(this.currentCollectibleKey == collectibleKey) {
-                this.updateQuestProgress();
+        this.scene.events.on(GUIEvents.UPDATE_QUESTDISPLAY, (collectibleKey: string) => {
+            const partOfQuest = this.isCollectiblePartOfQuest(collectibleKey);
+            if(partOfQuest) {
+                if(this.currentCollectibleKey == collectibleKey) {
+                    this.updateQuestProgress(collectibleKey);
+                } else {
+                    if(this.isQuestCompleted()) {
+                        return;
+                    } else {
+                        this.changeTypeInQuest(collectibleKey);
+                        this.setQuestImage(this.currentQuest);
+                        this.updateQuestProgress(collectibleKey);
+                    }
+                }
             }
         });
 
         this.scene.events.on(GUIEvents.RESET_QUESTDISPLAY, () => {
-            if(!(this.amountOfCollectibleTypesInQuest > 1)) {
+            if(this.isQuestCompleted()) {
                 this.resetQuestDisplay();
             }
         });
 
-        this.scene.events.on(GUIEvents.RESET_QUESTDISPLAY_2, () => {
-            if(this.currentCollectibleType + 1 == this.amountOfCollectibleTypesInQuest) {
-                this.resetQuestDisplay();
-            }
-        });
-
-        this.scene.events.on(GUIEvents.SHOW_INFOTEXT_PAUSE, () => {
-            this.updateInfoText("Drücke ESC für Pause", true, GUIConstants.INFOTEXT_PAUSE_POSITION.X, GUIConstants.INFOTEXT_PAUSE_POSITION.Y);
-        });
-
-        this.scene.events.on(GUIEvents.HIDE_INFOTEXT_PAUSE, () => {
-            this.hideInfoText(false);
-        });
-
-        this.scene.events.on(GUIEvents.PRESSED_PAUSE, () => {
-            this.scene.scene.pause();
-            this.scene.scene.launch("PauseMenuLW");
-        });
-
-        this.scene.events.on(GUIEvents.SHOW_INFOTEXT_INVENTORY, () => {
-            this.updateInfoText("Drücke I für Inventar", true, GUIConstants.INFOTEXT_INVENTORY_POSITION.X, GUIConstants.INFOTEXT_INVENTORY_POSITION.Y);
-        });
-
-        this.scene.events.on(GUIEvents.HIDE_INFOTEXT_INVENTORY, () => {
-            this.hideInfoText(false);
-        });
-    }
-
-    /**
-     * Initializes button GUI entities, including the pause and inventory buttons.
-     * Those are always visible to the player. 
-     */
-    private initializeButtons(): void {
-        this.initializePauseButton();
-        this.initializeInventoryButton();
-    }
-
-    /**
-     * Creates and initializes the pauseButton entity which consists of a GUIImage and position component.
-     * 
-     * @throws {Error} If the pause button could not be created.
-     */
-    private initializePauseButton(): void {
-        const pauseButtonID = this.entityManager.addEntity();
-
-        const button = this.makeButton(GUIConstants.PAUSE_BUTTON_ORIGIN.X, GUIConstants.PAUSE_BUTTON_ORIGIN.Y, "pause_icon");
-        button.setScale(0.30);
-        const guiImageComponent = new GUIImageComponent(button);
-        const positionComponent = new PositionComponent(button.x, button.y);
-
-        this.entityManager.addComponent(pauseButtonID, ComponentID.GUI_IMAGE, guiImageComponent);
-        this.entityManager.addComponent(pauseButtonID, ComponentID.POSITION, positionComponent);
-
-        const tempEntity = this.entityManager.getEntity(pauseButtonID);
-        if(!tempEntity) { throw new Error("Error when creating pauseButton Entity."); }
-
-        this.pauseButton = tempEntity;
-
-        if(!this.scene.input.keyboard) { throw new Error("Keyboard input not found or not properly initialized."); }
-        this.scene.input.keyboard.on("keydown-ESC", () => {
-            this.scene.events.emit(GUIEvents.PRESSED_PAUSE);
-        });
-
-        guiImageComponent.image.on("pointerover", () => {
-            this.scene.events.emit(GUIEvents.SHOW_INFOTEXT_PAUSE);
-        });
-
-        guiImageComponent.image.on("pointerout", () => {
-            this.scene.events.emit(GUIEvents.HIDE_INFOTEXT_PAUSE);
-        });
-    }
-
-    /**
-     * Creates and initializes the inventoryButton entity which consists of a GUIImage and position component.
-     * 
-     * @throws {Error} If the inventory button could not be created.
-     */
-    private initializeInventoryButton(): void {
-        const pauseButtonID = this.entityManager.addEntity();
-
-        const button = this.makeButton(GUIConstants.INVENTORY_BUTTON_ORIGIN.X, GUIConstants.INVENTORY_BUTTON_ORIGIN.Y, "inventory_icon");
-        button.setScale(0.28);
-        const guiImageComponent = new GUIImageComponent(button);
-        const positionComponent = new PositionComponent(button.x, button.y);
-
-        this.entityManager.addComponent(pauseButtonID, ComponentID.GUI_IMAGE, guiImageComponent);
-        this.entityManager.addComponent(pauseButtonID, ComponentID.POSITION, positionComponent);
-
-        const tempEntity = this.entityManager.getEntity(pauseButtonID);
-        if(!tempEntity) { throw new Error("Error when creating inventoryButton Entity."); }
-
-        this.inventoryButton = tempEntity;
-
-        guiImageComponent.image.on("pointerover", () => {
-            this.scene.events.emit(GUIEvents.SHOW_INFOTEXT_INVENTORY);
-        });
-
-        guiImageComponent.image.on("pointerout", () => {
-            this.scene.events.emit(GUIEvents.HIDE_INFOTEXT_INVENTORY);
+        this.scene.events.on(GUIEvents.UPDATE_STATE_OF_QUESTS, (collectibleKey: string) => {
+            this.npcDeliveredCollectibles.push(collectibleKey);
         });
     }
 
@@ -274,27 +194,28 @@ export class InGameGUISystemLW {
     }
 
     /**
-     * Creates and initializes the infoText entity which consists of a GUIText, position and visibility component.
+     * Creates and initializes the keysInfo entity which consists of a GUIImage, Position and Visibility component.
      * 
-     * @throws {Error} If the quest info text could not be created.
+     * @throws {Error} If the keysInfo entity could not be created.
      */
-    private initializeInfoText(): void {
-        const hoverTextID = this.entityManager.addEntity();
+    private initializeKeysInfo(): void {
+        const buttonInfoID = this.entityManager.addEntity();
 
-        const hoverText = this.makeInfoText();
+        const descriptionImage = this.makeKeysInfo();
 
-        const textComponent = new GUITextComponent(hoverText);
-        const positionComponent = new PositionComponent(hoverText.x, hoverText.y);
-        const visibilityComponent = new VisibilityComponent(false);
+        const imageComponent = new GUIImageComponent(descriptionImage);
+        const positionComponent = new PositionComponent(descriptionImage.x, descriptionImage.y);
+        const visibilityComponent = new VisibilityComponent(true);
 
-        this.entityManager.addComponent(hoverTextID, ComponentID.GUI_TEXT, textComponent);
-        this.entityManager.addComponent(hoverTextID, ComponentID.POSITION, positionComponent);
-        this.entityManager.addComponent(hoverTextID, ComponentID.VISIBILITY, visibilityComponent);
+        this.entityManager.addComponent(buttonInfoID, ComponentID.GUI_IMAGE, imageComponent);
+        this.entityManager.addComponent(buttonInfoID, ComponentID.POSITION, positionComponent);
+        this.entityManager.addComponent(buttonInfoID, ComponentID.VISIBILITY, visibilityComponent);
 
-        const tempEntity = this.entityManager.getEntity(hoverTextID);
-        if(!tempEntity) { throw new Error("Error when creating infoText Entity."); }
+        const tempEntity = this.entityManager.getEntity(buttonInfoID);
+        if(!tempEntity) { throw new Error("Error when creating keysInfo Entity."); }
 
-        this.infoText = tempEntity;
+        descriptionImage.setVisible(visibilityComponent.isVisible);
+        this.keysInfo = tempEntity;
     }
 
     private initializeQuestHelper(): void {
@@ -302,16 +223,32 @@ export class InGameGUISystemLW {
     }
 
     /**
-     * Creates a Phaser image object which acts as a button by setting it interactive.
+     * Initializes the reference to the player required for access to the inventory helper.
      *
-     * @returns {Phaser.GameObjects.Image} The Phaser image object created.
+     * @throws {Error} - If the player entity does not exist or required components are missing.
      */
-    private makeButton(originX: number, originY: number, imageKey: string): Image {
-        const button = this.scene.add.image(originX, originY, imageKey);
-        button.setScrollFactor(0);
-        button.setDepth(GUIConstants.GUI_DEPTH);
-        button.setInteractive();
-        return button;
+    private initializePlayerEntityReference(): void {
+        this.playerEntity = this.entityManager.getEntitiesWithComponents([
+            ComponentID.VELOCITY,
+            ComponentID.POSITION,
+            ComponentID.SPRITE,
+            ComponentID.INPUT
+        ])[0];
+        if(!this.playerEntity) { throw new Error("Player entity does not exist."); }
+    }
+
+    /**
+     * Initializes the inventory helper for the player.
+     *
+     * @throws {Error} - If the player's inventory component is not found.
+     */
+    private initializeInventoryHelper(): void {
+        const inventoryComponent = this.playerEntity.components.get(
+            ComponentID.INVENTORY
+        ) as InventoryComponent | undefined;
+        if(!inventoryComponent) { throw new Error("InventoryComponent not found"); }
+
+        this.inventoryHelper = new InventoryHelper(inventoryComponent);
     }
 
     /**
@@ -368,7 +305,7 @@ export class InGameGUISystemLW {
 
         const messageBackground = this.scene.add.graphics();
 
-        const rectWidth = 500;
+        const rectWidth = 600;
         const rectHeight = 80;
         const originX = -rectWidth / 2;
         const originY = -rectHeight / 2;
@@ -386,8 +323,8 @@ export class InGameGUISystemLW {
         messageContent.setOrigin(0.5);
         messageContent.setName("messageContent");
 
-        const pickedUpItem = this.scene.add.image(0, -138, "collectible_wool"); // Achtung: das Offset von -138px kann nicht für alle Collectibles verwendet werden, bei manchen ragt das Collectible-Icon sonst in den Text hinein
-        pickedUpItem.setOrigin(0.5);
+        const pickedUpItem = this.scene.add.image(0, -60, "collectible_wool");
+        pickedUpItem.setOrigin(0.5, 1);
         pickedUpItem.setScale(0.32);
         pickedUpItem.setName("pickedUpItem");
 
@@ -399,60 +336,29 @@ export class InGameGUISystemLW {
     }
 
     /**
-     * Creates a Phaser text object.
+     * Creates a phaser image object that visually represents the description of the keys.
      *
-     * @returns {Phaser.GameObjects.Image} The Phaser text object created.
+     * @returns {Phaser.GameObjects.Image} The Phaser image object created.
      */
-    private makeInfoText(): Text {
-        const text = this.scene.add.text(
-            Constants.SPAWN_COORDINATES.X,
-            Constants.SPAWN_COORDINATES.Y,
-            " ", {
-                fontFamily: "Gurmukhi",
-                fontSize: "20px",
-                color: "#ffffff",
-            });
-        text.setAlpha(0);
-        text.setDepth(GUIConstants.GUI_DEPTH);
-        text.setScrollFactor(0);
-        return text;
-    }
-    
-    /**
-     * Updates the text content, position and visibility of the info text as soon as the player hovers 
-     * over the pause button or inventory button.
-     * Moves its position from the original initialization position (spawn point outside the game view)
-     * to the middle of the screen and makes it fully visible.
-     */
-    private updateInfoText(content: string, visible: boolean, positionX: number, positionY: number): void {
-        const infoTextComponent = this.getTextComponentFromInfoTextEntity();
+    private makeKeysInfo(): Image {
+        const descriptionImage = this.scene.add.image(450, 786, "keys_info");
+        descriptionImage.setScrollFactor(0);
+        descriptionImage.setDepth(GUIConstants.GUI_DEPTH - 5);
+        descriptionImage.setScale(0.5);
 
-        infoTextComponent.text.setText(`${content}`);
-
-        const infoTextVisibilityComponent = this.getVisibilityComponentFromInfoTextEntity();
-
-        infoTextVisibilityComponent.isVisible = visible;
-        infoTextComponent.text.setVisible(visible);
-        infoTextComponent.text.setAlpha(1);
-
-        const infoTextPositionComponent = this.getPositionComponentFromInfoTextEntity();
-
-        infoTextPositionComponent.x = positionX;
-        infoTextPositionComponent.y = positionY;
-        infoTextComponent.text.setPosition(positionX, positionY);
+        return descriptionImage;
     }
 
     /**
-     * Makes the info text fully invisible as soon as the player no longer hovers over the pause button
-     * or inventory button.
+     * Makes the description of the keys invisible as soon as the first collectible has been
+     * collected and thus the description is no longer needed.
+     * @param {boolean} visibility - The new visible state of the image.
      */
-    private hideInfoText(visible: boolean): void {
-        const infoTextComponent = this.getTextComponentFromInfoTextEntity();
-        const infoTextVisibilityComponent = this.getVisibilityComponentFromInfoTextEntity();
-
-        infoTextVisibilityComponent.isVisible = visible;
-        infoTextComponent.text.setVisible(visible);
-        infoTextComponent.text.setAlpha(0);
+    private setKeysInfoInvisible(visibility: boolean): void {
+        const imageComponent = this.getImageComponentFromKeysInfoEntity();
+        const visibilityComponent = this.getVisibilityComponentFromKeysInfoEntity();
+        imageComponent.image.setAlpha(0);
+        visibilityComponent.isVisible = visibility;
     }
 
     /**
@@ -486,8 +392,6 @@ export class InGameGUISystemLW {
 
         const collectibleIcon = imageComponent.image;
         collectibleIcon.setTexture(`${collectibleImageKey}`);
-        // hier evtl. Skalierungen noch anpassen (über .setScale(xxx)),
-        // da manche Collectibles zu groß sind und dann in den Text hinein ragen
     }
 
     /**
@@ -509,12 +413,13 @@ export class InGameGUISystemLW {
         if(!(this.amountOfCollectibleTypesInQuest === currentQuest.length)) {
             this.amountOfCollectibleTypesInQuest = currentQuest.length;
         }
-        this.amountNeeded = currentQuest[this.currentCollectibleType].amount;
+        const amountNeeded = currentQuest[this.currentCollectibleType].amount;
+        const amountCollected = this.inventoryHelper.getCollectibleCountByKey(this.currentCollectibleKey);
 
         const textComponent = this.getTextComponentFromQuestDisplayEntity();
         const progressText = textComponent.text;
 
-        progressText.setText(`0/${this.amountNeeded}`);
+        progressText.setText(`${amountCollected}/${amountNeeded}`);
         progressText.setAlpha(1);
     }
 
@@ -535,20 +440,24 @@ export class InGameGUISystemLW {
      * Updates the number of collected collectibles in the progress text of the quest display
      * after collecting a collectible.
      */
-    private updateQuestProgress(): void {
+    private updateQuestProgress(collectibleKey: string): void {
         const textComponent = this.getTextComponentFromQuestDisplayEntity();
         const progressText = textComponent.text;
 
-        this.amountCollected++;
-        progressText.setText(`${this.amountCollected}/${this.amountNeeded}`);
+        const amountCollected = this.inventoryHelper.getCollectibleCountByKey(collectibleKey);
+        const amountNeeded = this.currentQuest[this.currentCollectibleType].amount;
+        progressText.setText(`${amountCollected}/${amountNeeded}`);
 
-        if(this.amountCollected >= this.amountNeeded) {
-            if(this.currentCollectibleType + 1 < this.amountOfCollectibleTypesInQuest) {
-                this.currentCollectibleType++;
-                this.amountNeeded = this.currentQuest[this.currentCollectibleType].amount;
+        if(amountCollected >= amountNeeded) {
+            if(!this.isQuestCompleted()) {
+                this.currentCollectibleType = this.findNextOpenCollectibleTypeInQuest();
                 this.currentCollectibleKey = this.currentQuest[this.currentCollectibleType].itemKey;
-                this.amountCollected = 0;
-            } else {
+                const newAmountCollected = this.inventoryHelper.getCollectibleCountByKey(this.currentCollectibleKey);
+                const newAmountNeeded = this.currentQuest[this.currentCollectibleType].amount;
+                progressText.setText(`${newAmountCollected}/${newAmountNeeded}`);
+                this.setQuestImage(this.currentQuest);
+            }
+            else {
                 return;
             }
         }
@@ -561,8 +470,6 @@ export class InGameGUISystemLW {
     private resetQuestDisplay(): void {
         const progressText = this.getTextComponentFromQuestDisplayEntity();
         progressText.text.setAlpha(0);
-        this.amountNeeded = 0;
-        this.amountCollected = 0;
         this.amountOfCollectibleTypesInQuest = 0;
         this.currentCollectibleType = 0;
 
@@ -588,7 +495,7 @@ export class InGameGUISystemLW {
             duration: 500,
             ease: "Power1",
             onComplete: () => {
-                this.scene.time.delayedCall(2000, () => {
+                this.scene.time.delayedCall(1400, () => {
                     this.scene.tweens.add({
                         targets: container,
                         alpha: 0,
@@ -601,6 +508,74 @@ export class InGameGUISystemLW {
                 });
             }
         });
+    }
+
+    /**
+    * Checks if the given collectible is part of the current quest.
+    *
+    * @param {string} collectibleKey - The key of the collectible to check.
+    * @returns {boolean} - Returns `true` if the collectible is part of the quest, 
+    * otherwise `false` (e.g. if no quest is open).
+    */
+    private isCollectiblePartOfQuest(collectibleKey: string): boolean {
+        if(!this.currentQuest) {
+            return false;
+        }
+        return this.currentQuest.some(questItem => questItem.itemKey === collectibleKey);
+    }
+
+
+    /**
+    * Updates the current collectible type and key in the quest based on the given collectible key.
+    *
+    * @param {string} collectibleKey - The key of the collectible used to change the quest type.
+    */
+    private changeTypeInQuest(collectibleKey: string): void {
+        const index = this.currentQuest.findIndex(questItem => questItem.itemKey === collectibleKey);
+    
+        if(index !== -1) {
+            this.currentCollectibleType = index;
+        }
+        this.currentCollectibleKey = this.currentQuest[this.currentCollectibleType].itemKey;
+    }
+
+    /**
+    * Checks if the current quest is completed by verifying that all required collectibles
+    * have either been collected or already taken by the npc.
+    *
+    * @returns {boolean} - Returns `true` if the quest is completed, otherwise `false`.
+    */
+    private isQuestCompleted(): boolean {
+        if(!this.currentQuest) {
+            return false;
+        }
+
+        const allItemsCollected = this.currentQuest.every(questItem => 
+            this.inventoryHelper.getCollectibleCountByKey(questItem.itemKey) >= questItem.amount
+        );
+    
+        const allItemsDelivered = this.currentQuest.every(questItem => 
+            this.npcDeliveredCollectibles.includes(questItem.itemKey)
+        );
+    
+        return allItemsCollected || allItemsDelivered;
+    }
+
+    /**
+    * Finds the next collectible type in the current quest that still requires items to be collected.
+    *
+    * @throws {Error} - Throws an error if no open collectible type is found in the current quest.
+    * @returns {number} - The index of the next open collectible type in the quest.
+    */
+    private findNextOpenCollectibleTypeInQuest(): number {
+        for(let i = 0; i < this.currentQuest.length; i++) {
+            const collectedAmount = this.inventoryHelper.getCollectibleCountByKey(this.currentQuest[i].itemKey);
+    
+            if(collectedAmount < this.currentQuest[i].amount) {
+                return i;
+            }
+        }
+        throw new Error("No open collectible type found in the current quest.");
     }
 
     /**
@@ -692,7 +667,7 @@ export class InGameGUISystemLW {
     private getImageComponentFromPickupMessageEntity(): GUIImageComponent {
         const imageComponent = this.pickupMessage.components.get(
             ComponentID.GUI_IMAGE) as GUIImageComponent | undefined;
-        if(!imageComponent) { throw new Error("ImageComponent from PickupMessage not found.");}
+        if(!imageComponent) { throw new Error("ImageComponent from pickupMessage not found.");}
         return imageComponent;
     }
 
@@ -711,39 +686,29 @@ export class InGameGUISystemLW {
     }
 
     /**
-     * Retrieves the `GUITextComponent` from the info text entity.
+     * Retrieves the `GUIImageComponent` from the keys info entity.
      *
-     * @returns {GUITextComponent} The `GUITextComponent` associated with the info text entity.
-     * @throws {Error} If the `GUITextComponent` cannot be found.
+     * @returns {GUIImageComponent} The `GUIImageComponent` associated with the keys info entity.
+     * @throws {Error} If the `GUIImageComponent` cannot be found.
      */
-    private getTextComponentFromInfoTextEntity(): GUITextComponent {
-        const textComponent = this.infoText.components.get(ComponentID.GUI_TEXT) as GUITextComponent | undefined;
-        if(!textComponent) { throw new Error("TextComponent from infoText cannot be found."); }
-        return textComponent;
+    private getImageComponentFromKeysInfoEntity(): GUIImageComponent {
+        const imageComponent = this.keysInfo.components.get(
+            ComponentID.GUI_IMAGE) as GUIImageComponent | undefined;
+        if(!imageComponent) { throw new Error("ImageComponent from keysInfo not found.");}
+        return imageComponent;
     }
 
     /**
-     * Retrieves the `VisibilityComponent` from the info text entity.
+     * Retrieves the `VisibilityComponent` from the keys info entity.
      *
-     * @returns {VisibilityComponent} The `GUITextComponent` associated with the info text entity.
+     * @returns {VisibilityComponent} The `VisibilityComponent` associated with the keys info entity.
      * @throws {Error} If the `VisibilityComponent` cannot be found.
      */
-    private getVisibilityComponentFromInfoTextEntity(): VisibilityComponent {
-        const visibilityComponent = this.infoText.components.get(
-            ComponentID.VISIBILITY) as VisibilityComponent | undefined;
-        if(!visibilityComponent) { throw new Error("VisibilityComponent from infoText cannot be found"); }
-        return visibilityComponent;
-    }
-
-    /**
-     * Retrieves the `PositionComponent` from the info text entity.
-     *
-     * @returns {PositionComponent} The `PositionComponent` associated with the info text entity.
-     * @throws {Error} If the `PositionComponent` cannot be found.
-     */
-    private getPositionComponentFromInfoTextEntity(): PositionComponent {
-        const positionComponent = this.infoText.components.get(ComponentID.POSITION) as PositionComponent | undefined;
-        if(!positionComponent) { throw new Error("PositionComponent from infoText cannot be found"); }
-        return positionComponent;
-    }
+        private getVisibilityComponentFromKeysInfoEntity(): VisibilityComponent {
+            const visibilityComponent = this.keysInfo.components.get(
+                ComponentID.VISIBILITY
+            ) as VisibilityComponent | undefined;
+            if(!visibilityComponent) { throw new Error("VisibilityComponent from keysInfo cannot be found."); }
+            return visibilityComponent;
+        }
 }

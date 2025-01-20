@@ -1,0 +1,9 @@
+{
+    "instructions": {
+        "movement": "Du kannst die Tasten W, A, S, D nutzen, um dich in allen Richtungen fortbewegen zu können. Statte doch gleich mal deinen Eltern in dem Haus links neben dir einen Besuch ab!",
+        "interact": "Wenn dieses Symbol erscheint, kannst du mit dem Objekt durch Drücken der Aktionstaste E interagieren.",
+        "collect": "Wenn dieses Symbol erscheint, kannst du durch Drücken der Aktionstaste E einen Gegenstand einsammeln. Dieser wandert dann in dein Inventar. Sei wachsam, viele Tränke, die du später gebrauchen wirst, kannst du in den Büschen finden.",
+        "inventory": "Drücke I, um dein Inventar über die gesammelten Gegenstände zu öffnen. Mit ESC kannst du es wieder schließen.",
+        "transition": "Du wunderst dich sicher, wo deine Eltern sind... Und ich habe eine Befürchtung, Mila. Die Bindung zu deinen Eltern hat aufgrund deiner Fähigkeit, zwischen den Welten zu wandeln, den Weg für die dunklen Kreaturen geöffnet. Die Barriere besteht zwar noch, doch sie konnten diese Bindung nutzen, um sie zu entführen. Ich kann die Präsenz der dunklen Kreaturen hier in deiner Nähe spüren. Wappne dich für deinen ersten Kampf in der dunklen Welt, ich begleite dich."
+    }
+}

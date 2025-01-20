@@ -1,6 +1,7 @@
 import { EntityManager } from "../Entity/EntityManager.ts";
 import { BgSoundComponent } from "../Components/BgSoundComponent.ts";
-import {ComponentID} from "../Constants/ComponentID.ts";
+import { ComponentID } from "../Constants/ComponentID.ts";
+import { SoundEvents } from "../Constants/SoundEvents.ts";
 
 /**
  * A system that manages the background music played in the scene.
@@ -8,6 +9,8 @@ import {ComponentID} from "../Constants/ComponentID.ts";
 export class BgSoundSystem {
     private entityManager: EntityManager;
     private scene: Phaser.Scene;
+
+    private audioKey: string;
 
     /**
      * Creates an instance of the `BgSoundSystem`.
@@ -20,11 +23,23 @@ export class BgSoundSystem {
         this.scene = scene;
     }
 
+    public create(): void {
+        this.initializeBgSound();
+
+        this.scene.events.on(SoundEvents.BG_PLAY, () => {
+            this.playSound();
+        });
+
+        this.scene.events.on(SoundEvents.BG_STOP, () => {
+            this.stopSound();
+        });
+    }
+
     /**
-     * Plays the background music as soon as the scene starts.
+     * Initializes the background music for the scene.
      * The background music is determined by the first entity with a 'BgSound' component.
      */
-    public create(): void {
+    private initializeBgSound(): void {
         const bgSoundEntity = this.entityManager.getEntitiesWithComponents([ComponentID.BG_SOUND])[0];
         const bgSoundComponent = bgSoundEntity.components.get(ComponentID.BG_SOUND) as BgSoundComponent | undefined;
 
@@ -32,33 +47,28 @@ export class BgSoundSystem {
             throw new Error("BgSoundComponent not found.");
         }
 
-        this.playSound(bgSoundComponent);
+        this.audioKey = bgSoundComponent.audioKey;
     }
 
     /**
-     * Stops the background music.
-     * Primarily used when changing scenes.
+     * Plays the background music when the event is fired.
      */
-    public update(): void {
-        this.stopSound();
+    private playSound(): void {
+        if(!this.scene.sound.get(this.audioKey)) {
+            const sound = this.scene.sound.add(this.audioKey, {
+                loop: true,
+                volume: 1,
+            });
+            sound.play();
+        }
     }
 
     /**
-     * Plays the background music.
-     *
-     * @param {BgSoundComponent} bgSoundComponent - The component that contains the audio.
-     */
-    private playSound(bgSoundComponent: BgSoundComponent): void {
-        this.scene.sound.play(bgSoundComponent.audioKey, {
-            loop: true,
-            volume: 1,
-        });
-    }
-
-    /**
-     * Stops the background music.
+     * Stops the background music when the event is fired.
      */
     private stopSound(): void {
-        this.scene.sound.pauseAll();
+        const sound = this.scene.sound.get(this.audioKey);
+        sound.stop();
+        sound.destroy();
     }
 }

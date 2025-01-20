@@ -1,6 +1,30 @@
 {
   "npcs": [
     {
+      "type": "npc_milas_mother",
+      "interactions": [
+        {
+          "content": "Mila, Liebes, könntest du mir einen Gefallen tun? Ich brauche noch frische Pilze für die Suppe. Die kleinen Rotbraunen mit den glatten Hüten. Aber komm´ bitte bald wieder nach Hause!",
+          "isCompleted": false,
+          "condition": null,
+          "reward": null
+        },
+        {
+          "content": "Danke für die Pilze, Liebes. Die Suppe wird bald fertig sein. Aber schau doch ruhig noch mal im Dorf vorbei, das Wetter ist einfach zu schön, um den ganzen Tag hierzubleiben. Und wenn du zurückkommst, erzähl mir, was es so Neues gibt.",
+          "isCompleted": false,
+          "condition": {
+            "collectibleKey": "collectible_mushroom",
+            "amountNeeded": 5,
+            "rejectionMessage": "Hast du sie nicht gefunden? Gehe am besten in den dichten Wald außerhalb des Dorfes."
+          },
+          "reward": {
+            "rewardKey": "collectible_potion_health_strong",
+            "amount": 1
+          }
+        }
+      ]
+    },
+    {
       "type": "npc_villager",
       "interactions": [
         {
@@ -18,7 +42,7 @@
             "rejectionMessage": "Ah, da bist du ja! Aber die Wolle hast du noch nicht… Langsam wird es wirklich kalt. Neben deinem Haus sind doch so viele Schafe, oder nicht?"
           },
           "reward": {
-            "rewardKey": "collectible_potion_health",
+            "rewardKey": "collectible_potion_health_strong",
             "amount": 1
           }
         }
@@ -52,7 +76,7 @@
             "rejectionMessage": "Felder, Mila, Felder! Glaub´ mir, dort gibt´s die besten Würmer."
           },
           "reward": {
-            "rewardKey": "collectible_potion_defense",
+            "rewardKey": "collectible_potion_defense_strong",
             "amount": 1
           }
         }
@@ -87,7 +111,7 @@
             "rejectionMessage": "Und die Äste für das Feuer? In dem kleinen Wäldchen hier bei meiner Hütte solltest du fündig werden, Kleines."
           },
           "reward": {
-            "rewardKey": "collectible_potion_attack",
+            "rewardKey": "collectible_potion_attack_strong",
             "amount": 1
           }
         }

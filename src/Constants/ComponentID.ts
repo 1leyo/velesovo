@@ -48,4 +48,8 @@ export enum ComponentID {
     ENEMY_TYPE = "enemyType",
     MAGIC = "Magic",
     STATUS = "Status",
+    ACTION_KEY = "ActionKey",
+    ACTION_PROMPT = "ActionPrompt ",
+    VIDEO = "Video",
+    INSTRUCTION_CONTENT = "InstructionContent"
 }
