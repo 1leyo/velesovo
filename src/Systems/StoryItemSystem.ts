@@ -11,6 +11,7 @@ import { VisibilityComponent } from "../Components/VisibilityComponent.ts";
 import { VideoComponent } from "../Components/VideoComponent.ts";
 import { IDComponent } from "../Components/IDComponent.ts";
 import { SoundEvents } from "../Constants/SoundEvents.ts";
+import { ErrorMessage } from "../Constants/ErrorMessage.ts";
 
 /**
  * A system that manages the action prompts played in the scene.
@@ -57,6 +58,7 @@ export class StoryItemSystem {
                 //this.scene.scene.pause();
                 this.scene.events.emit(SoundEvents.BG_STOP);
 
+                if(!this.scene.input.keyboard) { throw new Error(ErrorMessage.KEYBOARD_INPUT_NOT_AVAILABLE); }
                 this.scene.input.keyboard.on("keydown-ENTER", () => {
                     video.stop();
                     video.destroy();
