@@ -5,4 +5,5 @@ export class Combat {
     public static readonly PLAYER_NAME = "Mila";
     public static readonly PLAYER_HAS_MAGIC = false;
     public static readonly PLAYER_MAX_MANA = 0;
+    public static readonly BLOCK_DAMAGE_REDUCTION = 0.5;
 }

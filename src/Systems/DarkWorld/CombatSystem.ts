@@ -32,6 +32,8 @@ export class CombatSystem {
     private reactionKeyVisible: boolean;
     private reactionKeyHit: boolean;
 
+    private currentBlockValue: number = 1;
+
     private battleAnimationSystem: BattleAnimationSystem;
     private battleInterface: BattleInterface;
     private actionIconsManager: ActionIconsManager;
@@ -102,10 +104,10 @@ export class CombatSystem {
                 console.log("бой уже завершился");
                 return;
             }
-            this.scene.time.delayedCall(3750, () => {
+            this.scene.time.delayedCall(2500, () => {
                 this.battleInterface.update(this.player, this.enemies);
             }, [], this);
-            this.scene.time.delayedCall(7500, () => {
+            this.scene.time.delayedCall(6500, () => {
                 this.scene.events.emit(CombatEvents.ENEMY_ATTACK_START);
             }, [], this);
 
@@ -121,7 +123,7 @@ export class CombatSystem {
         });
 
         this.scene.events.on(CombatEvents.ENEMY_ATTACKS, (attackDamage: number) => {
-            if(!this.combatRunning || this.gameOver) {
+            if(this.gameOver) {
                 console.log("Enemy attack ignored because combat is over.");
                 return;
             }
@@ -152,6 +154,13 @@ export class CombatSystem {
                 this.onReactionKeyDone(reactionMultiplier);
             }
         );
+
+        this.scene.events.on(CombatEvents.TRIGGER_BLOCK_KEY, () => {
+            this.onTriggerBlockKey();
+        });
+        this.scene.events.on(CombatEvents.BLOCK_KEY_DONE, (blockValue: number) => {
+            this.onBlockKeyDone(blockValue);
+        });
     }
 
     public update(): void {
@@ -185,6 +194,24 @@ export class CombatSystem {
         });
     }
 
+    private onTriggerBlockKey(): void {
+        // Изначально считаем, что блок = 1 (нет снижения урона)
+        let blockValue = 1;
+        const text = this.showReactionKey(); // аналогично вашему showReactionKey()
+
+        // Через 1 секунду проверяем, нажал ли игрок E:
+        this.scene.time.delayedCall(1000, () => {
+            if (this.reactionKeyHit) {
+                // Если успел нажать, урон врага делим в 2 раза
+                blockValue = Combat.BLOCK_DAMAGE_REDUCTION;
+                console.log("Сработал блок! Урон от врага уменьшен.");
+            }
+            // Сообщаем системе, что проверка завершена
+            this.scene.events.emit(CombatEvents.BLOCK_KEY_DONE, blockValue);
+            this.hideReactionKey(text);
+        });
+    }
+
     private hideReactionKey(text: Text): void {
         text.destroy();
         this.reactionKeyHit = false;
@@ -199,12 +226,12 @@ export class CombatSystem {
         this.reactionKeyVisible = true;
         return this.scene.add
             .text(x, y, letter, {
-                font: "48px Arial",
-                fill: "#ff0000",
-                stroke: "#ffffff",
-                strokeThickness: 6
+                font: "100px Deutsch",
+                fill: "#880000",
+                stroke: "#000000",
+                strokeThickness: 2
             })
-            .setOrigin(0.5);
+            .setOrigin(0.5).setDepth(8);
     }
 
     private onReactionKeyDone(reactionMultiplier: number): void {
@@ -214,13 +241,16 @@ export class CombatSystem {
         }
         // Итоговый урон = (база с учётом зелья) * (нажатие E или 1)
         const totalDamage = this.playerBaseDamage * reactionMultiplier;
-
-        console.log("Base damage from AttackManager:", this.playerBaseDamage);
-        console.log("Reaction multiplier:", reactionMultiplier);
-        console.log("Total final damage:", totalDamage);
-
         const attackData = new PlayerAttackData(totalDamage, this.selectedEnemyID, 1);
         this.scene.events.emit(CombatEvents.PLAYER_ATTACKS, attackData);
+    }
+
+    /**
+     * Сюда прилетает итоговый коэффициент (0.5 или 1),
+     * который мы потом учтём при подсчёте урона в executeEnemyAttack.
+     */
+    private onBlockKeyDone(blockValue: number): void {
+        this.currentBlockValue = blockValue;
     }
 
     /**
@@ -286,15 +316,6 @@ export class CombatSystem {
         return false;
     }
 
-    /*
-    private startCombat(): void {
-        if(!this.combatRunning && !this.gameOver) {
-            this.combatRunning = true;
-        }
-    }
-    //TODO хз что это надо посмотреть где надо это использовать
-     */
-
     private stopCombat(): void {
         this.combatRunning = false;
     }
@@ -330,16 +351,29 @@ export class CombatSystem {
                 const enemyID = idComponent.id;
 
                 this.scene.time.delayedCall(delay, () => {
-                    if(!this.combatRunning) {return;}
-                    this.battleAnimationSystem.enemyMoveToAttack(enemyID);
-                    this.scene.time.delayedCall(4000, () => {
-                        if(!this.combatRunning) {return;}
-                        this.scene.events.emit(CombatEvents.ENEMY_ATTACKS, attackDamageComponent.attackDamage);
-                        this.battleInterface.update(this.player, this.enemies);
-                    });
-                });
+                    if (!this.combatRunning) return;
 
-                delay += 7500;
+                    // Сначала регистрируем слушатель на BLOCK_KEY_DONE
+                    this.scene.events.once(CombatEvents.BLOCK_KEY_DONE, (blockValue: number) => {
+                        if (!this.combatRunning) return;
+                        this.scene.events.emit(
+                            CombatEvents.ENEMY_ATTACKS,
+                            attackDamageComponent.attackDamage * blockValue
+                        );
+                        console.log("ENEMY_ATTACKS: " + enemyID);
+                        this.scene.time.delayedCall(2500, () => {
+                            this.battleInterface.update(this.player, this.enemies);
+                        }, [], this);
+                    });
+
+                    // Теперь запускаем анимацию (если нужно - сразу или с задержкой)
+                    this.battleAnimationSystem.enemyMoveToAttack(enemyID);
+
+                    // После этого «пробуждаем» проверку блока
+                    // (лучше делать без лишней задержки, либо если нужна задержка – её выставлять отдельно)
+                    this.scene.events.emit(CombatEvents.TRIGGER_BLOCK_KEY);
+                });
+                delay += 6500;
             }
         });
 
@@ -393,6 +427,9 @@ export class CombatSystem {
             throw new Error("No HealthComponent found.");
         }
 
+        console.log(`Player health before attack: ${healthComponent.currentHealth}`);
+        console.log(`Incoming attack damage: ${attackDamage}, Defense multiplier: ${this.defenseMultiplier}`);
+
         healthComponent.decreaseCurrentHealth(attackDamage, this.defenseMultiplier);
 
         console.log(`Player health: ${healthComponent.currentHealth}`);
@@ -402,6 +439,8 @@ export class CombatSystem {
             console.log("Player is dead. Starting fade-out animation.");
             this.fadeOutPlayer();
         }
+
+
 
         // Сразу проверяем, не закончился ли бой
         this.evaluateCombatParameters();

@@ -89,7 +89,7 @@ export class BattleAnimationSystem {
 
         // TODO: Implement key press functionality here in the future
 
-        sprite.scene.time.delayedCall(3000, () => {
+        sprite.scene.time.delayedCall(2000, () => {
 
             // Анимация атаки
             this.battleAnimationManager.playStaticAnimation(
@@ -176,7 +176,7 @@ export class BattleAnimationSystem {
 
         // TODO: Implement key press functionality here in the future (if required)
 
-        sprite.scene.time.delayedCall(3000, () => {
+        sprite.scene.time.delayedCall(2000, () => {
 
            // console.log("Mila pre-defense");
             // Анимация защиты для Милы
