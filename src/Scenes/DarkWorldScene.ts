@@ -9,21 +9,12 @@ import { EnemyInformationRenderSystem } from "../Systems/DarkWorld/EnemyInformat
 import { CombatSystem } from "../Systems/DarkWorld/CombatSystem.ts";
 import { ActiveComponent } from "../Components/ActiveComponent.ts";
 
-import {TestInventoryHelper} from "../Systems/BattleInterface/TestInventoryHelper.ts";
-//import {ActionIconsManager} from "../Systems/ActionIconsManager.ts";
-
-
 export class DarkWorldScene extends Phaser.Scene {
     private entityManager: EntityManager;
     private triggerZoneEntity: Entity;
     private levelID: string;
 
     private combatSystem: CombatSystem;
-
-    //private actionIconsManager: ActionIconsManager;
-
-
-    private TestInventoryHelper: TestInventoryHelper;
 
     constructor() { super({ key: "DarkWorldScene" }); }
 
@@ -64,14 +55,6 @@ export class DarkWorldScene extends Phaser.Scene {
 
         this.combatSystem = new CombatSystem(this.entityManager, this, player, enemies, enemyIDs);
         this.combatSystem.create();
-
-
-        //this.actionIconsManager = new ActionIconsManager(this, this.entityManager);
-        //this.actionIconsManager.initializeParticipantsIcons(enemyIDs);
-
-        this.TestInventoryHelper = new TestInventoryHelper(this, this.entityManager);
-        this.TestInventoryHelper.addTestPotionsToInventory();
-
 
         //TODO: CHANGE THIS
         if(this.input.keyboard) {
