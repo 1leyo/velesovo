@@ -4,13 +4,13 @@
       "name": "button_pause",
       "x": 1553,
       "y": 226,
-      "key": "ESC",
+      "key": "SPACE",
       "image": "pause_icon",
       "scale":  0.30,
       "isVisible": true,
       "infoText": [
         {
-          "text": "Drücke ESC für Pause",
+          "text": "Drücke Leertaste für Pause",
           "x": 1305,
           "y": 216
         }
