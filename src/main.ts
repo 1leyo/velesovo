@@ -27,13 +27,12 @@ const config: Types.Core.GameConfig = {
         PauseMenuLW,
         PauseMenuDW,
         DarkWorldScene,
-        PauseMenuDW
     ],
     physics: {
         default: "matter",
         matter: {
             gravity: { x: 0, y: 0 },
-            debug: false
+            debug: true
         }
     }
 };

@@ -18,10 +18,6 @@ import { InGameGUISystemLW } from "../Systems/InGameGUISystemLW.ts";
 import { TriggerzoneFactory } from "../Factories/TriggerzoneFactory.ts";
 import { TriggerzoneSystem } from "../Systems/TriggerzoneSystem.ts";
 import { SceneSwitchSystem } from "../Systems/SceneSwitchSystem.ts";
-import { ComponentID } from "../Constants/ComponentID.ts";
-import { GUIEvents } from "../Constants/GUIEvents.ts";
-import { PositionComponent } from "../Components/PositionComponent.ts";
-import { StateManager } from "../StateStorage/StateManager.ts";
 import { ButtonFactory } from "../Factories/ButtonFactory.ts";
 import { ButtonSystem } from "../Systems/ButtonSystem.ts";
 import { InventoryItemFactory } from "../Factories/InventoryItemFactory.ts";
@@ -70,8 +66,6 @@ export class LightWorldScene extends Phaser.Scene {
         this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
             this.deactivateEvents();
 
-            this.entityManager = new EntityManager();
-
             this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
                 this.deactivateEvents();
 
@@ -93,6 +87,8 @@ export class LightWorldScene extends Phaser.Scene {
     }
 
     public create(): void {
+        this.entityManager = new EntityManager();
+
         this.initializeFactories();
 
         this.playerFactory.create();
@@ -146,7 +142,7 @@ export class LightWorldScene extends Phaser.Scene {
         this.npcFactory = new NPCFactory(this.entityManager, this);
         this.collectibleFactory = new CollectibleFactory(this.entityManager, this);
         this.mapFactory = new IsometricMapFactory(this.entityManager, this);
-        this.bgSoundFactory = new BgSoundFactory(this.entityManager);
+        this.bgSoundFactory = new BgSoundFactory(this.entityManager, "snd_LightWorld");
         this.triggerZoneFactory = new TriggerzoneFactory(this.entityManager, this);
         this.inventoryItemFactory = new InventoryItemFactory(this.entityManager, this);
         this.bgSoundFactory = new BgSoundFactory(this.entityManager, "snd_LightWorld");

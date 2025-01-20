@@ -1,11 +1,6 @@
 import Phaser from "phaser";
 import {BattleAnimationSystem} from "../BattleAnimationSystem.ts";
 import {EntityManager} from "../../Entity/EntityManager.ts";
-
-//import { Entity } from "../../Entity/Entity.ts";
-//import { AttackDamageComponent } from "../../Components/AttackDamageComponent.ts";
-//import { ComponentID } from "../../Constants/ComponentID.ts";
-import { PlayerAttackData } from "../../Data/PlayerAttackData.ts";
 import { CombatEvents } from "../../Constants/CombatEvents.ts";
 import {Combat} from "../../Constants/Combat.ts";
 import {CombatSystem} from "../DarkWorld/CombatSystem.ts";
