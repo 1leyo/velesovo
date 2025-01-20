@@ -207,6 +207,11 @@ export class DialogueGUISystem {
             this.setTextVisibility(true);
         });
 
+        this.scene.events.on(GUIEvents.HIDE_INITIAL_INSTRUCTION, () => {
+            this.setTextVisibility(false);
+            this.closeUpImage = undefined;
+        });
+
         this.scene.events.once(GUIEvents.SHOW_COLLECT_INSTRUCTION, () => {
             const instructions = this.getInstructionContentComponentFromCrystalEntity();
             const closeUpImage = this.getGUIImageComponentFromCrystalEntity();
