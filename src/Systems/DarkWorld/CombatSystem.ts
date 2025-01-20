@@ -34,8 +34,6 @@ export class CombatSystem {
 
     private currentBlockValue: number = 1;
 
-    private reactionKeys: string[] = ["X", "E", "N", "D"]; // Массив доступных кнопок
-    private currentReactionKey: string = ""; // Текущая случайная кнопка
 
     private battleAnimationSystem: BattleAnimationSystem;
     private battleInterface: BattleInterface;
@@ -221,6 +219,7 @@ export class CombatSystem {
         this.reactionKeyVisible = false;
     }
 
+
     private showReactionKey(): Text {
         const letter = "E";
         const x = this.scene.cameras.main.width / 2;
@@ -364,7 +363,7 @@ export class CombatSystem {
                             attackDamageComponent.attackDamage * blockValue
                         );
                         console.log("ENEMY_ATTACKS: " + enemyID);
-                        this.scene.time.delayedCall(2500, () => {
+                        this.scene.time.delayedCall(2000, () => {
                             this.battleInterface.update(this.player, this.enemies);
                         }, [], this);
                     });
