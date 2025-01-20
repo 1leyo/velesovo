@@ -34,6 +34,9 @@ export class CombatSystem {
 
     private currentBlockValue: number = 1;
 
+    private reactionKeys: string[] = ["X", "E", "N", "D"]; // Массив доступных кнопок
+    private currentReactionKey: string = ""; // Текущая случайная кнопка
+
     private battleAnimationSystem: BattleAnimationSystem;
     private battleInterface: BattleInterface;
     private actionIconsManager: ActionIconsManager;
