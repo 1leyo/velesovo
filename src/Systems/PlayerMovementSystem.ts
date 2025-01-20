@@ -93,7 +93,7 @@ export class PlayerMovementSystem {
                 this.scene.events.emit(SoundEvents.STEPS_STOP);
             }
 
-            const sprite = spriteComponent.sprite;
+            const sprite = spriteComponent.sprite as Phaser.Physics.Matter.Sprite;
             sprite.setVelocity(velocityComponent.velocityX, velocityComponent.velocityY);
 
             positionComponent.x = sprite.x;
