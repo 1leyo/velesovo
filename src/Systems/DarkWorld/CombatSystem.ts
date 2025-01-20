@@ -546,9 +546,10 @@ export class CombatSystem {
     }
 
     private offsetPlayerPosition(): void {
-        const position = StateManager.loadPlayerPosition();
+        const stateManager = StateManager.getInstance();
+        const position = stateManager.loadPlayerPosition();
         console.warn("Player position has been offset. To not re-trigger combat. This will be fixed in the future!");
-        StateManager.savePlayerPosition(position.x + 250, position.y);
+        stateManager.savePlayerPosition(position.x + 250, position.y);
     }
 
     private deleteEnemies(): void {
