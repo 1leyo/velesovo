@@ -9,6 +9,7 @@ import { CollectibleSystem } from "../../Systems/CollectibleSystem.ts";
 import { InventoryComponent } from "../../Components/InventoryComponent.ts";
 import { CollectibleComponent } from "../../Components/CollectibleComponent.ts";
 import { VisibilityComponent } from "../../Components/VisibilityComponent.ts";
+import { ErrorMessage } from "../../Constants/ErrorMessage.ts";
 
 class MockScene {
     events = {
@@ -96,7 +97,7 @@ describe("system class CollectibleSystem", () => {
         entityManager.addComponent(playerEntity, ComponentID.INPUT, mockInput);
         entityManager.addComponent(playerEntity, ComponentID.INVENTORY, inventoryComponent);
 
-        expect(() => new CollectibleSystem(entityManager, scene as never)).toThrowError("Player entities either too many or not found at all.");
+        expect(() => new CollectibleSystem(entityManager, scene as never)).toThrowError(ErrorMessage.PLAYER_ENTITY_COUNT_INVALID);
     });
 
     it("Should properly not collect an item when 'E' is pressed but distance is to far.", () => {

@@ -7,6 +7,7 @@ import { ComponentID } from "../Constants/ComponentID.ts";
 import Sprite = Phaser.Physics.Matter.Sprite;
 import Phaser from "phaser";
 import { Entity } from "../Entity/Entity.ts";
+import { ErrorMessage } from "../Constants/ErrorMessage.ts";
 
 const COLLECTIBLE_KEY = "collectible_mushroom";
 
@@ -66,7 +67,7 @@ describe("helper class InventoryHelper", () => {
         const entity = new Entity("mock");
         inventoryComponent.inventory.set(entity.id, entity);
 
-        expect(() => { inventoryHelper.getCollectibleCountByKey(COLLECTIBLE_KEY); }).toThrowError("SpriteComponent not found.");
+        expect(() => { inventoryHelper.getCollectibleCountByKey(COLLECTIBLE_KEY); }).toThrowError(ErrorMessage.GENERIC_COMPONENT_NOT_AVAILABLE);
     });
 
     it("Should return the display name of a collectible based on its key", () => {
