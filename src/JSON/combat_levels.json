@@ -1,0 +1,12 @@
+{
+  "levels": [
+    {
+      "id": "test_zone",
+      "enemies": [
+        "umrun_startPosition1",
+        "umrun_startPosition2",
+        "umrun_startPosition3"
+      ]
+    }
+  ]
+}

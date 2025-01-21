@@ -5,9 +5,14 @@ import { VelocityComponent } from "../Components/VelocityComponent.ts";
 import { SpriteComponent } from "../Components/SpriteComponent.ts";
 import { InputComponent } from "../Components/InputComponent.ts";
 import { ComponentID } from "../Constants/ComponentID.ts";
-import Key = Phaser.Input.Keyboard.Key;
 import { InventoryComponent } from "../Components/InventoryComponent.ts";
 import { Factory } from "./Factory.ts";
+import { HealthComponent } from "../Components/HealthComponent.ts";
+import { Combat } from "../Constants/Combat.ts";
+import { AttackDamageComponent } from "../Components/AttackDamageComponent.ts";
+import Key = Phaser.Input.Keyboard.Key;
+import {NameComponent} from "../Components/NameComponent.ts";
+import {MagicComponent} from "../Components/MagicComponent.ts";
 import { StateManager } from "../StateStorage/StateManager.ts";
 import { ErrorMessage } from "../Constants/ErrorMessage.ts";
 
@@ -62,10 +67,21 @@ export class PlayerFactory implements Factory {
         sprite.setScale(0.08, 0.08);
         sprite.setFixedRotation();
 
+        const healthComponent = new HealthComponent(Combat.PLAYER_MAX_HEALTH);
+        const attackDamageComponent = new AttackDamageComponent(Combat.PLAYER_ATTACK_DAMAGE);
+
+        this.entityManager.addComponent(playerEntity, ComponentID.TYPE, "player");
         this.entityManager.addComponent(playerEntity, ComponentID.POSITION, new PositionComponent(sprite.x, sprite.y));
         this.entityManager.addComponent(playerEntity, ComponentID.VELOCITY, new VelocityComponent(0, 0));
         this.entityManager.addComponent(playerEntity, ComponentID.SPRITE, new SpriteComponent(sprite));
         this.entityManager.addComponent(playerEntity, ComponentID.INVENTORY, new InventoryComponent());
+        this.entityManager.addComponent(playerEntity, ComponentID.HEALTH, healthComponent);
+        this.entityManager.addComponent(playerEntity, ComponentID.ATTACK_DAMAGE, attackDamageComponent);
+
+        this.entityManager.addComponent(playerEntity, ComponentID.NAME,
+            new NameComponent(Combat.PLAYER_NAME));
+        this.entityManager.addComponent(playerEntity, ComponentID.MAGIC,
+            new MagicComponent(Combat.PLAYER_HAS_MAGIC, Combat.PLAYER_MAX_MANA));
 
         if(!this.scene.input.keyboard) { throw new Error(ErrorMessage.KEYBOARD_INPUT_NOT_AVAILABLE); }
         const keys = this.scene.input.keyboard.addKeys("W,A,S,D,E") as { [key: string]: Key };
