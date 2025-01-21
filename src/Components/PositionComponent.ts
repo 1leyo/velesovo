@@ -1,11 +1,20 @@
 import { Component } from "./Component.ts";
 
 /**
- * A component that stores positional data (x, y) for an entity in an Entity-Component-System (ECS).
- * Implements the `Component` interface.
+ * The `PositionComponent` stores positional data (x, y) for an entity in an Entity-Component-System (ECS).
+ * It is used to define the location of an entity in a 2D space.
  */
 export class PositionComponent implements Component {
+    /**
+     * The x-coordinate of the entity's position.
+     * @type {number}
+     */
     public x: number;
+
+    /**
+     * The y-coordinate of the entity's position.
+     * @type {number}
+     */
     public y: number;
 
     /**
