@@ -7,7 +7,7 @@
       "name": "Umrun1",
       "enemyType": "minion",
       "maxHealth": 50,
-      "attackDamage": 10,
+      "attackDamage": 5,
       "hasMagic": false,
       "maxMagic": 0
     },

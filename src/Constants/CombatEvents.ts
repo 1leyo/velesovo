@@ -1,3 +1,6 @@
+/**
+ * Defines the various combat-related events used in the game.
+ */
 export enum CombatEvents {
     COMBAT_START = "COMBAT_START",
     COMBAT_STOP = "COMBAT_STOP",

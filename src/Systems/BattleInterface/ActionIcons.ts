@@ -1,4 +1,3 @@
-
 import Phaser from "phaser";
 import { InventoryComponent } from "../../Components/InventoryComponent.ts";
 import { InventoryHelper } from "../../Helper/InventoryHelper.ts";
@@ -20,22 +19,27 @@ export class ActionIcons {
     private actionIconsArray: Phaser.GameObjects.Image[] = [];
     private actionIconTextsArray: Phaser.GameObjects.Text[] = [];
     private actionIconsContainer: Phaser.GameObjects.Container;
-    private iconSwitchingEventsBound: boolean = false; // Prevents duplicate event listeners
+    private iconSwitchingEventsBound: boolean = false;
     private currentEnemyType: "boss" | "minion" | null = null;
     private currentEnemyIDs: string[] = [];
     private potionUsed: boolean = false;
     private entityManager: EntityManager;
-    combatSystem: CombatSystem
+    private combatSystem: CombatSystem;
 
-
-
-
-
-    constructor(scene: Phaser.Scene, inventoryComponent: InventoryComponent, entityManager: EntityManager, combatSystem: CombatSystem) {
-        if(!inventoryComponent) {
-            console.error("InventoryComponent is not provided to ActionIcons.");
-            throw new Error("InventoryComponent is required.");
-        }
+    /**
+     * Creates a new ActionIcons instance.
+     *
+     * @param {Phaser.Scene} scene - The Phaser scene where the action icons are displayed.
+     * @param {InventoryComponent} inventoryComponent - The player's inventory component.
+     * @param {EntityManager} entityManager - The game's entity manager.
+     * @param {CombatSystem} combatSystem - The combat system used in the game.
+     */
+    constructor(
+        scene: Phaser.Scene,
+        inventoryComponent: InventoryComponent,
+        entityManager: EntityManager,
+        combatSystem: CombatSystem) {
+        if(!inventoryComponent) { throw new Error("InventoryComponent is required."); }
         this.scene = scene;
         this.inventoryComponent = inventoryComponent;
         this.inventoryManager = new InventoryManager(scene);
@@ -45,20 +49,31 @@ export class ActionIcons {
         this.combatSystem = combatSystem;
     }
 
+    /**
+     * Sets the parameters for the current battle, including the enemy type and their IDs.
+     *
+     * @param {"boss" | "minion"} enemyType - The type of the enemy.
+     * @param {string[]} enemyIDs - The IDs of the current enemies.
+     */
     public setBattleParams(enemyType: "boss" | "minion", enemyIDs: string[]): void {
         this.currentEnemyType = enemyType;
         this.currentEnemyIDs = enemyIDs;
     }
 
-    public setPotionUsed(state: boolean): void {
+    /**
+     * Updates the state of whether a potion has been used during the current round.
+     *
+     * @param {boolean} state - `true` if a potion has been used; `false` otherwise.
+     */
+    private setPotionUsed(state: boolean): void {
         this.potionUsed = state;
         this.updatePotionIconState();
     }
 
-    public isPotionUsed(): boolean {
-        return this.potionUsed;
-    }
-
+    /**
+     * Updates the visual state of the potion icon based on whether a potion has been used.
+     * If a potion has been used, the icon's opacity is reduced.
+     */
     private updatePotionIconState(): void {
         const potionIcon = this.actionIconsArray.find(icon => icon.texture.key === "iconPotion");
         if(potionIcon) {
@@ -67,12 +82,13 @@ export class ActionIcons {
     }
 
     /**
-     * Renders the action icons container with available icons (Potion, Magic, Attack).
+     * Renders the action icons for potions, magic, and attack options.
+     * Configures their positions, states, and appearance based on player attributes.
      *
-     * @param hasMagic - Determines whether the magic icon should be enabled.
+     * @param {boolean} hasMagic - Indicates if the player has magic abilities.
+     * If `false`, the magic icon is disabled.
      */
     public renderActionIcons(hasMagic: boolean): void {
-        // Создаём контейнер
         this.actionIconsContainer = this.scene.add.container(250, 400);
 
         const iconsConfig = [
@@ -100,7 +116,14 @@ export class ActionIcons {
     }
 
     /**
-     * Универсальная функция для инициализации иконок.
+     * Initializes an action icon with its corresponding properties and adds it to the container.
+     *
+     * @param {string} type - The type of the icon (e.g., Potion, Magic, Attack).
+     * @param {number} x - The x-coordinate of the icon.
+     * @param {number} y - The y-coordinate of the icon.
+     * @param {string} text - The text to display below the icon.
+     * @param {boolean} isDisabled - If `true`, the icon is displayed with reduced opacity.
+     * @param {Phaser.GameObjects.Container} container - The container to hold the icon and its text.
      */
     private initializeIcon(
         type: string,
@@ -113,9 +136,7 @@ export class ActionIcons {
         const iconKey = `icon${type}`;
         const icon = this.scene.add.image(x, y, iconKey).setInteractive();
 
-        if(isDisabled) {
-            icon.setAlpha(0.5);
-        }
+        if(isDisabled) { icon.setAlpha(0.5); }
 
         container.add(icon);
         this.actionIconsArray.push(icon);
@@ -126,12 +147,12 @@ export class ActionIcons {
     }
 
     /**
-     * Creates a text object for an icon. Initially hidden.
+     * Creates a text object to be displayed below an action icon.
      *
-     * @param x - The x-coordinate for the text.
-     * @param y - The y-coordinate for the text.
-     * @param text - The text to display.
-     * @returns A Phaser Text object.
+     * @param {number} x - The x-coordinate of the text.
+     * @param {number} y - The y-coordinate of the text (adjusted for positioning).
+     * @param {string} text - The text content.
+     * @returns {Phaser.GameObjects.Text} The created text object.
      */
     private createIconText(x: number, y: number, text: string): Phaser.GameObjects.Text {
         return this.scene.add.text(x, y - 70, text, {
@@ -141,8 +162,8 @@ export class ActionIcons {
     }
 
     /**
-     * Enables keyboard input for switching between icons.
-     * Prevents duplicate event listeners by checking if they are already active.
+     * Enables keyboard input for switching and selecting action icons.
+     * Binds events for left, right, and enter keys to handle navigation and actions.
      */
     public enableIconSwitching(): void {
         if(!this.scene.input.keyboard) { return; }
@@ -154,12 +175,11 @@ export class ActionIcons {
         this.iconSwitchingEventsBound = true;
     }
 
-
     /**
-     * Disables keyboard input for icon switching.
-     * Removes all associated event listeners.
+     * Disables keyboard input for switching and selecting action icons.
+     * Unbinds events for left, right, and enter keys.
      */
-    public disableIconSwitching(): void {
+    private disableIconSwitching(): void {
         if(!this.scene.input.keyboard) { return; }
         if(!this.iconSwitchingEventsBound) { return; }
 
@@ -172,7 +192,7 @@ export class ActionIcons {
 
     /**
      * Activates the action icons interface.
-     * Makes the container visible and enables input.
+     * Makes the icons container visible and enables input events for navigation and selection.
      */
     public activateIcons(): void {
         if(!this.actionIconsContainer) {
@@ -185,9 +205,9 @@ export class ActionIcons {
 
     /**
      * Deactivates the action icons interface.
-     * Hides the container and disables input.
+     * Hides the icons container and disables input events for navigation and selection.
      */
-    public deactivateIcons(): void {
+    private deactivateIcons(): void {
         if(!this.actionIconsContainer) { return; }
         this.disableIconSwitching();
         this.actionIconsContainer.setVisible(false);
@@ -195,119 +215,21 @@ export class ActionIcons {
 
     /**
      * Executes the action associated with the currently selected icon.
-     * Handles actions for Potion, Magic, and Attack icons.
-     *
-     * @param enemyType - The type of enemy ("boss" or "minion").
-     * @param enemyIDs - Array of enemy IDs associated with the action.
      */
     private performAction(): void {
         const selectedIcon = this.actionIconsArray[this.selectedIconIndex];
 
         switch (selectedIcon.texture.key) {
             case "iconPotion":
-                console.log("Potion icon selected. Opening inventory.");
-                if(!this.inventoryHelper) {
-                    this.initializeInventory(this.inventoryComponent);
-                }
-                if(this.potionUsed) {
-                    console.log("Potion already used this round.");
-                    return; // Блокируем открытие инвентаря
-                }
-                this.deactivateIcons();
-                this.inventoryManager.openPotionInventory(
-                    this.actionIconsContainer,
-                    this.inventoryHelper!,
-                    this.inventoryComponent,
-                    () => {
-                        this.activateIcons();
-                    },
-                    (potionKey) => {
-                        this.setPotionUsed(true);
-                        const potionEffects = PotionEffects.EFFECTS[potionKey];
-                        switch (true) {
-                            case potionKey.includes("collectible_potion_attack"):
-                                if (potionEffects?.attackMultiplier) {
-                                    console.log("Selected potion ATTACK");
-                                    console.log(potionEffects.attackMultiplier);
-                                    this.attackManager.setDamageMultiplier(potionEffects.attackMultiplier);
-                                }
-                                break;
-                            case potionKey.includes("collectible_potion_health") :
-                                const playerEntity = this.entityManager
-                                    .getEntitiesWithComponents([ComponentID.TYPE])
-                                    .find(entity => this.entityManager.getComponent<string>(entity.id, ComponentID.TYPE) === "player");
-
-                                if (!playerEntity) {
-                                    throw new Error("No Player found.");
-                                }
-                                const healthComponent = this.entityManager.getComponent<HealthComponent>(playerEntity.id!, ComponentID.HEALTH);
-
-                                if (!healthComponent) {
-                                    throw new Error("No HealthComponent found.");
-                                }
-                                if(potionEffects?.healthChange) {
-                                    console.log("Selected potion HEALTH");
-                                    console.log(potionEffects.healthChange);
-                                    healthComponent.increaseCurrentHealth(potionEffects.healthChange);
-                                    this.combatSystem.updateBattleInterface();
-                                }
-                                break;
-                            case potionKey.includes("collectible_potion_defense"):
-                                if (potionEffects?.damageReduction) {
-                                    console.log("Selected potion DEFENSE");
-                                    console.log(potionEffects.damageReduction);
-                                    this.combatSystem.setDefenseMultiplier(potionEffects.damageReduction);
-                                }
-                                break;
-                            default:
-                                console.warn("Unknown potion type:", potionKey);
-                                break;
-                        }
-                    }
-                );
+                this.handlePotionIcon();
                 break;
 
-            case "iconMagic":{
-                console.log("Magic icon selected.");
-
-                // Добавление текста на немецком
-                const magicText = this.scene.add.text(
-                    360,
-                    300,
-                    "Magie ist derzeit nicht verfügbar.", // Текст на немецком
-                    {
-                        font: "24px Gurmukhi",
-                        color: "#ffffff",
-                        align: "center",
-                    }
-                ).setOrigin(0.5); // Центрируем текст относительно его позиции
-
-                // Удаление текста через 2 секунды
-                this.scene.time.delayedCall(2000, () => {
-                    magicText.destroy(); // Удаляем текст
-                });
-
+            case "iconMagic":
+                this.handleMagicIcon();
                 break;
-            }
 
             case "iconAttack":
-                console.log("Attack icon selected. (TODO)");
-                this.deactivateIcons();
-
-                if(!this.currentEnemyType || this.currentEnemyIDs.length === 0) {
-                    console.error("currentEnemyType or currentEnemyIDs are not set.");
-                    this.activateIcons(); // Возвращаемся к действиям
-                    return;
-                }
-
-                this.attackManager.openIcons(
-                    this.currentEnemyType,
-                    this.currentEnemyIDs,
-                    () => {
-                        this.activateIcons();
-                    }
-                );
-                this.setPotionUsed(false);
+                this.handleAttackIcon();
                 break;
 
             default:
@@ -316,10 +238,140 @@ export class ActionIcons {
     }
 
     /**
-     * Switches between action icons based on direction input.
-     * Highlights the selected icon and updates its text visibility.
+     * Handles the interaction with the potion icon.
+     * Opens the potion inventory, allowing the player to select and use a potion.
+     */
+    private handlePotionIcon(): void {
+        if(!this.inventoryHelper) {
+            this.initializeInventory(this.inventoryComponent);
+        }
+
+        if(this.potionUsed) {
+            console.warn("Potion already used this round.");
+            return;
+        }
+
+        this.deactivateIcons();
+
+        this.inventoryManager.openPotionInventory(
+            this.actionIconsContainer,
+            this.inventoryHelper!,
+            this.inventoryComponent,
+            () => {
+                this.activateIcons();
+            },
+            (potionKey) => {
+                this.handlePotionEffects(potionKey);
+            }
+        );
+    }
+
+    /**
+     * Applies the effects of a selected potion based on its key.
      *
-     * @param direction - The direction to switch (-1 for left, 1 for right).
+     * @param {string} potionKey - The key of the selected potion.
+     */
+    private handlePotionEffects(potionKey: string): void {
+        this.setPotionUsed(true);
+        const potionEffects = PotionEffects.EFFECTS[potionKey];
+
+        switch (true) {
+            case potionKey.includes("collectible_potion_attack"):
+                if(potionEffects?.attackMultiplier) {
+                    this.attackManager.setDamageMultiplier(potionEffects.attackMultiplier);
+                }
+                break;
+
+            case potionKey.includes("collectible_potion_health"):
+                this.applyHealthPotion(potionEffects);
+                break;
+
+            case potionKey.includes("collectible_potion_defense"):
+                if(potionEffects?.damageReduction) {
+                    this.combatSystem.setDefenseMultiplier(potionEffects.damageReduction);
+                }
+                break;
+
+            default:
+                console.warn("Unknown potion type:", potionKey);
+        }
+    }
+
+    /**
+     * Applies a health potion effect to the player.
+     *
+     * @param {{ healthChange?: number }} [potionEffects] - The effects of the health potion.
+     */
+    private applyHealthPotion(potionEffects?: { healthChange?: number }): void {
+        const playerEntity = this.entityManager
+            .getEntitiesWithComponents([ComponentID.TYPE])
+            .find(entity =>
+                this.entityManager.getComponent<string>(entity.id, ComponentID.TYPE) === "player"
+            );
+
+        if(!playerEntity) { throw new Error("No Player found."); }
+
+        const healthComponent = this.entityManager.getComponent<HealthComponent>(
+            playerEntity.id!,
+            ComponentID.HEALTH
+        );
+
+        if(!healthComponent) { throw new Error("No HealthComponent found."); }
+
+        if(potionEffects?.healthChange) {
+            healthComponent.increaseCurrentHealth(potionEffects.healthChange);
+            this.combatSystem.updateBattleInterface();
+        }
+    }
+
+    /**
+     * Handles the interaction with the magic icon.
+     * Displays a message indicating that magic is unavailable.
+     */
+    private handleMagicIcon(): void {
+        const magicText = this.scene.add.text(
+            360,
+            300,
+            "Magie ist derzeit nicht verfügbar.",
+            {
+                font: "24px Gurmukhi",
+                color: "#ffffff",
+                align: "center",
+            }
+        ).setOrigin(0.5);
+
+        this.scene.time.delayedCall(2000, () => { magicText.destroy(); });
+    }
+
+    /**
+     * Handles the interaction with the attack icon.
+     * Opens the attack interface for the selected enemy.
+     */
+    private handleAttackIcon(): void {
+        this.deactivateIcons();
+
+        if(!this.currentEnemyType || this.currentEnemyIDs.length === 0) {
+            console.error("currentEnemyType or currentEnemyIDs are not set.");
+            this.activateIcons();
+            return;
+        }
+
+        this.attackManager.openIcons(
+            this.currentEnemyType,
+            this.currentEnemyIDs,
+            () => {
+                this.activateIcons();
+            }
+        );
+
+        this.setPotionUsed(false);
+    }
+
+    /**
+     * Switches between action icons based on direction input.
+     * Highlights the newly selected icon and updates its text visibility.
+     *
+     * @param {number} direction - The direction to switch (-1 for left, 1 for right).
      */
     private switchIcon(direction: number): void {
         this.actionIconTextsArray[this.selectedIconIndex].setVisible(false);
@@ -337,10 +389,10 @@ export class ActionIcons {
     }
 
     /**
-     * Adds a selection animation for the specified icon and its text.
+     * Animates the selection of an icon and its associated text.
      *
-     * @param icon - The icon to animate.
-     * @param text - The text associated with the icon.
+     * @param {Phaser.GameObjects.Image} icon - The icon to animate.
+     * @param {Phaser.GameObjects.Text} text - The text associated with the icon.
      */
     private animateSelection(icon: Phaser.GameObjects.Image, text: Phaser.GameObjects.Text): void {
         this.scene.tweens.add({
@@ -354,19 +406,21 @@ export class ActionIcons {
     }
 
     /**
-     * Initializes the InventoryManager with the specified inventory component.
+     * Initializes the inventory helper using the provided inventory component.
      *
-     * @param inventoryComponent - The InventoryComponent to use for initialization.
+     * @param {InventoryComponent} inventoryComponent - The player's inventory component.
      */
-    public initializeInventory(inventoryComponent: InventoryComponent): void {
+    private initializeInventory(inventoryComponent: InventoryComponent): void {
         if(!inventoryComponent) {
             throw new Error("InventoryComponent is required to initialize InventoryManager.");
         }
         this.inventoryHelper = new InventoryHelper(inventoryComponent);
-        console.log("InventoryManager initialized with player's inventory.");
     }
 
-    public renderControlInstructions(): void {
+    /**
+     * Renders control instructions for navigating and interacting with the action icons.
+     */
+    private renderControlInstructions(): void {
         const instructions = [
             { text: "← ↑ → ↓ - Wechseln", x: 200 },
             { text: "Enter - Auswählen", x: 450 },
@@ -377,10 +431,7 @@ export class ActionIcons {
             this.scene.add.text(instruction.x, 1050, instruction.text, {
                 font: "24px Gurmukhi",
                 color: "#ffffff",
-                //align: "center",
             }).setOrigin(0.5, 0.5);
         });
     }
-
-
 }

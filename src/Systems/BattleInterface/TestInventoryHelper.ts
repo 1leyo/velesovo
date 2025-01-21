@@ -28,20 +28,20 @@ export class TestInventoryHelper {
 
         // Получаем компонент инвентаря игрока
         const inventoryComponent = this.entityManager.getComponent<InventoryComponent>(playerEntityID, ComponentID.INVENTORY);
-        if (!inventoryComponent) {
+        if(!inventoryComponent) {
             throw new Error(`InventoryComponent не найден для сущности с ID: ${playerEntityID}`);
         }
 
         // Определяем типы напитков
         const potionTypes = [
-            { key: 'collectible_potion_health', name: 'health' },
-            { key: 'collectible_potion_attack', name: 'attack' },
-            { key: 'collectible_potion_defense', name: 'defense' },
+            { key: "collectible_potion_health", name: "health" },
+            { key: "collectible_potion_attack", name: "attack" },
+            { key: "collectible_potion_defense", name: "defense" },
         ];
 
         // Создаем сущности напитков и добавляем их в инвентарь
         potionTypes.forEach((potionType) => {
-            for (let i = 0; i < 3; i++) {
+            for(let i = 0; i < 3; i++) {
                 const potionEntity = new Entity(`potion-${potionType.key}-${i}`);
 
                 // Создаем обычный спрайт для визуализации (без физики)

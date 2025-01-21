@@ -185,7 +185,7 @@ export class CombatSystem {
 
         // Через ~1 секунду проверяем, нажал ли игрок E
         this.scene.time.delayedCall(1000, () => {
-            if (this.reactionKeyHit) {
+            if(this.reactionKeyHit) {
                 multiplierValue = Combat.DAMAGE_MULTIPLIER; // 1.5
                 console.log("Множитель урона применён (reaction)!");
             }
@@ -202,7 +202,7 @@ export class CombatSystem {
 
         // Через 1 секунду проверяем, нажал ли игрок E:
         this.scene.time.delayedCall(1000, () => {
-            if (this.reactionKeyHit) {
+            if(this.reactionKeyHit) {
                 // Если успел нажать, урон врага делим в 2 раза
                 blockValue = Combat.BLOCK_DAMAGE_REDUCTION;
                 console.log("Сработал блок! Урон от врага уменьшен.");
@@ -229,15 +229,15 @@ export class CombatSystem {
         return this.scene.add
             .text(x, y, letter, {
                 font: "100px Deutsch",
-                fill: "#880000",
-                stroke: "#000000",
-                strokeThickness: 2
+                fill: "#ffffff",
+                //stroke: "#000000",
+                //strokeThickness: 2
             })
             .setOrigin(0.5).setDepth(8);
     }
 
     private onReactionKeyDone(reactionMultiplier: number): void {
-        if (!this.selectedEnemyID) {
+        if(!this.selectedEnemyID) {
             console.error("No enemy selected for the attack.");
             return;
         }
@@ -262,11 +262,11 @@ export class CombatSystem {
         const inputComponent = this.player.getComponent<InputComponent>(ComponentID.INPUT);
         const eKey = inputComponent.keys["E"];
 
-        if (this.scene.input.keyboard) {
+        if(this.scene.input.keyboard) {
             this.scene.input.keyboard.addKey(eKey);
         }
 
-        if (Phaser.Input.Keyboard.JustDown(eKey)) {
+        if(Phaser.Input.Keyboard.JustDown(eKey)) {
             console.log("Нажата клавиша E!");
             this.reactionKeyHit = true;
         }
@@ -353,11 +353,11 @@ export class CombatSystem {
                 const enemyID = idComponent.id;
 
                 this.scene.time.delayedCall(delay, () => {
-                    if (!this.combatRunning) return;
+                    if(!this.combatRunning) {return;}
 
                     // Сначала регистрируем слушатель на BLOCK_KEY_DONE
                     this.scene.events.once(CombatEvents.BLOCK_KEY_DONE, (blockValue: number) => {
-                        if (!this.combatRunning) return;
+                        if(!this.combatRunning) {return;}
                         this.scene.events.emit(
                             CombatEvents.ENEMY_ATTACKS,
                             attackDamageComponent.attackDamage * blockValue

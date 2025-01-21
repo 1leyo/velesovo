@@ -6,7 +6,6 @@ import enemyData from "../JSON/enemies.json";
 import { HealthComponent } from "../Components/HealthComponent.ts";
 import { SpriteComponent } from "../Components/SpriteComponent.ts";
 import { ComponentID } from "../Constants/ComponentID.ts";
-//import { Constants } from "../Constants/Constants.ts";
 import { IDComponent } from "../Components/IDComponent.ts";
 import { PositionComponent } from "../Components/PositionComponent.ts";
 import { AttackDamageComponent } from "../Components/AttackDamageComponent.ts";
@@ -25,6 +24,10 @@ export class EnemyFactory implements Factory {
         this.levelID = scene.getLevelID();
     }
 
+    /**
+     * Creates enemy entities for the current level.
+     * Retrieves enemy types for the level and generates their corresponding entities.
+     */
     public create(): void {
         const enemyTypes = this.getEnemyTypes();
 
@@ -33,6 +36,11 @@ export class EnemyFactory implements Factory {
         });
     }
 
+    /**
+     * Retrieves the enemy types associated with the current level.
+     *
+     * @returns {string[]} An array of enemy type identifiers for the level.
+     */
     private getEnemyTypes(): string[] {
         let result: string[] = [];
 
@@ -45,25 +53,28 @@ export class EnemyFactory implements Factory {
         return result;
     }
 
+    /**
+     * Creates an enemy entity of the specified type and adds it to the entity manager.
+     *
+     * @param {string} enemyType2 - The type identifier for the enemy to be created.
+     */
     private makeEnemyEntity(enemyType2: string): void {
         enemyData.enemies.forEach((enemy) => {
             if(enemy.key === enemyType2) {
                 const entityID = this.entityManager.addEntity();
 
                 const sprite = this.scene.add.sprite(
-                    enemy.x, // Координата X из JSON
-                    enemy.y, // Координата Y из JSON
+                    enemy.x,
+                    enemy.y,
                     enemyType2
                 );
 
-                // Убедитесь, что координаты корректны
                 if(sprite.x !== enemy.x || sprite.y !== enemy.y) {
                     console.warn(`Sprite coordinates (${sprite.x}, ${sprite.y}) do not match JSON data (${enemy.x}, ${enemy.y})`);
                 }
 
-                // Устанавливаем глубину
                 if(enemy.enemyType === "boss") {
-                    sprite.setDepth(5); // Босс на слое выше
+                    sprite.setDepth(5);
                 } else if(enemy.enemyType === "minion") {
                     const minionDepth = this.entityManager
                         .getEntitiesWithComponents([ComponentID.ENEMY_TYPE]).length + 2;
@@ -71,11 +82,8 @@ export class EnemyFactory implements Factory {
                 }
 
                 const spriteComponent = new SpriteComponent(sprite);
-
                 const idComponent = new IDComponent(entityID);
-
                 const positionComponent = new PositionComponent(sprite.x, sprite.y);
-
                 const attackDamageComponent = new AttackDamageComponent(enemy.attackDamage);
 
                 this.entityManager.addComponent(entityID, ComponentID.SPRITE, spriteComponent);
@@ -84,18 +92,12 @@ export class EnemyFactory implements Factory {
                 this.entityManager.addComponent(entityID, ComponentID.POSITION, positionComponent);
                 this.entityManager.addComponent(entityID, ComponentID.ATTACK_DAMAGE, attackDamageComponent);
                 this.entityManager.addComponent(entityID, ComponentID.TYPE, "enemy");
-
                 this.entityManager.addComponent(entityID, ComponentID.NAME,
                     new NameComponent(enemy.name));
                 this.entityManager.addComponent(entityID, ComponentID.MAGIC,
                     new MagicComponent(enemy.hasMagic, enemy.maxMagic || 0));
                 this.entityManager.addComponent(entityID, ComponentID.ENEMY_TYPE,
                     new EnemyTypeComponent(enemy.enemyType as "minion" | "boss"));
-
-                //console.log(`PositionComponent initialized with: (${positionComponent.x}, ${positionComponent.y})`);
-                //console.log(`Sprite created at: (${sprite.x}, ${sprite.y})`);
-
-
             }
         });
     }
