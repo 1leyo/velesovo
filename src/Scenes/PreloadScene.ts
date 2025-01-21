@@ -27,6 +27,12 @@ export class PreloadScene extends Phaser.Scene {
         this.loadCutScene();
         this.loadStoryItems();
 
+        this.loadBattleInterfaceAssets();
+
+        this.loadBattleAnimation();
+
+        this.loadDarkWorldAssets();
+
         this.load.on("complete", () => {
             this.makeAnimations();
         });
@@ -58,7 +64,7 @@ export class PreloadScene extends Phaser.Scene {
 
     private loadFonts(): void {
         this.load.setPath(FilePaths.FONTS);
-
+        this.load.font("Deutsch", "Deutsch.ttf");
         this.load.font("Cardinal", "Cardinal.ttf");
         this.load.font("Gurmukhi", "Gurmukhi.ttc");
     }
@@ -201,5 +207,75 @@ export class PreloadScene extends Phaser.Scene {
         this.load.setPath(FilePaths.STORYITEMS);
         this.load.image("crystal", "crystal.png");
         this.load.image("paperScroll", "paperScroll.png");
+    }
+
+    private loadDarkWorldAssets(): void {
+        this.load.setPath(FilePaths.ASSETS);
+        this.load.image("enemy_placeholder", "enemies/placeholder.png");
+        this.load.image("enemy_placeholder_s", "enemies/placeholder_small.png");
+    }
+
+    private loadBattleInterfaceAssets(): void {
+        this.load.setPath(FilePaths.BATTLE_UI_PATH);
+        this.load.image("milaAvatar", "mila_avatar.png");
+        this.load.image("leshyAvatar", "leshy_avatar.png");
+        this.load.image("umrunAvatar", "umrun_avatar.png");
+        this.load.image("BarBackground", "bar_background.png");
+        this.load.image("healthBarFill", "healthbar_fill.png");
+        this.load.image("magicBarFill", "magicbar_fill.png");
+        this.load.image("iconPotion", "icon_potion.png");
+        this.load.image("iconAttack", "icon_attack.png");
+        this.load.image("iconMagic", "icon_magic.png");
+        this.load.image("inventoryBattleBackground", "inventoryBattleBackground.png");
+        this.load.image("inventoryBattleFrame", "inventoryBattleFrame.png");
+        this.load.image("InterfaceBattle", "InterfaceBattle_FullHD.png");
+
+        this.load.image("rectangleWhite", "rectangleWhite.png");
+
+        this.load.image("attackIcon1_dark", "attackIcon1_dark.png");
+        this.load.image("attackIcon2_dark", "attackIcon2_dark.png");
+        this.load.image("attackIcon3_dark", "attackIcon3_dark.png");
+
+        this.load.image("attackIcon1_light", "attackIcon1_light.png");
+        this.load.image("attackIcon2_light", "attackIcon2_light.png");
+        this.load.image("attackIcon3_light", "attackIcon3_light.png");
+
+        this.load.image("attackIcon1_boss", "attackIcon1_dark.png");
+    }
+
+    private loadBattleAnimation(): void {
+        this.load.setPath(FilePaths.BATTLE_ANIMATION_PATH);
+        this.load.spritesheet("leshy_walkcycle", "leshy_walkcycle.png",
+            { frameWidth: 1024, frameHeight: 1024 }
+        );
+        this.load.spritesheet("leshy_magic", "leshy_magic.png",
+            { frameWidth: 1024, frameHeight: 1024 }
+        );
+        this.load.spritesheet("leshy_attack", "leshy_attack.png",
+            { frameWidth: 1024, frameHeight: 1024 }
+        );
+        this.load.spritesheet("mila_attack", "mila_attack.png",
+            { frameWidth: 1024, frameHeight: 1024 }
+        );
+        this.load.spritesheet("mila_protection", "mila_protection.png",
+            { frameWidth: 1024, frameHeight: 1024 }
+        );
+        this.load.spritesheet("mila_root_attack", "mila_root_attack.png",
+            { frameWidth: 1024, frameHeight: 1024 }
+        );
+        this.load.spritesheet("mila_walkcycle_battle", "mila_walkcycle_battle.png",
+            { frameWidth: 1024, frameHeight: 1024 }
+        );
+        this.load.spritesheet("umrun_attack", "umrun_attack.png",
+            { frameWidth: 1024, frameHeight: 1024 }
+        );
+        this.load.spritesheet("umrun_walkcycle", "umrun_walkcycle.png",
+            { frameWidth: 1024, frameHeight: 1024 }
+        );
+        this.load.image("leshy_startPosition", "leshy_startPosition.png");
+        this.load.image("mila_startPosition", "mila_startPosition.png");
+        this.load.image("umrun_startPosition1", "umrun_startPosition.png");
+        this.load.image("umrun_startPosition2", "umrun_startPosition.png");
+        this.load.image("umrun_startPosition3", "umrun_startPosition.png");
     }
 }

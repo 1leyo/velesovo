@@ -95,4 +95,17 @@ export class InventoryHelper {
 
         return (itemsDeleted == amount);
     }
+
+    public toStringArray(): string[] {
+        const result: string[] = [];
+
+        this.inventoryComponent.inventory.forEach((entity: Entity) => {
+            const spriteComponent = entity.getComponent<SpriteComponent>(ComponentID.SPRITE);
+            const key = spriteComponent.spriteKey;
+
+            result.push(key);
+        });
+
+        return result;
+    }
 }
