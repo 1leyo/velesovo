@@ -181,6 +181,16 @@ export class MenuSystem {
                 this.sceneTransition("LightWorldScene");
                 break;
             case "Einstellungen":
+                if(this.scene.scene.key === "MainMenuScene") {
+                    this.scene.scene.start("SettingsMenuMain");
+                    this.scene.scene.stop();
+                } else if(this.scene.scene.key === "PauseMenuLW") {
+                    this.scene.scene.start("SettingsMenuLW");
+                    this.scene.scene.stop();
+                } else if(this.scene.scene.key === "PauseMenuDW"){
+                    this.scene.scene.start("SettingsMenuDW");
+                    this.scene.scene.stop();
+                }
                 break;
             case "Play":
                 this.scene.scene.resume("LightWorldScene");
@@ -195,6 +205,18 @@ export class MenuSystem {
                 this.scene.events.emit(SoundEvents.BG_STOP);
                 this.scene.scene.start("MainMenuScene");
                 this.scene.scene.stop();
+                break;
+            case "Zurück":
+                if(this.scene.scene.key === "SettingsMenuMain") {
+                    this.scene.scene.start("MainMenuScene");
+                    this.scene.scene.stop();
+                } else if(this.scene.scene.key === "SettingsMenuLW") {
+                    this.scene.scene.start("PauseMenuLW");
+                    this.scene.scene.stop();
+                } else if(this.scene.scene.key === "SettingsMenuDW"){
+                    this.scene.scene.start("PauseMenuDW");
+                    this.scene.scene.stop();
+                }
                 break;
         }
     }

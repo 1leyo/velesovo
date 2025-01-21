@@ -7,6 +7,9 @@ import { PauseMenuLW } from "./Scenes/PauseMenuLW.ts";
 import { PauseMenuDW } from "./Scenes/PauseMenuDW.ts";
 import { DarkWorldScene } from "./Scenes/DarkWorldScene.ts";
 import { LevelMenuScene } from "./Scenes/LevelMenuScene.ts";
+import { SettingsMenuLW } from "./Scenes/SettingsMenuLW.ts";
+import { SettingsMenuDW } from "./Scenes/SettingsMenuDW.ts";
+import { SettingsMenuMain } from "./Scenes/SettingsMenuMain.ts";
 
 const config: Types.Core.GameConfig = {
     type: Phaser.AUTO,
@@ -27,6 +30,9 @@ const config: Types.Core.GameConfig = {
         PauseMenuLW,
         PauseMenuDW,
         DarkWorldScene,
+        SettingsMenuLW,
+        SettingsMenuDW,
+        SettingsMenuMain
     ],
     physics: {
         default: "matter",

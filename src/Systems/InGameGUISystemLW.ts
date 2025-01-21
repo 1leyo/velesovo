@@ -305,7 +305,7 @@ export class InGameGUISystemLW {
 
         const messageBackground = this.scene.add.graphics();
 
-        const rectWidth = 600;
+        const rectWidth = 745;
         const rectHeight = 80;
         const originX = -rectWidth / 2;
         const originY = -rectHeight / 2;

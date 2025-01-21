@@ -57,6 +57,9 @@ export class PreloadScene extends Phaser.Scene {
         this.load.image("bg_level", "level_menu.png");
         this.load.image("pause_menu_lw", "pause_menu_lw.png");
         this.load.image("pause_menu_dw", "pause_menu_dw.png");
+        this.load.image("settings_menu_lw", "settings_menu_lw.png");
+        this.load.image("settings_menu_dw", "settings_menu_dw.png");
+        this.load.image("settings_menu_main", "settings_menu_main.png");
     }
 
     private loadFonts(): void {
