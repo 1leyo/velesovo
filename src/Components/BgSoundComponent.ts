@@ -5,8 +5,22 @@ import { Component } from "./Component.ts";
  * Implements the `Component` interface.
  */
 export class BgSoundComponent implements Component {
+    /**
+     * The key of the audio loaded from the assets folder.
+     * @type {string}
+     */
     public audioKey: string;
+
+    /**
+     * The volume of the background music, ranging from 0 (mute) to 1 (full volume).
+     * @type {number}
+     */
     public volume: number;
+
+    /**
+     * Whether the background music should loop.
+     * @type {boolean}
+     */
     public loop: boolean;
 
     /**
