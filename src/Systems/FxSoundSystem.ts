@@ -1,7 +1,8 @@
 import { SoundEvents } from "../Constants/SoundEvents.ts";
 
 /**
- * A Manager that manages at what event which sound is played.
+ * The `FxSoundSystem` is responsible for managing sound effects in response to specific game events.
+ * It listens for various sound-related events and plays, loops, or stops sounds as needed.
  */
 export class FxSoundSystem {
     private scene: Phaser.Scene;
@@ -10,6 +11,10 @@ export class FxSoundSystem {
         this.scene = scene;
     }
 
+    /**
+     * Initializes the sound system by setting up event listeners for different sound-related events.
+     * This method ensures appropriate sounds are played, looped, or stopped based on the triggered events.
+     */
     public create(): void {
         this.scene.events.off(SoundEvents.CHANGE_SELECTION);
         this.scene.events.on(SoundEvents.CHANGE_SELECTION, () => {
