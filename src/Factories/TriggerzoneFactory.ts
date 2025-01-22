@@ -37,7 +37,6 @@ export class TriggerzoneFactory implements Factory {
         });
     }
 
-    //TODO: anderes handling bei nicht active!!!
     private makeTriggerzone(id: string, x: number, y: number, width: number, height: number, active: boolean): void {
         if(!active) { return; }
 
