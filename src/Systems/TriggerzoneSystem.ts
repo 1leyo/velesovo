@@ -30,7 +30,9 @@ export class TriggerzoneSystem {
      * Initializes the trigger system by registering trigger entities and setting up collision event listeners.
      */
     public create(): void {
-        this.registerTriggerEntities();
+        this.scene.events.on(CombatEvents.ACTIVATE_TRIGGERZONE, () => {
+           this.registerTriggerEntities();
+        });
 
         this.scene.matter.world.on("collisionstart", (event: Phaser.Physics.Matter.Events.CollisionStartEvent) => {
             event.pairs.forEach((pair) => {
