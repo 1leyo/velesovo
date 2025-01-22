@@ -96,8 +96,7 @@ export class InGameGUISystemLW {
         this.scene.events.on(GUIEvents.SET_QUESTDISPLAY, (npcKey: string) => {
             this.currentQuest = this.getCurrentQuest(npcKey);
             this.currentCollectibleKey = this.currentQuest[this.currentCollectibleType].itemKey;
-            // Bug: QuestAmount und Image wird wieder auf 0 oder anderes Collectible zurückgesetzt, wenn man alles 
-            // bei NPC abgibt. Keine Lösung gefunden, das zu beheben, trotz eingebauter Bedingung
+
             if(this.isQuestCompleted()) {
                 return;
             } else {

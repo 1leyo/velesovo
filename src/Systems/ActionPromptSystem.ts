@@ -41,7 +41,7 @@ export class ActionPromptSystem {
                 actionPromptComponent.positionY,
                 actionPromptComponent.spriteKey
             );
-            prompt.setDepth(10); // Über anderen Elementen anzeigen
+            prompt.setDepth(10);
             prompt.setVisible(false);
             prompt.setScale(0.2);
 

@@ -58,7 +58,6 @@ export class StoryItemSystem {
             const idComponent = entity.getComponent<IDComponent>(ComponentID.ID);
 
             if(this.isClose(spriteComponent, playerSpriteComponent)) {
-                //this.scene.scene.pause();
                 this.scene.events.emit(SoundEvents.BG_STOP);
 
                 if(!this.scene.input.keyboard) { throw new Error(ErrorMessage.KEYBOARD_INPUT_NOT_AVAILABLE); }
@@ -73,7 +72,6 @@ export class StoryItemSystem {
                 video.setDepth(100);
                 video.setScale(0.68);
                 video.setScrollFactor(0);
-                //video.setOrigin(0);
                 video.play(false);
 
                 video.on("complete", () => {
