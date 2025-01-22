@@ -12,7 +12,7 @@ import { CombatEvents } from "../Constants/CombatEvents.ts";
  * It detects collisions between trigger zones and other entities, then emits events to handle game logic.
  */
 export class TriggerzoneSystem {
-    private scene: Phaser.Scene;
+    private readonly scene: Phaser.Scene;
     private readonly entityManager: EntityManager;
 
     private triggers: Map<number, Entity>;

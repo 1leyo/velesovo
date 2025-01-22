@@ -13,9 +13,9 @@ import { SoundEvents } from "../../Constants/SoundEvents.ts";
 export class ActionIcons {
     private scene: Phaser.Scene;
     private inventoryManager: InventoryManager;
-    private inventoryComponent: InventoryComponent;
+    private readonly inventoryComponent: InventoryComponent;
     private inventoryHelper: InventoryHelper | null = null;
-    private attackManager: AttackManager;
+    private readonly attackManager: AttackManager;
     private selectedIconIndex: number = 0;
     private actionIconsArray: Phaser.GameObjects.Image[] = [];
     private actionIconTextsArray: Phaser.GameObjects.Text[] = [];

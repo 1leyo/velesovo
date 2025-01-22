@@ -27,7 +27,7 @@ import Graphics = Phaser.GameObjects.Graphics;
  * which are induced by him to dynamically update the GUI.
  */
 export class InGameGUISystemLW {
-    private entityManager: EntityManager;
+    private readonly entityManager: EntityManager;
     private scene: Phaser.Scene;
 
     private playerEntity: Entity;

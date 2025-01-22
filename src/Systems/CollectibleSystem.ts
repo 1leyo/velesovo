@@ -22,8 +22,8 @@ import { ErrorMessage } from "../Constants/ErrorMessage.ts";
  * It then moves the collected item to the player's inventory and updates the visibility of the item.
  */
 export class CollectibleSystem {
-    private entityManager: EntityManager;
-    private scene: Phaser.Scene;
+    private readonly entityManager: EntityManager;
+    private readonly scene: Phaser.Scene;
     private playerEntity: Entity;
     private inventoryHelper: InventoryHelper;
     private actionPromptSystem: ActionPromptSystem;

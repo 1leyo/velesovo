@@ -6,9 +6,9 @@ import { CombatStartEventData } from "../Data/CombatStartEventData.ts";
  */
 export class SceneTransitionSystem {
     private readonly scene: Phaser.Scene;
-    private nextSceneKey: string;
+    private readonly nextSceneKey: string;
 
-    private data: CombatStartEventData | undefined;
+    private readonly data: CombatStartEventData | undefined;
 
     /**
      * Creates an instance of `SceneTransitionSystem`.

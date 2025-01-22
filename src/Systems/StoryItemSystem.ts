@@ -17,8 +17,8 @@ import { ErrorMessage } from "../Constants/ErrorMessage.ts";
  * A system that manages the action prompts played in the scene.
  */
 export class StoryItemSystem {
-    private entityManager: EntityManager;
-    private scene: Phaser.Scene;
+    private readonly entityManager: EntityManager;
+    private readonly scene: Phaser.Scene;
 
     private playerEntity: Entity;
     private storyItemEntities: Entity[];

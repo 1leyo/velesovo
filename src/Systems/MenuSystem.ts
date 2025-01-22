@@ -15,7 +15,7 @@ import { SceneTransitionSystem } from "./SceneTransitionSystem.ts";
  */
 export class MenuSystem {
     private entityManager: EntityManager;
-    private scene: Scene;
+    private readonly scene: Scene;
     private selectedMenuIndex: number = 0;
     private options: { text: Phaser.GameObjects.Text; component: MenuItemComponent }[] = [];
     private selectors: { icon: Phaser.GameObjects.Image; component: IconComponent }[] = [];

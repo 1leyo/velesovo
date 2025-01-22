@@ -7,9 +7,9 @@ import { EnemyTypeComponent } from "../Components/EnemyTypeComponent.ts";
 import { CombatSystem } from "./DarkWorld/CombatSystem.ts";
 
 export class ActionIconsManager {
-    private actionIcons: ActionIcons;
-    private entityManager: EntityManager;
-    private inventoryComponent: InventoryComponent | undefined;
+    private readonly actionIcons: ActionIcons;
+    private readonly entityManager: EntityManager;
+    private readonly inventoryComponent: InventoryComponent | undefined;
 
     constructor(scene: Phaser.Scene, entityManager: EntityManager, combatSystem: CombatSystem) {
         this.entityManager = entityManager;
