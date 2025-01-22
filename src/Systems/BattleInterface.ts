@@ -55,7 +55,7 @@ export class BattleInterface {
      * @param type - The type of the participant ("player", "boss", or "minion").
      * @param entityIDs - Optional array of entity IDs for minions.
      */
-    public initialize(
+    private initialize(
         entityID: string | null,
         x: number,
         y: number,

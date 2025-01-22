@@ -26,14 +26,6 @@ export class ActionIcons {
     private entityManager: EntityManager;
     private combatSystem: CombatSystem;
 
-    /**
-     * Creates a new ActionIcons instance.
-     *
-     * @param {Phaser.Scene} scene - The Phaser scene where the action icons are displayed.
-     * @param {InventoryComponent} inventoryComponent - The player's inventory component.
-     * @param {EntityManager} entityManager - The game's entity manager.
-     * @param {CombatSystem} combatSystem - The combat system used in the game.
-     */
     constructor(
         scene: Phaser.Scene,
         inventoryComponent: InventoryComponent,
@@ -47,49 +39,6 @@ export class ActionIcons {
         this.attackManager = new AttackManager(scene, entityManager, combatSystem);
         this.entityManager = entityManager;
         this.combatSystem = combatSystem;
-    }
-
-
-
-    /**
-     * Returns the instance of the AttackManager.
-     *
-     * @returns {AttackManager} The instance of the AttackManager.
-     */
-    public getAttackManager(): AttackManager{
-        return this.attackManager;
-    }
-
-    /**
-     * Sets the parameters for the current battle, including the enemy type and their IDs.
-     *
-     * @param {"boss" | "minion"} enemyType - The type of the enemy.
-     * @param {string[]} enemyIDs - The IDs of the current enemies.
-     */
-    public setBattleParams(enemyType: "boss" | "minion", enemyIDs: string[]): void {
-        this.currentEnemyType = enemyType;
-        this.currentEnemyIDs = enemyIDs;
-    }
-
-    /**
-     * Updates the state of whether a potion has been used during the current round.
-     *
-     * @param {boolean} state - `true` if a potion has been used; `false` otherwise.
-     */
-    private setPotionUsed(state: boolean): void {
-        this.potionUsed = state;
-        this.updatePotionIconState();
-    }
-
-    /**
-     * Updates the visual state of the potion icon based on whether a potion has been used.
-     * If a potion has been used, the icon's opacity is reduced.
-     */
-    private updatePotionIconState(): void {
-        const potionIcon = this.actionIconsArray.find(icon => icon.texture.key === "iconPotion");
-        if(potionIcon) {
-            potionIcon.setAlpha(this.potionUsed ? 0.5 : 1);
-        }
     }
 
     /**
@@ -122,19 +71,24 @@ export class ActionIcons {
                 this.actionIconTextsArray[index].setVisible(true);
             }
         });
-
         this.renderControlInstructions();
     }
 
     /**
-     * Initializes an action icon with its corresponding properties and adds it to the container.
+     * Creates and configures an action icon and its associated label.
+     * Each icon represents a specific player action (e.g., Potion, Magic, Attack) and is added to the interface.
      *
-     * @param {string} type - The type of the icon (e.g., Potion, Magic, Attack).
-     * @param {number} x - The x-coordinate of the icon.
-     * @param {number} y - The y-coordinate of the icon.
-     * @param {string} text - The text to display below the icon.
-     * @param {boolean} isDisabled - If `true`, the icon is displayed with reduced opacity.
-     * @param {Phaser.GameObjects.Container} container - The container to hold the icon and its text.
+     * - The icon is created using a texture key based on the action type (e.g., "iconPotion").
+     * - Disabled icons are semi-transparent and non-interactive.
+     * - The icon and its label are added to the specified container for grouping and layout.
+     * - References to the icon and label are stored for updates (e.g., animations, visibility changes).
+     *
+     * @param {string} type - The action type for the icon (e.g., "Potion", "Magic", "Attack").
+     * @param {number} x - The x-coordinate for the icon's position in the container.
+     * @param {number} y - The y-coordinate for the icon's position in the container.
+     * @param {string} text - The label text displayed below the icon.
+     * @param {boolean} isDisabled - If `true`, the icon is dimmed and non-interactive.
+     * @param {Phaser.GameObjects.Container} container - The parent container for the icon and label.
      */
     private initializeIcon(
         type: string,
@@ -225,7 +179,11 @@ export class ActionIcons {
     }
 
     /**
-     * Executes the action associated with the currently selected icon.
+     * Triggers the action corresponding to the currently selected icon.
+     *
+     * - Determines the selected icon by its texture key.
+     * - Executes the appropriate action handler (e.g., potion, magic, or attack).
+     * - Logs a warning if the selected icon does not match any predefined actions.
      */
     private performAction(): void {
         const selectedIcon = this.actionIconsArray[this.selectedIconIndex];
@@ -249,8 +207,12 @@ export class ActionIcons {
     }
 
     /**
-     * Handles the interaction with the potion icon.
-     * Opens the potion inventory, allowing the player to select and use a potion.
+     * Handles the action for the potion icon when selected.
+     *
+     * - Initializes the inventory helper if it is not already set.
+     * - Checks if a potion has already been used this round; if so, displays a warning and exits.
+     * - Deactivates the action icons and opens the potion inventory interface.
+     * - Allows the player to select a potion, triggering its effects via `handlePotionEffects`.
      */
     private handlePotionIcon(): void {
         if(!this.inventoryHelper) {
@@ -279,9 +241,16 @@ export class ActionIcons {
     }
 
     /**
-     * Applies the effects of a selected potion based on its key.
+     * Applies the effects of the selected potion based on its key.
      *
-     * @param {string} potionKey - The key of the selected potion.
+     * - Marks the potion as used for the current round by calling `setPotionUsed`.
+     * - Determines the type of potion based on the key and applies its effects:
+     *    - **Attack Potions**: Adjusts the player's damage multiplier using the `attackMultiplier` effect.
+     *    - **Health Potions**: Restores health by delegating to `applyHealthPotion`.
+     *    - **Defense Potions**: Reduces incoming damage using the `damageReduction` effect.
+     * - Logs a warning if the potion type is unrecognized.
+     *
+     * @param {string} potionKey - The key identifying the selected potion.
      */
     private handlePotionEffects(potionKey: string): void {
         this.setPotionUsed(true);
@@ -310,9 +279,16 @@ export class ActionIcons {
     }
 
     /**
-     * Applies a health potion effect to the player.
+     * Applies a health potion effect to the player by increasing their current health.
      *
-     * @param {{ healthChange?: number }} [potionEffects] - The effects of the health potion.
+     * - Locates the player entity in the `EntityManager`.
+     * - Retrieves the player's `HealthComponent` to apply health restoration.
+     * - Increases the current health by the specified amount from the potion's effects.
+     * - Updates the battle interface to reflect the new health status.
+     *
+     * @param {{ healthChange?: number }} [potionEffects] - An object containing the health restoration amount.
+     * If `healthChange` is undefined or zero, no changes are applied.
+     * @throws {Error} If the player entity or `HealthComponent` cannot be found.
      */
     private applyHealthPotion(potionEffects?: { healthChange?: number }): void {
         const playerEntity = this.entityManager
@@ -345,8 +321,15 @@ export class ActionIcons {
     }
 
     /**
-     * Handles the interaction with the attack icon.
-     * Opens the attack interface for the selected enemy.
+     * Handles the player's interaction with the attack icon.
+     *
+     * - Deactivates the action icons to transition into the attack interface.
+     * - Validates the current enemy type and IDs before proceeding.
+     * - Opens the attack interface via the `AttackManager`, passing the enemy type and IDs.
+     * - Reactivates the action icons if validation fails or after the attack interface is closed.
+     * - Resets the potion usage state, allowing potions to be reused in subsequent turns.
+     *
+     * @throws {Error} Logs an error if the current enemy type or IDs are not set.
      */
     private handleAttackIcon(): void {
         this.deactivateIcons();
@@ -457,5 +440,46 @@ export class ActionIcons {
         this.scene.time.delayedCall(duration, () => {
             messageText.destroy();
         });
+    }
+
+    /**
+     * Returns the instance of the AttackManager.
+     *
+     * @returns {AttackManager} The instance of the AttackManager.
+     */
+    public getAttackManager(): AttackManager{
+        return this.attackManager;
+    }
+
+    /**
+     * Sets the parameters for the current battle, including the enemy type and their IDs.
+     *
+     * @param {"boss" | "minion"} enemyType - The type of the enemy.
+     * @param {string[]} enemyIDs - The IDs of the current enemies.
+     */
+    public setBattleParams(enemyType: "boss" | "minion", enemyIDs: string[]): void {
+        this.currentEnemyType = enemyType;
+        this.currentEnemyIDs = enemyIDs;
+    }
+
+    /**
+     * Updates the state of whether a potion has been used during the current round.
+     *
+     * @param {boolean} state - `true` if a potion has been used; `false` otherwise.
+     */
+    private setPotionUsed(state: boolean): void {
+        this.potionUsed = state;
+        this.updatePotionIconState();
+    }
+
+    /**
+     * Updates the visual state of the potion icon based on whether a potion has been used.
+     * If a potion has been used, the icon's opacity is reduced.
+     */
+    private updatePotionIconState(): void {
+        const potionIcon = this.actionIconsArray.find(icon => icon.texture.key === "iconPotion");
+        if(potionIcon) {
+            potionIcon.setAlpha(this.potionUsed ? 0.5 : 1);
+        }
     }
 }

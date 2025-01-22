@@ -36,26 +36,26 @@ export class AttackManager {
     public openIcons(enemyType: "boss" | "minion", enemyIDs: string[], onCloseCallback?: () => void): void {
         this.enemyIDs = enemyIDs;
 
-        if(!this.enemyIDs || this.enemyIDs.length === 0) {
-            console.error("Enemy IDs are not initialized!");
-        }
+        if(!this.enemyIDs || this.enemyIDs.length === 0) { console.error("Enemy IDs are not initialized!"); }
+        if(!this.iconsContainer) { this.createIcons(enemyType); }
 
-        if(!this.iconsContainer) {
-            this.createIcons(enemyType);
-        }
-
-        if(onCloseCallback) {
-            this.onCloseCallback = onCloseCallback;
-        }
-
+        if(onCloseCallback) { this.onCloseCallback = onCloseCallback; }
         this.activateIcons();
     }
 
     /**
-     * Creates attack icons and a container for displaying them.
-     * The configuration depends on the type of enemy ("boss" or "minion").
+     * Creates attack icons and their container for the combat interface.
      *
-     * @param enemyType - Specifies whether the icons are for a boss or minions.
+     * This method initializes the icons for the attack interface based on the specified enemy type.
+     * The icons represent different attack options for the player.
+     * A container is created to hold all icons, positioning them appropriately on the screen.
+     *
+     * - For "boss" type enemies, a single icon is created.
+     * - For "minion" type enemies, multiple icons are created to represent different targets.
+     *
+     * The first icon in the list is highlighted by default, changing its texture to indicate selection.
+     *
+     * @param {"boss" | "minion"} enemyType - Specifies whether the icons are for a boss or minions.
      */
     private createIcons(enemyType: "boss" | "minion"): void {
         this.iconsContainer = this.scene.add.container(250, 400);
@@ -153,10 +153,16 @@ export class AttackManager {
     }
 
     /**
-     * Switches the currently selected attack icon based on the direction.
-     * Updates the selected index and changes the texture of the previous and current icons.
+     * Switches the currently selected attack icon based on the input direction.
      *
-     * @param direction - The direction to switch (-1 for left, 1 for right).
+     * This method updates the selection among the attack icons by changing the texture of the
+     * previously selected icon to its unselected state and the newly selected icon to its highlighted state.
+     * It ensures cyclic navigation, allowing the selection to loop back to the first icon when moving
+     * past the last one, and vice versa.
+     *
+     * @param {number} direction - The direction to switch:
+     * - `-1` moves the selection to the left (previous icon).
+     * - `1` moves the selection to the right (next icon).
      */
     private switchIcon(direction: number): void {
         const previousIcon = this.attackIcons[this.selectedIconIndex];
@@ -170,7 +176,19 @@ export class AttackManager {
 
     /**
      * Executes the action associated with the currently selected attack icon.
-     * Determines the enemy type and performs the appropriate attack animation.
+     *
+     * This method identifies the action linked to the currently selected icon and performs the appropriate
+     * attack animation and damage calculation based on the selected enemy. If the selected enemy is invalid
+     * or unavailable, it displays a warning message. After the action is completed, the icons interface is deactivated.
+     *
+     * Steps:
+     * 1. Identifies the selected enemy ID based on the currently highlighted icon.
+     * 2. Checks if the selected enemy is alive; if not, displays a warning message.
+     * 3. Determines the appropriate action using the icon's texture key and triggers the associated animation.
+     * 4. Applies damage to the target enemy and resets any damage multipliers.
+     * 5. Deactivates the icons interface to conclude the action.
+     *
+     * @throws {Error} If no valid enemy ID is associated with the selected icon.
      */
     private performAction(): void {
         const selectedIcon = this.attackIcons[this.selectedIconIndex];

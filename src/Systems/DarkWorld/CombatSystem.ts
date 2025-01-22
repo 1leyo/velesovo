@@ -136,9 +136,15 @@ export class CombatSystem {
     }
 
     /**
-     * Вызывается при событии CombatEvents.TRIGGER_REACTION_KEY.
-     * Создаёт на экране большой текст «E», отсчитывает ~1 сек.
-     * После чего проверяет, нажата ли клавиша (reactionKeyHit).
+     * Handles the reaction key event triggered during the player's turn.
+     *
+     * - Displays a large "E" text in the center of the screen, prompting the player to react.
+     * - Waits for approximately 1 second to check if the reaction key is pressed.
+     * - Emits a `CombatEvents.REACTION_KEY_DONE` event with the damage multiplier value:
+     *   - `Combat.DAMAGE_MULTIPLIER` if the reaction key was pressed.
+     *   - `1` otherwise.
+     *
+     * @emits CombatEvents.REACTION_KEY_DONE - Contains the damage multiplier based on reaction.
      */
     private onTriggerReactionKey(): void {
         let multiplierValue = 1;
@@ -154,6 +160,17 @@ export class CombatSystem {
         });
     }
 
+    /**
+     * Handles the block key event triggered during the enemy's attack.
+     *
+     * - Displays a large "E" text in the center of the screen, prompting the player to block.
+     * - Waits for approximately 1 second to check if the block key is pressed.
+     * - Emits a `CombatEvents.BLOCK_KEY_DONE` event with the damage reduction value:
+     *   - `Combat.BLOCK_DAMAGE_REDUCTION` if the block key was pressed.
+     *   - `1` otherwise.
+     *
+     * @emits CombatEvents.BLOCK_KEY_DONE - Contains the block multiplier based on player input.
+     */
     private onTriggerBlockKey(): void {
         let blockValue = 1;
         const text = this.showReactionKey();
@@ -168,13 +185,28 @@ export class CombatSystem {
         });
     }
 
+    /**
+     * Hides the reaction key prompt from the screen.
+     *
+     * - Destroys the text object representing the reaction key.
+     * - Resets the `reactionKeyHit` and `reactionKeyVisible` states to `false`.
+     *
+     * @param text - The text object representing the reaction key prompt.
+     */
     private hideReactionKey(text: Text): void {
         text.destroy();
         this.reactionKeyHit = false;
         this.reactionKeyVisible = false;
     }
 
-
+    /**
+     * Displays a reaction key prompt on the screen.
+     *
+     * - Adds a large "E" text at the center of the screen to prompt player interaction.
+     * - Sets the text's depth to ensure visibility over other game elements.
+     *
+     * @returns {Text} The created text object for the reaction key prompt.
+     */
     private showReactionKey(): Text {
         const letter = "E";
         const x = this.scene.cameras.main.width / 2;
@@ -189,6 +221,16 @@ export class CombatSystem {
             .setOrigin(0.5).setDepth(8);
     }
 
+    /**
+     * Processes the player's reaction to the reaction key event.
+     *
+     * - Checks if an enemy is selected for the attack.
+     * - Calculates the total damage using the player's base damage and the reaction multiplier.
+     * - Emits a `CombatEvents.PLAYER_ATTACKS` event with the calculated attack data.
+     *
+     * @param reactionMultiplier - The multiplier value based on the player's reaction.
+     * @emits CombatEvents.PLAYER_ATTACKS - Contains the attack data for the selected enemy.
+     */
     private onReactionKeyDone(reactionMultiplier: number): void {
         if(!this.selectedEnemyID) {
             console.error("No enemy selected for the attack.");
@@ -201,15 +243,22 @@ export class CombatSystem {
     }
 
     /**
-     * Сюда прилетает итоговый коэффициент (0.5 или 1),
-     * который мы потом учтём при подсчёте урона в executeEnemyAttack.
+     * Processes the player's reaction to the block key event.
+     *
+     * - Returns the block multiplier based on the player's reaction to reduce incoming damage.
+     *
+     * @param blockValue - The damage reduction multiplier.
+     * @returns {number} The block multiplier.
      */
     private onBlockKeyDone(blockValue: number): number {
         return blockValue;
     }
 
     /**
-     * Проверяем каждую кадровую итерацию, нажал ли игрок E (JustDown).
+     * Monitors player input for the reaction key during each frame.
+     *
+     * - Checks if the "E" key is pressed using `JustDown`.
+     * - Sets `reactionKeyHit` to `true` if the key is pressed.
      */
     private handleReactionInput(): void {
         const inputComponent = this.player.getComponent<InputComponent>(ComponentID.INPUT);
@@ -224,12 +273,29 @@ export class CombatSystem {
         }
     }
 
+    /**
+     * Determines the outcome of the combat.
+     *
+     * @returns {"win" | "lose" | null} The combat outcome:
+     * - `"win"`: If all enemies are defeated.
+     * - `"lose"`: If the player is defeated.
+     * - `null`: If the combat is still ongoing.
+     */
     private getCombatOutcome(): "win" | "lose" | null {
         if(!this.playerAlive) { return "lose"; }
         if(!this.enemiesAlive) { return "win"; }
         return null;
     }
 
+    /**
+     * Retrieves the IDs of all enemies in the combat.
+     *
+     * - Iterates through the list of enemies and extracts their IDs from the `IDComponent`.
+     * - Throws an error if an enemy lacks an `IDComponent`.
+     *
+     * @returns {string[]} An array of enemy IDs.
+     * @throws {Error} If an enemy lacks an `IDComponent`.
+     */
     private getEnemyIDs(): string[] {
         return this.enemies.map(enemy => {
             const idComponent = enemy.components.get(ComponentID.ID) as IDComponent | undefined;
@@ -240,6 +306,14 @@ export class CombatSystem {
         });
     }
 
+    /**
+     * Checks if the player is still alive based on their health.
+     *
+     * - Retrieves the `HealthComponent` of the player and evaluates their current health.
+     *
+     * @returns {boolean} `true` if the player is alive, `false` otherwise.
+     * @throws {Error} If the player's `HealthComponent` is missing.
+     */
     private checkPlayerAlive(): boolean {
         const healthComponent = this.player.components.get(ComponentID.HEALTH) as HealthComponent | undefined;
         if(!healthComponent) { throw new Error("No HealthComponent found."); }
@@ -247,6 +321,14 @@ export class CombatSystem {
         return healthComponent.currentHealth > 0;
     }
 
+    /**
+     * Checks if any enemies are still alive based on their health.
+     *
+     * - Iterates through the list of enemies and evaluates their `HealthComponent`.
+     *
+     * @returns {boolean} `true` if at least one enemy is alive, `false` otherwise.
+     * @throws {Error} If an enemy's `HealthComponent` is missing.
+     */
     private checkEnemiesAlive(): boolean {
         for(const entity of this.enemies) {
             const healthComponent = entity.components.get(ComponentID.HEALTH) as HealthComponent | undefined;
@@ -256,15 +338,33 @@ export class CombatSystem {
                 return true;
             }
         }
-
         return false;
     }
 
+    /**
+     * Stops the combat by setting the `combatRunning` flag to `false`.
+     */
     private stopCombat(): void {
         this.combatRunning = false;
     }
 
-
+    /**
+     * Initiates the enemies' attack sequence.
+     *
+     * - Iterates through all enemies and triggers an attack for each.
+     * - Uses a delay between attacks to create a sequential animation.
+     * - For each enemy:
+     *   - Verifies their health status.
+     *   - Retrieves their attack damage and ID components.
+     *   - Triggers the `CombatEvents.BLOCK_KEY_DONE` event to calculate damage reduction.
+     *   - Animates the enemy's attack using `BattleAnimationSystem`.
+     * - Ends the sequence by evaluating combat parameters and determining the round status.
+     *
+     * @emits CombatEvents.ENEMY_ATTACKS - Emits the calculated attack damage.
+     * @emits CombatEvents.TRIGGER_BLOCK_KEY - Prompts the player to react to the attack.
+     * @emits CombatEvents.ROUND_OVER - Signals the end of the round.
+     * @throws {Error} If required components (Health, AttackDamage, ID) are missing for an enemy.
+     */
     private makeEnemiesAttack(): void {
         let delay = 0;
         if(!this.combatRunning || this.gameOver) { return; }
@@ -319,6 +419,19 @@ export class CombatSystem {
         });
     }
 
+    /**
+     * Executes the player's attack on a specific enemy.
+     *
+     * - Retrieves the target enemy using its ID.
+     * - Reduces the enemy's health based on the player's attack damage.
+     * - If the enemy's health drops to 0 or below:
+     *   - Triggers a fade-out animation and removes the enemy from the combat.
+     * - Delays the evaluation of combat parameters to allow animations to complete.
+     *
+     * @param {PlayerAttackData} data - Contains the attack damage and target enemy ID.
+     * @emits CombatEvents.PLAYER_ATTACKS - Updates the combat state after the attack.
+     * @throws {Error} If the target enemy lacks a `HealthComponent`.
+     */
     private executePlayerAttack(data: PlayerAttackData): void {
         const enemy = this.entityManager.getEntity(data.attackedEnemyID);
 
@@ -337,12 +450,21 @@ export class CombatSystem {
 
         this.scene.time.delayedCall(7000, () => {
             this.evaluateCombatParameters();
-            if(this.gameOver) {
-                this.handleGameOver();
-            }
+            if(this.gameOver) { this.handleGameOver(); }
         });
     }
 
+    /**
+     * Executes an enemy's attack on the player.
+     *
+     * - Reduces the player's health based on the enemy's attack damage and the defense multiplier.
+     * - If the player's health drops to 0 or below:
+     *   - Triggers a fade-out animation for the player.
+     * - Evaluates the combat parameters to determine if the game is over.
+     *
+     * @param {number} attackDamage - The calculated attack damage from the enemy.
+     * @throws {Error} If the player's `HealthComponent` is missing.
+     */
     private executeEnemyAttack(attackDamage: number): void {
         const healthComponent = this.player.components.get(ComponentID.HEALTH) as HealthComponent | undefined;
         if(!healthComponent) { throw new Error("No HealthComponent found."); }
@@ -350,10 +472,19 @@ export class CombatSystem {
         this.healthSystem.decreaseCurrentHealth(healthComponent, attackDamage, this.defenseMultiplier);
         if(healthComponent.currentHealth <= 0) { this.fadeOutPlayer(); }
 
-        this.evaluateCombatParameters();
-        if(this.gameOver) { this.handleGameOver(); }
+        this.scene.time.delayedCall(4000, () => {
+            this.evaluateCombatParameters();
+            if(this.gameOver) { this.handleGameOver(); }
+        });
     }
 
+    /**
+     * Evaluates the current combat state to check if the player or enemies are still alive.
+     *
+     * - Updates the `playerAlive` and `enemiesAlive` flags.
+     * - Sets `gameOver` to `true` if either the player or all enemies are defeated.
+     * - Stops the combat if the game is over.
+     */
     private evaluateCombatParameters(): void {
         this.enemiesAlive = this.checkEnemiesAlive();
         this.playerAlive = this.checkPlayerAlive();
@@ -364,6 +495,17 @@ export class CombatSystem {
         }
     }
 
+    /**
+     * Handles the end of combat based on the outcome.
+     *
+     * - Determines the combat outcome (`win` or `lose`).
+     * - Deletes all remaining enemies from the combat.
+     * - Displays a victory or defeat message.
+     * - Delays the transition to the LightWorld scene to allow the message to be read.
+     * - Emits the `CombatEvents.COMBAT_STOP` event to signal the end of the combat.
+     *
+     * @emits CombatEvents.COMBAT_STOP - Signals that combat has ended.
+     */
     private handleGameOver(): void {
         const outcome = this.getCombatOutcome();
         this.deleteEnemies();
@@ -379,6 +521,14 @@ export class CombatSystem {
         this.scene.events.emit(CombatEvents.COMBAT_STOP);
     }
 
+    /**
+     * Displays a message indicating the combat's outcome ("You Win!" or "You Lose!").
+     *
+     * - Adds a large text object to the center of the screen with the specified message.
+     * - Destroys the text after a fixed duration.
+     *
+     * @param {string} message - The message to display (e.g., "You Win!" or "You Lose!").
+     */
     private displayEndMessage(message: string): void {
         const textStyle = {
             font: "150px Deutsch",
@@ -399,6 +549,12 @@ export class CombatSystem {
         });
     }
 
+    /**
+     * Resets the player's health to its maximum value.
+     *
+     * - Retrieves the player's `HealthComponent` and sets their current health to the maximum.
+     * @throws {Error} If the player's `HealthComponent` is missing.
+     */
     private resetPlayerHealth(): void {
         const healthComponent = this.player.components.get(ComponentID.HEALTH) as HealthComponent | undefined;
         if(!healthComponent) { throw new Error("No HealthComponent found."); }
@@ -406,6 +562,13 @@ export class CombatSystem {
         healthComponent.currentHealth = healthComponent.maxHealth;
     }
 
+    /**
+     * Transitions the player back to the LightWorld scene after combat.
+     *
+     * - Resets the player's health to full.
+     * - Adjusts the player's position to avoid triggering the combat zone again.
+     * - Stops the current scene and starts the LightWorld scene.
+     */
     private sendPlayerToLightWorld(): void {
         this.resetPlayerHealth();
         this.offsetPlayerPosition();
@@ -414,6 +577,11 @@ export class CombatSystem {
         this.scene.scene.start("LightWorldScene");
     }
 
+    /**
+     * Adjusts the player's position slightly to avoid re-triggering the combat zone.
+     *
+     * - Saves the updated player position to the `StateManager`.
+     */
     private offsetPlayerPosition(): void {
         const stateManager = StateManager.getInstance();
         const position = stateManager.loadPlayerPosition();
@@ -421,12 +589,27 @@ export class CombatSystem {
         stateManager.savePlayerPosition(position.x + 250, position.y);
     }
 
+    /**
+     * Removes all enemies from the entity manager.
+     *
+     * - Iterates through the list of enemies and removes each one.
+     */
     private deleteEnemies(): void {
         this.enemies.forEach((enemy) => {
             this.entityManager.removeEntity(enemy);
         });
     }
 
+    /**
+     * Fades out and removes an enemy entity from the combat.
+     *
+     * - Retrieves the enemy's `SpriteComponent` and initiates a fade-out animation.
+     * - Removes the enemy from the entity manager after the animation completes.
+     * - Updates the battle interface and action icons state.
+     *
+     * @param {Entity} enemy - The enemy to fade out and remove.
+     * @throws {Error} If the enemy's `SpriteComponent` is missing.
+     */
     private fadeOutAndRemove(enemy: Entity): void {
         const spriteComponent = enemy.components.get(ComponentID.SPRITE) as SpriteComponent | undefined;
         if(!spriteComponent) { throw new Error("No SpriteComponent found."); }
@@ -448,6 +631,14 @@ export class CombatSystem {
         });
     }
 
+    /**
+     * Fades out the player's sprite when they are defeated.
+     *
+     * - Retrieves the player's `SpriteComponent` and initiates a fade-out animation.
+     * - Destroys the sprite after the animation completes.
+     *
+     * @throws {Error} If the player's `SpriteComponent` is missing.
+     */
     private fadeOutPlayer(): void {
         const spriteComponent = this.player.components.get(ComponentID.SPRITE) as SpriteComponent | undefined;
         if(!spriteComponent) { throw new Error("No SpriteComponent found for the player."); }
@@ -458,7 +649,7 @@ export class CombatSystem {
             this.scene.tweens.add({
                 targets: sprite,
                 alpha: 0,
-                duration: 500,
+                duration: 1000,
                 onComplete: () => {
                     sprite.destroy();
                 },
@@ -466,7 +657,16 @@ export class CombatSystem {
         });
     }
 
-
+    /**
+     * Checks if a specific enemy is alive based on its health and status.
+     *
+     * - Verifies the enemy's `HealthComponent` and `StatusComponent`.
+     * - Returns `false` if the enemy is hidden or has 0 health.
+     *
+     * @param {string} enemyID - The ID of the enemy to check.
+     * @returns {boolean} `true` if the enemy is alive, `false` otherwise.
+     * @throws {Error} If the enemy cannot be found.
+     */
     public isEnemyAlive(enemyID: string): boolean {
         const enemy = this.enemies.find((e) => {
             const idComponent = e.components.get(ComponentID.ID) as IDComponent;
@@ -486,6 +686,15 @@ export class CombatSystem {
         return !!healthComponent && healthComponent.currentHealth > 0;
     }
 
+    /**
+     * Hides an enemy entity by reducing its health to 0 and disabling its sprite.
+     *
+     * - Retrieves and modifies the enemy's `HealthComponent`, `StatusComponent`, and `SpriteComponent`.
+     * - Sets the sprite's alpha to 0 and disables interaction.
+     *
+     * @param {Entity} enemy - The enemy to hide.
+     * @throws {Error} If the enemy lacks required components (Health, Sprite, or Status).
+     */
     private hideEnemy(enemy: Entity): void {
         const spriteComponent = enemy.components.get(ComponentID.SPRITE) as SpriteComponent | undefined;
         if(!spriteComponent) {
@@ -503,18 +712,34 @@ export class CombatSystem {
         sprite.disableInteractive();
     }
 
+    /**
+     * Updates the battle interface with the current state of the player and enemies.
+     */
     public updateBattleInterface(): void {
         this.battleInterface.update(this.player, this.enemies);
     }
 
+    /**
+     * Sets the defense multiplier used to reduce incoming damage.
+     *
+     * @param {number} value - The defense multiplier.
+     */
     public setDefenseMultiplier(value: number): void {
         this.defenseMultiplier = value;
     }
 
+    /**
+     * Resets the defense multiplier to its default value of `1`.
+     */
     private resetDefenseMultiplier(): void {
         this.defenseMultiplier = 1;
     }
 
+    /**
+     * Retrieves the instance of the `HealthSystem` used for managing health-related operations.
+     *
+     * @returns {HealthSystem} The health system instance.
+     */
     public getHealthSystem(): HealthSystem {
         return this.healthSystem;
     }

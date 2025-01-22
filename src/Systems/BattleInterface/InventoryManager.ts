@@ -160,7 +160,7 @@ export class InventoryManager {
      * @param {Array<{ key: string; count: number }>} potions - Array of potions with their keys and counts.
      * @returns {Phaser.GameObjects.Container[]} An array of Phaser containers representing the displayed potions.
      */
-    public displayPotions(
+    private displayPotions(
         startX: number,
         startY: number,
         inventoryHelper: InventoryHelper,
@@ -221,7 +221,7 @@ export class InventoryManager {
      *
      * @returns {string | null} The key of the selected potion or `null` if none is selected.
      */
-    public getSelectedPotionKey(): string | null {
+    private getSelectedPotionKey(): string | null {
         if(this.potions.length === 0 || this.selectedIndex < 0 || this.selectedIndex >= this.potions.length) {
             console.warn("No potion selected or invalid index.");
             return null;
@@ -293,16 +293,22 @@ export class InventoryManager {
         updateSelection();
     }
 
-
     /**
-     * Handles the logic for using a selected potion.
+     * Handles the usage of a selected potion from the inventory.
      *
-     * @param {number} selectedIndex - The index of the selected potion.
-     * @param {Array<{ key: string; count: number }>} potions - Array of potions in the inventory.
-     * @param {Phaser.GameObjects.Container[]} containers - Array of potion containers.
-     * @param {InventoryHelper} inventoryHelper - Helper for inventory management.
-     * @param {InventoryComponent} inventoryComponent - The InventoryComponent for the player.
-     * @param {(potionKey: string) => void} [onPotionUsed] - Optional callback triggered when a potion is used.
+     * This method is responsible for applying the effects of a selected potion,
+     * updating the inventory state, and refreshing the potion containers displayed
+     * on the interface. If a potion is used, its count is decreased, and it is removed
+     * from the inventory if the count reaches zero. The inventory UI is updated to reflect
+     * the current potion state, and the inventory interaction concludes upon usage.
+     *
+     * @param {number} selectedIndex - The index of the selected potion in the displayed list.
+     * @param {Array<{ key: string; count: number }>} potions - The array of potions currently in the inventory.
+     * @param {Phaser.GameObjects.Container[]} containers - The visual containers representing potions in the UI.
+     * @param {InventoryHelper} inventoryHelper - Helper class for managing inventory operations.
+     * @param {InventoryComponent} inventoryComponent - The player's inventory data component.
+     * @param {(potionKey: string) => void} [onPotionUsed] - Optional callback triggered after a
+     * potion is successfully used.
      */
     private usePotion(
         selectedIndex: number,
@@ -340,10 +346,15 @@ export class InventoryManager {
     }
 
     /**
-     * Recreates potion containers after changes to the inventory.
+     * Recreates the visual containers for potions in the inventory.
      *
-     * @param {InventoryHelper} inventoryHelper - Helper for retrieving potion data.
-     * @param {Array<{ key: string; count: number }>} potions - Updated array of potions.
+     * This method is used to refresh the potion UI after any changes to the inventory, such as
+     * using a potion or updating its count. It destroys any existing potion containers,
+     * creates new ones for the updated potion data, and adds them to the potion list container.
+     *
+     * @param {InventoryHelper} inventoryHelper - Helper class for retrieving potion display names and related data.
+     * @param {Array<{ key: string; count: number }>} potions - The updated array of potions to display,
+     * including their keys (identifiers) and counts.
      */
     private recreatePotionContainers(
         inventoryHelper: InventoryHelper,
@@ -379,13 +390,23 @@ export class InventoryManager {
     }
 
     /**
-     * Filters potions from the player's inventory.
+     * Extracts and counts potions from the player's inventory.
      *
-     * @param {InventoryHelper} inventoryHelper - Helper for inventory operations.
-     * @param {InventoryComponent} inventoryComponent - The InventoryComponent for the player.
-     * @returns {Array<{ key: string, count: number }>} An array of potions with their keys and counts.
+     * This method iterates through the player's inventory, identifies entities that are categorized
+     * as potions, and creates a summarized list of these potions, including their unique keys
+     * (representing the type of potion) and their respective counts.
+     *
+     * @param {InventoryHelper} inventoryHelper - Helper class for managing and retrieving inventory data.
+     * @param {InventoryComponent} inventoryComponent - The InventoryComponent that contains the player's
+     * inventory data.
+     * @returns {Array<{ key: string, count: number }>} A list of potions found in the inventory,
+     * with each entry containing:
+     * - `key`: The sprite key of the potion.
+     * - `count`: The total number of potions of this type.
+     *
+     * @throws {Error} If the `InventoryHelper` is not initialized.
      */
-    public filterPotions(
+    private filterPotions(
         inventoryHelper: InventoryHelper,
         inventoryComponent: InventoryComponent
     ): Array<{ key: string, count: number }> {

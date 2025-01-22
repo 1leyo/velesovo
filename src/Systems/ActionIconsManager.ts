@@ -23,15 +23,6 @@ export class ActionIconsManager {
     }
 
     /**
-     * Returns the `ActionIcons` instance for external access or testing.
-     *
-     * @returns {ActionIcons} The `ActionIcons` instance.
-     */
-    public getActionIcons(): ActionIcons {
-        return this.actionIcons;
-    }
-
-    /**
      * Configures action icons based on the battle participants (bosses and/or minions).
      * The method identifies enemy types and initializes corresponding icons for the combat interface.
      *
@@ -53,7 +44,6 @@ export class ActionIconsManager {
         if(bossID) { this.initializeActionIcons("boss", [bossID]); }
         if(minionIDs.length > 0) { this.initializeActionIcons("minion", minionIDs); }
     }
-
 
     /**
      * Initializes the action icons by setting up enemy details for the battle.
@@ -103,4 +93,14 @@ export class ActionIconsManager {
         }
         this.actionIcons.activateIcons();
     }
+
+    /**
+     * Returns the `ActionIcons` instance for external access or testing.
+     *
+     * @returns {ActionIcons} The `ActionIcons` instance.
+     */
+    public getActionIcons(): ActionIcons {
+        return this.actionIcons;
+    }
+
 }

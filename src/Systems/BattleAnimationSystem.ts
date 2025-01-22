@@ -160,7 +160,7 @@ export class BattleAnimationSystem {
                 20
             );
 
-            sprite.scene.time.delayedCall(2000, () => {
+            sprite.scene.time.delayedCall(1500, () => {
                 this.battleAnimationManager.returnToStartPoint(
                     sprite,
                     { x: enemyPositionComponent.x, y: enemyPositionComponent.y },
