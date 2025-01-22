@@ -2,8 +2,9 @@ import { EntityManager } from "../Entity/EntityManager.ts";
 import { ComponentID } from "../Constants/ComponentID.ts";
 import { Entity } from "../Entity/Entity.ts";
 import { TriggerComponent } from "../Components/TriggerComponent.ts";
-import { CombatEvents } from "../Constants/CombatEvents.ts";
 import { CombatStartEventData } from "../Data/CombatStartEventData.ts";
+import { SoundEvents } from "../Constants/SoundEvents.ts";
+import { SceneTransitionSystem } from "./SceneTransitionSystem.ts";
 
 /**
  * The `TriggerzoneSystem` is responsible for managing trigger zones in the game.
@@ -14,6 +15,8 @@ export class TriggerzoneSystem {
     private readonly entityManager: EntityManager;
 
     private triggers: Map<number, Entity>;
+
+    private sceneTransitionSystem: SceneTransitionSystem;
 
     /**
      * Creates an instance of `TriggerzoneSystem`.
@@ -75,6 +78,8 @@ export class TriggerzoneSystem {
     private handleCollisionStart(entity: Entity): void {
         const data = new CombatStartEventData(entity, this.entityManager);
 
-        this.scene.events.emit(CombatEvents.COMBAT_START, data);
+        this.scene.events.emit(SoundEvents.BG_STOP);
+        this.sceneTransitionSystem = new SceneTransitionSystem(this.scene, "DarkWorldScene", data);
+        this.sceneTransitionSystem.create();
     }
 }
