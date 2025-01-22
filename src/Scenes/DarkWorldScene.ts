@@ -140,6 +140,8 @@ export class DarkWorldScene extends Phaser.Scene {
     }
 
     private makeSound(): void {
+        this.cleanUpOldBgSoundEntities();
+
         this.bgSoundFactory = new BgSoundFactory(this.entityManager, "snd_DarkWorld");
         this.bgSoundFactory.create();
 
@@ -148,5 +150,12 @@ export class DarkWorldScene extends Phaser.Scene {
 
         this.fxSoundManager = new FxSoundSystem(this);
         this.fxSoundManager.create();
+    }
+
+    private cleanUpOldBgSoundEntities(): void {
+        const bgSoundEntities = this.entityManager.getEntitiesWithComponents([ComponentID.BG_SOUND]);
+        bgSoundEntities.forEach((entity) => {
+            this.entityManager.removeEntityByID(entity.id);
+        });
     }
 }
