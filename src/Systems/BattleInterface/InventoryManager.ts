@@ -281,6 +281,7 @@ export class InventoryManager {
                 );
             }
             this.scene.events.emit(SoundEvents.INVENTORY);
+            this.scene.events.emit(SoundEvents.POTION);
         });
 
         updateSelection();
