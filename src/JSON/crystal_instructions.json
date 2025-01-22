@@ -9,8 +9,10 @@
         "combatRound": "In jeder Runde kannst du einen Trank verwenden und deinen Gegner angreifen. Doch bedenke: Die Tränke sind begrenzt und ihre Kraft muss vor deinem Angriff wirken. Du kannst auch ohne Trank angreifen, wenn du es für klüger hältst. Nutze die Tasten ← und → , um deine Wahl zu treffen und bestätige sie mit ENTER.",
         "potions": "Die Tränke sind mächtige Werkzeuge, die dir im Kampf helfen. Angriffstrank: Lässt deinen Gegner durch einen höheren Schaden leiden. Verteidigungstrank: Schützt dich vor gegnerischen Angriffen. Heiltrank: Füllt deine Lebensenergie wieder auf. Nutze die Tasten ↑ und ↓ , um deine Wahl zu treffen und bestätige sie mit ENTER. Andernfalls drücke ESC, um das Inventar zu schließen.",
         "attack": "Achte beim Angriff genau auf die Reaktionstaste – leuchtet sie kurz vor deinem Gegner auf, musst du sie schnell drücken. Perfektes Timing belohnt dich mit höherem Schaden!",
-        "delayedAttack": "Versuche es noch mal. Umrun sind nicht besonders stark, aber sie erfordern Konzentration.",
-        "perfectAttack": "Ja, so habe ich das gemeint!",
-        "block": "Wie du gesehen hast, kommt es im Kampf aber nicht nur auf den Angriff, sondern auch auf deine Verteidigung an. Merke dir meine Worte. Hier zählt auch wieder dein Geschick. Bist du zu langsam, erfassen Dich ihre langen und scharfen Krallen. Drücke also auch hier rechtzeitig die Reaktionstaste, sobald sie erscheint. So kannst du den Schaden etwas minimieren!"
+        "delayedAttack": "Versuche es beim nächsten Angriff noch mal. Umrun sind nicht besonders stark, aber sie erfordern Konzentration.",
+        "perfectAttack": "Ein Meisterwerk der Präzision - Attacke!",
+        "block": "Wie du gesehen hast, kommt es im Kampf aber nicht nur auf den Angriff, sondern auch auf deine Verteidigung an. Merke dir meine Worte. Hier zählt auch wieder dein Geschick. Bist du zu langsam, erfassen Dich ihre langen und scharfen Krallen. Drücke also auch hier rechtzeitig die Reaktionstaste, sobald sie erscheint. So kannst du den Schaden etwas minimieren!",
+        "perfectBlock": "Perfekt, so schnell macht dich keiner kalt!",
+        "delayedBlock": "Was habe ich gesagt? Geschicklichkeit zählt. Drücke also rechtzeitig die Reaktionstaste, wenn du sie siehst, um länger durchzuhalten!"
     }
 }
