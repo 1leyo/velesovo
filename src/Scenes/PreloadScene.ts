@@ -90,6 +90,7 @@ export class PreloadScene extends Phaser.Scene {
         this.load.audio("snd_Inventory", "fxSnd_inventory.wav");
         this.load.audio("snd_Transition", "fxSnd_transition.wav");
         this.load.audio("snd_SelectionDisabled", "fxSnd_selectionDisabled.wav");
+        this.load.audio("snd_QuestDone", "fxSnd_questDone.wav");
 
         this.load.audio("snd_MilaAttack", "fxSnd_milaAttack.wav");
         this.load.audio("snd_MilaProtection", "fxSnd_milaProtection.wav");
