@@ -79,7 +79,11 @@ export class ButtonSystem {
         if(!this.scene.input.keyboard) { throw new Error(ErrorMessage.KEYBOARD_INPUT_NOT_AVAILABLE); }
 
         this.scene.input.keyboard.on(`keydown-${actionKeyComponent.key}`, () => {
-            this.scene.events.emit( GUIEvents.PRESSED, idComponent.id, visibilityComponent);
+            let id;
+            if(this.isInventoryOpen) {id = "button_back";}
+            else if(idComponent.id !== "button_back") {id = idComponent.id;}
+
+            this.scene.events.emit( GUIEvents.PRESSED, id, visibilityComponent);
         });
 
         guiImageComponent.image.on("pointerover", () => {
