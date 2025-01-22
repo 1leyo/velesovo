@@ -103,6 +103,12 @@ export class FxSoundSystem {
                         volume: 1
                     });
                     break;
+                case "mila_walkcycle_battle":
+                    this.scene.events.emit(SoundEvents.STEPS);
+                    setTimeout(() => {
+                        this.scene.events.emit(SoundEvents.STEPS_STOP);
+                    }, 2000);
+                    break;
                 default:
                     console.log("No sound found for key:", animationKey);
             }
