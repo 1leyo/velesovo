@@ -8,12 +8,20 @@ import { PlayerRenderSystem } from "../Systems/DarkWorld/PlayerRenderSystem.ts";
 import { EnemyInformationRenderSystem } from "../Systems/DarkWorld/EnemyInformationRenderSystem.ts";
 import { CombatSystem } from "../Systems/DarkWorld/CombatSystem.ts";
 import { ActiveComponent } from "../Components/ActiveComponent.ts";
+import { BgSoundFactory } from "../Factories/BgSoundFactory.ts";
+import { BgSoundSystem } from "../Systems/BgSoundSystem.ts";
+import { FxSoundSystem } from "../Systems/FxSoundSystem.ts";
+import { SoundEvents } from "../Constants/SoundEvents.ts";
 
 export class DarkWorldScene extends Phaser.Scene {
     private entityManager: EntityManager;
     private triggerZoneEntity: Entity;
     private levelID: string;
     private combatSystem: CombatSystem;
+
+    private bgSoundFactory: BgSoundFactory;
+    private bgSoundSystem: BgSoundSystem;
+    private fxSoundManager: FxSoundSystem;
 
     constructor() { super({ key: "DarkWorldScene" }); }
 
@@ -56,6 +64,9 @@ export class DarkWorldScene extends Phaser.Scene {
 
         this.combatSystem = new CombatSystem(this.entityManager, this, player, enemies, enemyIDs);
         this.combatSystem.create();
+
+        this.makeSound();
+        this.events.emit(SoundEvents.BG_PLAY);
     }
 
     /**
@@ -145,5 +156,16 @@ export class DarkWorldScene extends Phaser.Scene {
             }
             return idComponent.id;
         });
+    }
+
+    private makeSound(): void {
+        this.bgSoundFactory = new BgSoundFactory(this.entityManager, "snd_DarkWorld");
+        this.bgSoundFactory.create();
+
+        this.bgSoundSystem = new BgSoundSystem(this.entityManager, this);
+        this.bgSoundSystem.create();
+
+        this.fxSoundManager = new FxSoundSystem(this);
+        this.fxSoundManager.create();
     }
 }

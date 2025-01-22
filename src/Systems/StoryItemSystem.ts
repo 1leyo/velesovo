@@ -35,6 +35,9 @@ export class StoryItemSystem {
         this.scene = scene;
     }
 
+    /**
+     * Initializes the StoryItemSystem by initializing needed references and the action prompt.
+     */
     public create(): void {
         this.initializeEntityReferences();
         this.initializeActionPrompt();
@@ -86,6 +89,27 @@ export class StoryItemSystem {
                 spriteComponent.sprite.setVisible(false);
             }
         }
+    }
+
+    /**
+     * Checks if any storyItem is within interaction range of the player.
+     *
+     * @returns {boolean} - `true` if an story item is nearby, `false` otherwise.
+     * @throws {Error} - If the player's sprite component or any story item's sprite component is not found.
+     */
+    public storyItemNearby(): boolean {
+        const playerSpriteComponent = this.playerEntity.getComponent<SpriteComponent>(ComponentID.SPRITE);
+
+        for(const entity of this.storyItemEntities) {
+            const spriteComponent = entity.getComponent<SpriteComponent>(ComponentID.SPRITE);
+
+            if(this.isClose(playerSpriteComponent, spriteComponent)) {
+                this.scene.events.emit(GUIEvents.PROMPT_ON, (entity.id));
+                return true;
+            }
+            this.scene.events.emit(GUIEvents.PROMPT_OFF, (entity.id));
+        }
+        return false;
     }
 
     /**
@@ -141,27 +165,6 @@ export class StoryItemSystem {
         const distance = Phaser.Math.Distance.Between(x1, y1, x2, y2);
 
         return distance < Constants.INTERACTION_DISTANCE;
-    }
-
-    /**
-     * Checks if any storyItem is within interaction range of the player.
-     *
-     * @returns {boolean} - `true` if an story item is nearby, `false` otherwise.
-     * @throws {Error} - If the player's sprite component or any story item's sprite component is not found.
-     */
-    public storyItemNearby(): boolean {
-        const playerSpriteComponent = this.playerEntity.getComponent<SpriteComponent>(ComponentID.SPRITE);
-
-        for(const entity of this.storyItemEntities) {
-            const spriteComponent = entity.getComponent<SpriteComponent>(ComponentID.SPRITE);
-
-            if(this.isClose(playerSpriteComponent, spriteComponent)) {
-                this.scene.events.emit(GUIEvents.PROMPT_ON, (entity.id));
-                return true;
-            }
-            this.scene.events.emit(GUIEvents.PROMPT_OFF, (entity.id));
-        }
-        return false;
     }
 
     /**

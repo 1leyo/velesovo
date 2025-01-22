@@ -5,7 +5,16 @@ import { Component } from "./Component.ts";
  * Implements the `Component` interface.
  */
 export class VelocityComponent implements Component {
+    /**
+     * The velocity of the entity along the X-axis.
+     * @type {number}
+     */
     public velocityX: number;
+
+    /**
+     * The velocity of the entity along the Y-axis.
+     * @type {number}
+     */
     public velocityY: number;
 
     /**

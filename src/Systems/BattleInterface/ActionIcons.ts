@@ -8,6 +8,7 @@ import {PotionEffects} from "../../Constants/PotionEffects.ts";
 import {CombatSystem} from "../DarkWorld/CombatSystem.ts";
 import {ComponentID} from "../../Constants/ComponentID.ts";
 import {HealthComponent} from "../../Components/HealthComponent.ts";
+import { SoundEvents } from "../../Constants/SoundEvents.ts";
 
 export class ActionIcons {
     private scene: Phaser.Scene;
@@ -215,13 +216,14 @@ export class ActionIcons {
      * - Allows the player to select a potion, triggering its effects via `handlePotionEffects`.
      */
     private handlePotionIcon(): void {
-        if(!this.inventoryHelper) {
+        this.scene.events.emit(SoundEvents.INVENTORY);if(!this.inventoryHelper) {
             this.initializeInventory(this.inventoryComponent);
         }
 
         if(this.potionUsed) {
             this.displayTemporaryMessage("Tränke sind in dieser Runde nicht mehr verfügbar.");
             console.warn("Potion already used this round.");
+                    this.scene.events.emit(SoundEvents.SELECTION_DISABLED);
             return;
         }
 
@@ -318,6 +320,7 @@ export class ActionIcons {
      */
     private handleMagicIcon(): void {
         this.displayTemporaryMessage("Magie ist derzeit nicht verfügbar.");
+        this.scene.events.emit(SoundEvents.SELECTION_DISABLED);
     }
 
     /**
@@ -332,7 +335,9 @@ export class ActionIcons {
      * @throws {Error} Logs an error if the current enemy type or IDs are not set.
      */
     private handleAttackIcon(): void {
-        this.deactivateIcons();
+        this.scene.events.emit(SoundEvents.CHANGE_SELECTION);
+
+                this.deactivateIcons();
 
         if(!this.currentEnemyType || this.currentEnemyIDs.length === 0) {
             console.error("currentEnemyType or currentEnemyIDs are not set.");
@@ -370,6 +375,8 @@ export class ActionIcons {
         const selectedIcon = this.actionIconsArray[this.selectedIconIndex];
         const selectedText = this.actionIconTextsArray[this.selectedIconIndex];
         this.animateSelection(selectedIcon, selectedText);
+
+        this.scene.events.emit(SoundEvents.CHANGE_SELECTION);
     }
 
     /**

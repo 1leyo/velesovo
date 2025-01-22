@@ -55,9 +55,22 @@ export class CollectibleStateHelper {
      * @private
      */
     private makeCollectibleStateData(entity: Entity): CollectibleStateData {
-        const positionComponent = entity.getComponent<PositionComponent>(ComponentID.POSITION);
-        const x = positionComponent.x;
-        const y = positionComponent.y;
+        let positionComponent: PositionComponent;
+        let x: number;
+        let y: number;
+        try {
+            positionComponent = entity.getComponent<PositionComponent>(ComponentID.POSITION);
+            x = positionComponent.x;
+            y = positionComponent.y;
+        } catch (e) {
+            void e; // This error is explicitly ignored,
+                    // since it is not needed and TypeScript does not properly support ignoring errors using '_'.
+
+            positionComponent = new PositionComponent(0, 0);
+            x = positionComponent.x;
+            y = positionComponent.y;
+        }
+
 
         const spriteComponent = entity.getComponent<SpriteComponent>(ComponentID.SPRITE);
         const sprite = spriteComponent.sprite;

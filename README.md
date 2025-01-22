@@ -1,7 +1,17 @@
-# Hinweis zum aktuellen Projektstand
-Das Projekt befindet sich in der Entwicklung. Der Prototyp ist nur noch im gleichnamigen Wiki auf OpenProject auffindbar.
+# Informationen zum Projekt
+## Implementierung
+Das abgabereife Spiel ist auf der `main`-Branch zu finden. Alle anderen Branches können grundsätzlich ignoriert werden.
 
-Informationen zum "Software Engineering"-Teil des Projekts werden hauptsächlich im **Wiki dieses GitLab Repositorys** bereitgestellt. _(Die GitLab-Wikis sind auch auf OpenProject in den jeweiligen Aufgaben verlinkt.)_
+_**Achtung:** Das Spiel verwendet den `LocalStorage` im Browser um bestimmte Zustände zu verwalten, wenn nötig kann dieser Speicher in der **Konsole des Browsers** mit `localStorage.clear()` geleert werden._
+
+## Prototyp
+Der Prototyp ist seit Beginn der Hauptimplementierung überschrieben worden. Der Prototyp kann, wenn nötig, auf OpenProject im gleichnamigen Wiki heruntergeladen werden.
+
+## Externe Bibliotheken
+Das Projekt verwendet folgende _externe Bibliotheken_:
+- **Phaser** als Game-Framework
+- **ESLint** zur Kontrolle der Style-Guidelines
+- **Vitest** zum Schreiben der Testfälle
 
 # Wiki
 - [Architecture Documentation](https://gitlab.hof-university.de/leo/swe-gd/-/wikis/Software-Architecture)

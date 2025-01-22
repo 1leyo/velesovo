@@ -14,4 +14,5 @@ export enum CombatEvents {
     ATTACK_SELECTED = "attack_selected",
     TRIGGER_BLOCK_KEY = "TRIGGER_BLOCK",
     BLOCK_KEY_DONE = "BLOCK_KEY_DONE",
+    ACTIVATE_TRIGGERZONE = "ACTIVATE_TRIGGERZONE",
 }

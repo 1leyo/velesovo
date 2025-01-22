@@ -7,6 +7,30 @@
         "umrun_startPosition2",
         "umrun_startPosition3"
       ]
+    },
+    {
+      "id": "npc_villager",
+      "enemies": [
+        "umrun_startPosition1",
+        "umrun_startPosition2",
+        "umrun_startPosition3"
+      ]
+    },
+    {
+      "id": "npc_fisher",
+      "enemies": [
+        "umrun_startPosition1",
+        "umrun_startPosition2",
+        "umrun_startPosition3"
+      ]
+    },
+    {
+      "id": "npc_witch",
+      "enemies": [
+        "umrun_startPosition1",
+        "umrun_startPosition2",
+        "umrun_startPosition3"
+      ]
     }
   ]
 }

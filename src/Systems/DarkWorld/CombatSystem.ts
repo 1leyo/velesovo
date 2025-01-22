@@ -12,10 +12,12 @@ import { Combat } from "../../Constants/Combat.ts";
 import { InputComponent } from "../../Components/InputComponent.ts";
 import Text = Phaser.GameObjects.Text;
 import { BattleAnimationSystem } from "../BattleAnimationSystem.ts";
-import {BattleInterface} from "../BattleInterface.ts";
-import {ActionIconsManager} from "../ActionIconsManager.ts";
-import {StatusComponent} from "../../Components/StatusComponent.ts";
 import {HealthSystem} from "./HealthSystem.ts";
+import { BattleInterface } from "../BattleInterface.ts";
+import { ActionIconsManager } from "../ActionIconsManager.ts";
+import { StatusComponent } from "../../Components/StatusComponent.ts";
+import { SoundEvents } from "../../Constants/SoundEvents.ts";
+import { SceneTransitionSystem } from "../SceneTransitionSystem.ts";
 
 
 export class CombatSystem {
@@ -36,6 +38,8 @@ export class CombatSystem {
     private healthSystem: HealthSystem;
     private selectedEnemyID: string = "";
     private playerBaseDamage: number = 0;
+
+    private sceneTransitionSystem: SceneTransitionSystem;
 
     constructor(
         entityManager: EntityManager,
@@ -270,6 +274,7 @@ export class CombatSystem {
 
         if(Phaser.Input.Keyboard.JustDown(eKey)) {
             this.reactionKeyHit = true;
+            this.scene.events.emit(SoundEvents.CHANGE_SELECTION);
         }
     }
 
@@ -573,8 +578,9 @@ export class CombatSystem {
         this.resetPlayerHealth();
         this.offsetPlayerPosition();
 
-        this.scene.scene.stop();
-        this.scene.scene.start("LightWorldScene");
+        this.scene.events.emit(SoundEvents.BG_STOP);
+        this.sceneTransitionSystem = new SceneTransitionSystem(this.scene, "LightWorldScene", undefined);
+        this.sceneTransitionSystem.create();
     }
 
     /**

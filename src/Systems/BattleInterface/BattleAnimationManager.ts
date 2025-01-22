@@ -1,3 +1,5 @@
+import { SoundEvents } from "../../Constants/SoundEvents.ts";
+
 /**
  * System that handles combat animations for both player and enemy entities.
  */
@@ -64,7 +66,8 @@ export class BattleAnimationManager {
             y: attackPoint.y,
             duration: duration,
             ease: "Linear",
-            onStart: () => { sprite.play(animationKey); },
+            onStart: () => { sprite.play(animationKey);sprite.scene.events.emit(SoundEvents.COMBAT, animationKey);
+            },
             onComplete: () => {
                 sprite.anims.stop();
                 sprite.setTexture(idleKey);
@@ -130,6 +133,14 @@ export class BattleAnimationManager {
         this.createAnimation(sprite, animationKey, start, end, 0, frameRate);
 
         sprite.play(animationKey);
+
+        setTimeout(() => {
+            sprite.scene.events.emit(SoundEvents.COMBAT, animationKey);
+        }, 100);
+
+        sprite.on(Phaser.Animations.Events.ANIMATION_COMPLETE, () => {
+            console.log("Attack animation completed for sprite:", sprite.texture.key);
+        });
     }
 }
 

@@ -1,8 +1,27 @@
 import { Component } from "./Component.ts";
 
+
+/**
+ * The `MagicComponent` represents the magical properties of an entity in an Entity-Component-System (ECS).
+ * It tracks whether an entity can use magic, its maximum magic capacity, and its current magic level.
+ */
 export class MagicComponent implements Component {
+    /**
+     * Indicates whether the entity has magic abilities.
+     * @type {boolean}
+     */
     public hasMagic: boolean;
+
+    /**
+     * The maximum amount of magic the entity can have.
+     * @type {number}
+     */
     public maxMagic: number;
+
+    /**
+     * The current amount of magic the entity has.
+     * @type {number}
+     */
     public currentMagic: number;
 
     /**

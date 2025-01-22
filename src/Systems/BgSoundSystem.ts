@@ -70,5 +70,13 @@ export class BgSoundSystem {
         const sound = this.scene.sound.get(this.audioKey);
         sound.stop();
         sound.destroy();
+        this.cleanUpOldBgSoundEntities();
+    }
+
+    private cleanUpOldBgSoundEntities(): void {
+        const bgSoundEntities = this.entityManager.getEntitiesWithComponents([ComponentID.BG_SOUND]);
+        bgSoundEntities.forEach((entity) => {
+            this.entityManager.removeEntityByID(entity.id);
+        });
     }
 }

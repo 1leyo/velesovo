@@ -6,6 +6,7 @@ import { ComponentID } from "../Constants/ComponentID.ts";
 import { SpriteComponent } from "../Components/SpriteComponent.ts";
 import { InputComponent } from "../Components/InputComponent.ts";
 import { ImageComponent } from "../Components/ImageComponent.ts";
+import { ErrorMessage } from "../Constants/ErrorMessage.ts";
 
 const mockPosX = 450;
 const mockPosY = 450;
@@ -46,14 +47,14 @@ describe("Testing: class Entity", () => {
     it("Should throw error when trying to retrieve unavailable component.", () => {
         expect(() => {
             entity.getComponent<SpriteComponent>(ComponentID.SPRITE);
-        }).toThrowError("Component unavailable.");
+        }).toThrowError(ErrorMessage.GENERIC_COMPONENT_NOT_AVAILABLE);
 
         expect(() => {
             entity.getComponent<InputComponent>(ComponentID.INPUT);
-        }).toThrowError("Component unavailable.");
+        }).toThrowError(ErrorMessage.GENERIC_COMPONENT_NOT_AVAILABLE);
 
         expect(() => {
             entity.getComponent<ImageComponent>(ComponentID.IMAGE);
-        }).toThrowError("Component unavailable.");
+        }).toThrowError(ErrorMessage.GENERIC_COMPONENT_NOT_AVAILABLE);
     });
 });

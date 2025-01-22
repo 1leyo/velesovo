@@ -5,6 +5,7 @@ import { CollectibleType } from "../../Constants/CollectibleType.ts";
 import { InventoryHelper } from "../../Helper/InventoryHelper.ts";
 import { SpriteComponent } from "../../Components/SpriteComponent.ts";
 import Phaser from "phaser";
+import {SoundEvents} from "../../Constants/SoundEvents.ts";
 
 export class InventoryManager {
     private scene: Phaser.Scene;
@@ -121,6 +122,8 @@ export class InventoryManager {
             this.onCloseCallback();
             this.onCloseCallback = null;
         }
+
+        this.scene.events.emit(SoundEvents.INVENTORY);
     }
 
     /**
@@ -258,6 +261,8 @@ export class InventoryManager {
                 const background = container.list[0] as Phaser.GameObjects.Image;
                 background.setAlpha(index === this.selectedIndex ? 1 : 0.5);
             });
+
+            this.scene.events.emit(SoundEvents.CHANGE_SELECTION);
         };
 
         this.scene.input.keyboard.off("keydown-UP");
@@ -288,6 +293,8 @@ export class InventoryManager {
                     }
                 );
             }
+            this.scene.events.emit(SoundEvents.INVENTORY);
+            this.scene.events.emit(SoundEvents.POTION);
         });
 
         updateSelection();

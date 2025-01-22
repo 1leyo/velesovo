@@ -7,7 +7,11 @@ import { Component } from "./Component.ts";
  * It helps to store a video for a story item.
  */
 export class VideoComponent implements Component {
-
+    /**
+     * The key of the video associated with the entity.
+     * This key is used to load and reference the video from the assets.
+     * @type {string}
+     */
     public videoKey: string;
 
     /**
