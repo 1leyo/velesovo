@@ -101,6 +101,7 @@ export class DialogueInteractionSystem {
                     this.scene.events.emit(GUIEvents.RESET_QUESTDISPLAY);
                     this.scene.events.emit(GUIEvents.PROMPT_OFF, entity.id);
                     this.scene.events.emit(GUIEvents.PROMPT_DELETE, entity.id);
+                    this.scene.events.emit(SoundEvents.QUEST_DONE);
                     this.setDialogueInteractionCompleted(dialogueComponent.dialogueInteractions);
                 }
 
