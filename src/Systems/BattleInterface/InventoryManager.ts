@@ -7,6 +7,11 @@ import { SpriteComponent } from "../../Components/SpriteComponent.ts";
 import Phaser from "phaser";
 import { SoundEvents } from "../../Constants/SoundEvents.ts";
 
+/**
+ * Manages the potion inventory interface in the game, allowing players to view, select, and use potions.
+ * It provides an interface to interact with the player's inventory, switch between available potions, and use them.
+ * The inventory system also supports dynamic updates based on the state of the player's inventory.
+ */
 export class InventoryManager {
     private scene: Phaser.Scene;
     private background: Phaser.GameObjects.Image | null = null;
@@ -18,6 +23,14 @@ export class InventoryManager {
     private potions: Array<{ key: string; count: number }> = [];
     private selectedIndex: number = 0;
 
+    /**
+     * Creates an instance of the `InventoryManager`.
+     *
+     * This constructor initializes the inventory manager with the given Phaser scene, which is used to
+     * render and interact with the potion inventory in the game.
+     *
+     * @param {Phaser.Scene} scene - The Phaser scene where the inventory will be displayed and managed.
+     */
     constructor(scene: Phaser.Scene) {
         this.scene = scene;
     }
