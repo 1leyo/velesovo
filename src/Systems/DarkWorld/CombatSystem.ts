@@ -12,7 +12,7 @@ import { Combat } from "../../Constants/Combat.ts";
 import { InputComponent } from "../../Components/InputComponent.ts";
 import Text = Phaser.GameObjects.Text;
 import { BattleAnimationSystem } from "../BattleAnimationSystem.ts";
-import {HealthSystem} from "./HealthSystem.ts";
+import { HealthSystem } from "./HealthSystem.ts";
 import { BattleInterface } from "../BattleInterface.ts";
 import { ActionIconsManager } from "../ActionIconsManager.ts";
 import { StatusComponent } from "../../Components/StatusComponent.ts";
@@ -21,10 +21,10 @@ import { SceneTransitionSystem } from "../SceneTransitionSystem.ts";
 
 
 export class CombatSystem {
-    private entityManager: EntityManager;
-    private scene: Phaser.Scene;
-    private player: Entity;
-    private enemies: Entity[];
+    private readonly entityManager: EntityManager;
+    private readonly scene: Phaser.Scene;
+    private readonly player: Entity;
+    private readonly enemies: Entity[];
     private playerAlive: boolean;
     private enemiesAlive: boolean;
     private gameOver: boolean;
@@ -35,7 +35,7 @@ export class CombatSystem {
     private battleInterface: BattleInterface;
     private actionIconsManager: ActionIconsManager;
     private defenseMultiplier: number;
-    private healthSystem: HealthSystem;
+    private readonly healthSystem: HealthSystem;
     private selectedEnemyID: string = "";
     private playerBaseDamage: number = 0;
 
@@ -148,7 +148,7 @@ export class CombatSystem {
      *   - `Combat.DAMAGE_MULTIPLIER` if the reaction key was pressed.
      *   - `1` otherwise.
      *
-     * @emits CombatEvents.REACTION_KEY_DONE - Contains the damage multiplier based on reaction.
+     * @emits '`CombatEvents.REACTION_KEY_DONE`' - Contains the damage multiplier based on reaction.
      */
     private onTriggerReactionKey(): void {
         let multiplierValue = 1;
@@ -173,7 +173,7 @@ export class CombatSystem {
      *   - `Combat.BLOCK_DAMAGE_REDUCTION` if the block key was pressed.
      *   - `1` otherwise.
      *
-     * @emits CombatEvents.BLOCK_KEY_DONE - Contains the block multiplier based on player input.
+     * @emits 'CombatEvents.BLOCK_KEY_DONE' - Contains the block multiplier based on player input.
      */
     private onTriggerBlockKey(): void {
         let blockValue = 1;
@@ -233,7 +233,7 @@ export class CombatSystem {
      * - Emits a `CombatEvents.PLAYER_ATTACKS` event with the calculated attack data.
      *
      * @param reactionMultiplier - The multiplier value based on the player's reaction.
-     * @emits CombatEvents.PLAYER_ATTACKS - Contains the attack data for the selected enemy.
+     * @emits 'CombatEvents.PLAYER_ATTACKS' - Contains the attack data for the selected enemy.
      */
     private onReactionKeyDone(reactionMultiplier: number): void {
         if(!this.selectedEnemyID) {
@@ -365,9 +365,9 @@ export class CombatSystem {
      *   - Animates the enemy's attack using `BattleAnimationSystem`.
      * - Ends the sequence by evaluating combat parameters and determining the round status.
      *
-     * @emits CombatEvents.ENEMY_ATTACKS - Emits the calculated attack damage.
-     * @emits CombatEvents.TRIGGER_BLOCK_KEY - Prompts the player to react to the attack.
-     * @emits CombatEvents.ROUND_OVER - Signals the end of the round.
+     * @emits '`CombatEvents.ENEMY_ATTACKS`' - Emits the calculated attack damage.
+     * @emits '`CombatEvents.TRIGGER_BLOCK_KEY`' - Prompts the player to react to the attack.
+     * @emits '`CombatEvents.ROUND_OVER`' - Signals the end of the round.
      * @throws {Error} If required components (Health, AttackDamage, ID) are missing for an enemy.
      */
     private makeEnemiesAttack(): void {
@@ -434,7 +434,7 @@ export class CombatSystem {
      * - Delays the evaluation of combat parameters to allow animations to complete.
      *
      * @param {PlayerAttackData} data - Contains the attack damage and target enemy ID.
-     * @emits CombatEvents.PLAYER_ATTACKS - Updates the combat state after the attack.
+     * @emits '`CombatEvents.PLAYER_ATTACKS`' - Updates the combat state after the attack.
      * @throws {Error} If the target enemy lacks a `HealthComponent`.
      */
     private executePlayerAttack(data: PlayerAttackData): void {
@@ -509,7 +509,7 @@ export class CombatSystem {
      * - Delays the transition to the LightWorld scene to allow the message to be read.
      * - Emits the `CombatEvents.COMBAT_STOP` event to signal the end of the combat.
      *
-     * @emits CombatEvents.COMBAT_STOP - Signals that combat has ended.
+     * @emits '`CombatEvents.COMBAT_STOP`' - Signals that combat has ended.
      */
     private handleGameOver(): void {
         const outcome = this.getCombatOutcome();
