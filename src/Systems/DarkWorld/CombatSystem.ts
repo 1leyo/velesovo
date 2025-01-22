@@ -543,6 +543,7 @@ export class CombatSystem {
         this.resetPlayerHealth();
         this.offsetPlayerPosition();
 
+        this.scene.events.emit(SoundEvents.BG_STOP);
         this.scene.scene.stop();
         this.scene.scene.start("LightWorldScene");
     }
