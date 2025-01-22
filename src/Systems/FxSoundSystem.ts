@@ -73,12 +73,14 @@ export class FxSoundSystem {
         this.scene.events.on(SoundEvents.COMBAT, (animationKey: string) => {
             switch (animationKey) {
                 case "mila_attack":
-                    this.scene.sound.play("snd_MilaAttack", {
-                        volume: 1
-                    });
-                    this.scene.sound.play("snd_UmrunDamage", {
-                        volume: 1
-                    });
+                    setTimeout(() => {
+                        this.scene.sound.play("snd_MilaAttack", {
+                            volume: 1
+                        });
+                        this.scene.sound.play("snd_UmrunDamage", {
+                            volume: 1
+                        });
+                    }, 500);
                     break;
                 case "mila_protection":
                     this.scene.sound.play("snd_MilaProtection", {
