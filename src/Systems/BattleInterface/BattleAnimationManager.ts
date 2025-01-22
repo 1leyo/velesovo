@@ -24,7 +24,7 @@ export class BattleAnimationManager {
         repeat: number,
         frameRate: number
     ): void {
-        if(!sprite.anims.exists(animationKey)) {
+        if(!sprite.scene.anims.exists(animationKey)) {
             sprite.scene.anims.create({
                 key: animationKey,
                 frames: sprite.scene.anims.generateFrameNumbers(animationKey, { start, end }),

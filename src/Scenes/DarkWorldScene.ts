@@ -45,7 +45,7 @@ export class DarkWorldScene extends Phaser.Scene {
         const enemies = this.initializeEnemyEntities();
         const enemyIDs = this.getEnemyIDs();
 
-        const enemyInformationRenderSystem = new EnemyInformationRenderSystem(this.entityManager, this);
+        const enemyInformationRenderSystem = new EnemyInformationRenderSystem(this.entityManager);
         enemyInformationRenderSystem.create();
 
 
