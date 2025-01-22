@@ -30,7 +30,9 @@ export class TriggerzoneSystem {
      * Initializes the trigger system by registering trigger entities and setting up collision event listeners.
      */
     public create(): void {
-        this.registerTriggerEntities();
+        this.scene.events.on(CombatEvents.ACTIVATE_TRIGGERZONE, () => {
+           this.registerTriggerEntities();
+        });
 
         this.scene.matter.world.on("collisionstart", (event: Phaser.Physics.Matter.Events.CollisionStartEvent) => {
             event.pairs.forEach((pair) => {
@@ -74,7 +76,23 @@ export class TriggerzoneSystem {
      */
     private handleCollisionStart(entity: Entity): void {
         const data = new CombatStartEventData(entity, this.entityManager);
+        this.deactivateTriggerZone(entity);
 
         this.scene.events.emit(CombatEvents.COMBAT_START, data);
+    }
+
+    /**
+     * Deactivates a triggerzone, by removing its collision body from the world.
+     *
+     * @param {Entity} triggerEntity - The triggerzone entity to be deactivated.
+     * @private
+     */
+    private deactivateTriggerZone(triggerEntity: Entity): void {
+        const triggerComponent = triggerEntity.getComponent<TriggerComponent>(ComponentID.TRIGGER);
+        const trigger = triggerComponent.trigger;
+
+        if(trigger) {
+            this.scene.matter.world.remove(trigger);
+        }
     }
 }

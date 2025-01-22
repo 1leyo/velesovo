@@ -20,6 +20,7 @@ import { ActionPromptComponent } from "../Components/ActionPromptComponent.ts";
 import { ActionPromptSystem } from "./ActionPromptSystem.ts";
 import { InputComponent } from "../Components/InputComponent.ts";
 import Image = Phaser.GameObjects.Image;
+import { CombatEvents } from "../Constants/CombatEvents.ts";
 
 /**
  * A system that handles dialogue interactions between the player and NPCs.
@@ -272,6 +273,8 @@ export class DialogueInteractionSystem {
      * @param {string} spriteKey - The key of the sprite to display
      */
     private showDialogue(dialogueInteractions: DialogueInteraction[], closeUpImage: Image, spriteKey: string): void {
+        this.scene.events.emit(CombatEvents.ACTIVATE_TRIGGERZONE, spriteKey);
+
         for(const interaction of dialogueInteractions) {
             if(!interaction.isCompleted) {
                 this.scene.events.emit(GUIEvents.HIDE_INITIAL_INSTRUCTION);
