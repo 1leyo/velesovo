@@ -44,7 +44,7 @@ export class PlayerFactory implements Factory {
      */
     public create(): void {
         const position = StateManager.getInstance().loadPlayerPosition();
-        this.createPlayer("mila_back", position.x, position.y);
+        this.createPlayer("mila_front", position.x, position.y);
     }
 
     /**
