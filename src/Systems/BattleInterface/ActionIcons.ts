@@ -345,6 +345,8 @@ export class ActionIcons {
         const selectedIcon = this.actionIconsArray[this.selectedIconIndex];
         const selectedText = this.actionIconTextsArray[this.selectedIconIndex];
         this.animateSelection(selectedIcon, selectedText);
+
+        this.scene.events.emit(GUIEvents.SHOW_ATTACK_INSTRUCTION);
     }
 
     /**

@@ -29,6 +29,7 @@ export class CombatSystem {
     private enemiesAlive: boolean;
     private gameOver: boolean;
     private combatRunning: boolean;
+    private numberOfRounds: number = 0;
 
     private reactionKeyVisible: boolean;
     private reactionKeyHit: boolean;
@@ -81,6 +82,7 @@ export class CombatSystem {
             console.log("New round started.");
             this.actionIconsManager.activateIcons();
             this.resetDefenseMultiplier();
+            this.numberOfRounds++;
         });
 
 
@@ -123,7 +125,6 @@ export class CombatSystem {
                 return;
             }
             this.makeEnemiesAttack();
-            this.scene.events.emit(GUIEvents.HIDE_PERFECTATTACK_INSTRUCTION);
             console.log("enemy starts to attack");
         });
 
@@ -207,6 +208,9 @@ export class CombatSystem {
             if (this.reactionKeyHit) {
                 multiplierValue = Combat.DAMAGE_MULTIPLIER; // 1.5
                 this.scene.events.emit(GUIEvents.SHOW_PERFECTATTACK_INSTRUCTION);
+                this.scene.time.delayedCall(5000, () => {
+                    this.scene.events.emit(GUIEvents.HIDE_PERFECTATTACK_INSTRUCTION);
+                });
                 console.log("Множитель урона применён (reaction)!");
             } else {
                 this.scene.events.emit(GUIEvents.SHOW_DELAYEDATTACK_INSTRUCTION);
@@ -230,7 +234,18 @@ export class CombatSystem {
             if (this.reactionKeyHit) {
                 // Если успел нажать, урон врага делим в 2 раза
                 blockValue = Combat.BLOCK_DAMAGE_REDUCTION;
+                if(this.numberOfRounds >= 1) {
+                    this.scene.events.emit(GUIEvents.SHOW_PERFECTBLOCK_INSTRUCTION);
+                    this.scene.time.delayedCall(5000, () => {
+                        this.scene.events.emit(GUIEvents.HIDE_PERFECTBLOCK_INSTRUCTION);
+                    });
+                }
                 console.log("Сработал блок! Урон от врага уменьшен.");
+            } else if(this.numberOfRounds >= 1) {
+                this.scene.events.emit(GUIEvents.SHOW_DELAYEDBLOCK_INSTRUCTION);
+                this.scene.time.delayedCall(5000, () => {
+                    this.scene.events.emit(GUIEvents.HIDE_DELAYEDBLOCK_INSTRUCTION);
+                });
             }
             // Сообщаем системе, что проверка завершена
             this.scene.events.emit(CombatEvents.BLOCK_KEY_DONE, blockValue);
