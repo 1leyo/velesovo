@@ -9,9 +9,9 @@ import { ComponentID } from "../Constants/ComponentID.ts";
 import { IDComponent } from "../Components/IDComponent.ts";
 import { PositionComponent } from "../Components/PositionComponent.ts";
 import { AttackDamageComponent } from "../Components/AttackDamageComponent.ts";
-import {NameComponent} from "../Components/NameComponent.ts";
-import {MagicComponent} from "../Components/MagicComponent.ts";
-import {EnemyTypeComponent} from "../Components/EnemyTypeComponent.ts";
+import { NameComponent } from "../Components/NameComponent.ts";
+import { MagicComponent } from "../Components/MagicComponent.ts";
+import { EnemyTypeComponent } from "../Components/EnemyTypeComponent.ts";
 
 /**
  * Factory class for creating enemy entities in the game.

@@ -1,4 +1,4 @@
-import {HealthComponent} from "../../Components/HealthComponent.ts";
+import { HealthComponent } from "../../Components/HealthComponent.ts";
 
 export class HealthSystem {
     /**

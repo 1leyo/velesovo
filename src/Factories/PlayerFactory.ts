@@ -11,8 +11,8 @@ import { HealthComponent } from "../Components/HealthComponent.ts";
 import { Combat } from "../Constants/Combat.ts";
 import { AttackDamageComponent } from "../Components/AttackDamageComponent.ts";
 import Key = Phaser.Input.Keyboard.Key;
-import {NameComponent} from "../Components/NameComponent.ts";
-import {MagicComponent} from "../Components/MagicComponent.ts";
+import { NameComponent } from "../Components/NameComponent.ts";
+import { MagicComponent } from "../Components/MagicComponent.ts";
 import { StateManager } from "../StateStorage/StateManager.ts";
 import { ErrorMessage } from "../Constants/ErrorMessage.ts";
 

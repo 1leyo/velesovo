@@ -1,10 +1,10 @@
-import {ActionIcons} from "./BattleInterface/ActionIcons.ts";
-import {EntityManager} from "../Entity/EntityManager.ts";
-import {MagicComponent} from "../Components/MagicComponent.ts";
-import {ComponentID} from "../Constants/ComponentID.ts";
-import {InventoryComponent} from "../Components/InventoryComponent.ts";
-import {EnemyTypeComponent} from "../Components/EnemyTypeComponent.ts";
-import {CombatSystem} from "./DarkWorld/CombatSystem.ts";
+import { ActionIcons } from "./BattleInterface/ActionIcons.ts";
+import { EntityManager } from "../Entity/EntityManager.ts";
+import { MagicComponent } from "../Components/MagicComponent.ts";
+import { ComponentID } from "../Constants/ComponentID.ts";
+import { InventoryComponent } from "../Components/InventoryComponent.ts";
+import { EnemyTypeComponent } from "../Components/EnemyTypeComponent.ts";
+import { CombatSystem } from "./DarkWorld/CombatSystem.ts";
 
 export class ActionIconsManager {
     private actionIcons: ActionIcons;

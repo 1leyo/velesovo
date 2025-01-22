@@ -1,13 +1,13 @@
 import Phaser from "phaser";
 import { InventoryComponent } from "../../Components/InventoryComponent.ts";
 import { InventoryHelper } from "../../Helper/InventoryHelper.ts";
-import {AttackManager} from "./AttackManager.ts";
-import {EntityManager} from "../../Entity/EntityManager.ts";
-import {InventoryManager} from "./InventoryManager.ts";
-import {PotionEffects} from "../../Constants/PotionEffects.ts";
-import {CombatSystem} from "../DarkWorld/CombatSystem.ts";
-import {ComponentID} from "../../Constants/ComponentID.ts";
-import {HealthComponent} from "../../Components/HealthComponent.ts";
+import { AttackManager } from "./AttackManager.ts";
+import { EntityManager } from "../../Entity/EntityManager.ts";
+import { InventoryManager } from "./InventoryManager.ts";
+import { PotionEffects } from "../../Constants/PotionEffects.ts";
+import { CombatSystem } from "../DarkWorld/CombatSystem.ts";
+import { ComponentID } from "../../Constants/ComponentID.ts";
+import { HealthComponent } from "../../Components/HealthComponent.ts";
 import { SoundEvents } from "../../Constants/SoundEvents.ts";
 
 export class ActionIcons {

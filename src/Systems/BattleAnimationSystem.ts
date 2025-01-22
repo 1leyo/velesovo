@@ -4,7 +4,7 @@ import { ComponentID } from "../Constants/ComponentID.ts";
 import { PositionComponent } from "../Components/PositionComponent.ts";
 import { SpriteComponent } from "../Components/SpriteComponent.ts";
 import { AnimationFrames } from "../Constants/AnimationFrames.ts";
-import {EnemyTypeComponent} from "../Components/EnemyTypeComponent.ts";
+import { EnemyTypeComponent } from "../Components/EnemyTypeComponent.ts";
 
 
 export class BattleAnimationSystem {

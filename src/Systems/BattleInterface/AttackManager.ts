@@ -1,9 +1,9 @@
 import Phaser from "phaser";
-import {BattleAnimationSystem} from "../BattleAnimationSystem.ts";
-import {EntityManager} from "../../Entity/EntityManager.ts";
+import { BattleAnimationSystem } from "../BattleAnimationSystem.ts";
+import { EntityManager } from "../../Entity/EntityManager.ts";
 import { CombatEvents } from "../../Constants/CombatEvents.ts";
-import {Combat} from "../../Constants/Combat.ts";
-import {CombatSystem} from "../DarkWorld/CombatSystem.ts";
+import { Combat } from "../../Constants/Combat.ts";
+import { CombatSystem } from "../DarkWorld/CombatSystem.ts";
 import { SoundEvents } from "../../Constants/SoundEvents.ts";
 
 export class AttackManager {
