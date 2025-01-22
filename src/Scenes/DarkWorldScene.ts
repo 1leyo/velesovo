@@ -19,6 +19,12 @@ export class DarkWorldScene extends Phaser.Scene {
 
     constructor() { super({ key: "DarkWorldScene" }); }
 
+    /**
+     * Initializes the scene with data from a combat event trigger.
+     * Sets up the entity manager, trigger zone entity, and level ID.
+     *
+     * @param {CombatStartEventData} data - The data used to initialize the scene.
+     */
     public init(data: CombatStartEventData): void {
         this.entityManager = data.entityManager;
         this.triggerZoneEntity = data.triggerEntity;
@@ -30,10 +36,12 @@ export class DarkWorldScene extends Phaser.Scene {
         });
     }
 
+    /**
+     * Creates the scene's gameplay elements, including the player, enemies,
+     * combat system, and UI elements.
+     */
     public create(): void {
-        if(this.input.mouse) {
-            this.input.mouse.enabled = false;
-        }
+        if(this.input.mouse) { this.input.mouse.enabled = false; }
 
         this.add.image(960, 540, "InterfaceBattle").setOrigin(0.5, 0.5).setDisplaySize(1920, 1080);
         const player = this.initializePlayerEntity();
@@ -48,20 +56,26 @@ export class DarkWorldScene extends Phaser.Scene {
         const enemyInformationRenderSystem = new EnemyInformationRenderSystem(this.entityManager);
         enemyInformationRenderSystem.create();
 
-
         this.TestInventoryHelper = new TestInventoryHelper(this, this.entityManager);
         this.TestInventoryHelper.addTestPotionsToInventory();
-
-
 
         this.combatSystem = new CombatSystem(this.entityManager, this, player, enemies, enemyIDs);
         this.combatSystem.create();
     }
 
+    /**
+     * Updates the combat system every frame to handle game logic.
+     */
     public update(): void {
         this.combatSystem.update();
     }
 
+    /**
+     * Retrieves the level ID based on the trigger zone entity.
+     *
+     * @returns {string} The unique level ID.
+     * @throws {Error} If the trigger zone entity lacks an ID component.
+     */
     private initLevelID(): string {
         const idComponent = this.triggerZoneEntity.components.get(ComponentID.ID) as IDComponent | undefined;
         if(!idComponent) { throw new Error("IDComponent not found!"); }
@@ -69,9 +83,21 @@ export class DarkWorldScene extends Phaser.Scene {
         return idComponent.id;
     }
 
+    /**
+     * Returns the current level ID for external use.
+     *
+     * @returns {string} The level ID.
+     */
     public getLevelID(): string {
         return this.levelID;
     }
+
+    /**
+     * Initializes the player entity by retrieving the single entity with required components.
+     *
+     * @returns {Entity} The player entity.
+     * @throws {Error} If there are no valid player entities or more than one.
+     */
 
     private initializePlayerEntity(): Entity {
         const validEntities = this.entityManager.getEntitiesWithComponents([
@@ -88,6 +114,11 @@ export class DarkWorldScene extends Phaser.Scene {
         return player;
     }
 
+    /**
+     * Retrieves all enemy entities with the required components for initialization.
+     *
+     * @returns {Entity[]} An array of enemy entities.
+     */
     private initializeEnemyEntities(): Entity[] {
         const enemies = this.entityManager.getEntitiesWithComponents([
             ComponentID.ENEMY_TYPE,
@@ -96,9 +127,16 @@ export class DarkWorldScene extends Phaser.Scene {
             ComponentID.HEALTH,
             ComponentID.POSITION
         ]);
+
         return enemies;
     }
 
+    /**
+     * Retrieves the IDs of all enemy entities.
+     *
+     * @returns {string[]} An array of enemy IDs.
+     * @throws {Error} If any enemy entity lacks an ID component.
+     */
     private getEnemyIDs(): string[] {
         const enemies = this.entityManager.getEntitiesWithComponents([
             ComponentID.ENEMY_TYPE,
@@ -113,5 +151,4 @@ export class DarkWorldScene extends Phaser.Scene {
             return idComponent.id;
         });
     }
-
 }
