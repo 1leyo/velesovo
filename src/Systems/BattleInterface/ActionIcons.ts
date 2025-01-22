@@ -8,6 +8,7 @@ import {PotionEffects} from "../../Constants/PotionEffects.ts";
 import {CombatSystem} from "../DarkWorld/CombatSystem.ts";
 import {ComponentID} from "../../Constants/ComponentID.ts";
 import {HealthComponent} from "../../Components/HealthComponent.ts";
+import {HealthSystem} from "../DarkWorld/HealthSystem.ts";
 
 export class ActionIcons {
     private scene: Phaser.Scene;
@@ -25,6 +26,7 @@ export class ActionIcons {
     private potionUsed: boolean = false;
     private entityManager: EntityManager;
     private combatSystem: CombatSystem;
+    private healthSystem: HealthSystem;
 
     /**
      * Creates a new ActionIcons instance.
@@ -47,6 +49,7 @@ export class ActionIcons {
         this.attackManager = new AttackManager(scene, entityManager, combatSystem);
         this.entityManager = entityManager;
         this.combatSystem = combatSystem;
+        this.healthSystem = new HealthSystem();
     }
 
     /**
@@ -247,6 +250,7 @@ export class ActionIcons {
         }
 
         if(this.potionUsed) {
+            this.displayTemporaryMessage("Tränke sind in dieser Runde nicht mehr verfügbar.");
             console.warn("Potion already used this round.");
             return;
         }
@@ -319,7 +323,7 @@ export class ActionIcons {
         if(!healthComponent) { throw new Error("No HealthComponent found."); }
 
         if(potionEffects?.healthChange) {
-            healthComponent.increaseCurrentHealth(potionEffects.healthChange);
+            this.healthSystem.increaseCurrentHealth(healthComponent, potionEffects.healthChange);
             this.combatSystem.updateBattleInterface();
         }
     }
@@ -329,18 +333,7 @@ export class ActionIcons {
      * Displays a message indicating that magic is unavailable.
      */
     private handleMagicIcon(): void {
-        const magicText = this.scene.add.text(
-            360,
-            300,
-            "Magie ist derzeit nicht verfügbar.",
-            {
-                font: "24px Gurmukhi",
-                color: "#ffffff",
-                align: "center",
-            }
-        ).setOrigin(0.5);
-
-        this.scene.time.delayedCall(2000, () => { magicText.destroy(); });
+        this.displayTemporaryMessage("Magie ist derzeit nicht verfügbar.");
     }
 
     /**
@@ -432,6 +425,29 @@ export class ActionIcons {
                 font: "24px Gurmukhi",
                 color: "#ffffff",
             }).setOrigin(0.5, 0.5);
+        });
+    }
+
+    /**
+     * Displays a temporary message on the screen.
+     *
+     * @param {string} message - The message to display.
+     * @param {number} duration - The duration in milliseconds before the message disappears.
+     */
+    private displayTemporaryMessage(message: string, duration: number = 2000): void {
+        const messageText = this.scene.add.text(
+            360,
+            300,
+            message,
+            {
+                font: "24px Gurmukhi",
+                color: "#ffffff",
+                align: "center",
+            }
+        ).setOrigin(0.5);
+
+        this.scene.time.delayedCall(duration, () => {
+            messageText.destroy();
         });
     }
 }

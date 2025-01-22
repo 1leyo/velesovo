@@ -11,25 +11,36 @@ export class InventoryManager {
     private background: Phaser.GameObjects.Image | null = null;
     private frame: Phaser.GameObjects.Image | null = null;
     private onCloseCallback: (() => void) | null = null;
-    private inventoryKeysBound: boolean = false; // Prevents duplicate key bindings
+    private inventoryKeysBound: boolean = false;
     private potionContainers: Phaser.GameObjects.Container[] = [];
     private potionListContainer: Phaser.GameObjects.Container | null = null;
-
-    private potions: Array<{ key: string; count: number }> = []; // Список всех напитков
-    private selectedIndex: number = 0; // Индекс выбранного напитка
+    private potions: Array<{ key: string; count: number }> = [];
+    private selectedIndex: number = 0;
 
     constructor(scene: Phaser.Scene) {
         this.scene = scene;
     }
 
+
     /**
-     * Opens the inventory menu, displaying potions and managing interactions.
+     * Opens the potion inventory interface.
      *
-     * @param actionIconsContainer - The container for action icons, which is hidden when the inventory is open.
-     * @param inventoryHelper - Helper for managing inventory operations.
-     * @param inventoryComponent - The InventoryComponent containing the player's inventory.
-     * @param onClose - A callback function executed when the inventory is closed.
-     * @returns A boolean indicating whether the inventory was successfully opened.
+     * This method is responsible for displaying the player's available potions,
+     * hiding the action icons during the inventory interaction, and enabling
+     * keyboard navigation to interact with the inventory. The potions are dynamically
+     * filtered based on the current state of the player's inventory.
+     *
+     * The interface includes:
+     * - Background and frame for the inventory.
+     * - Containers for available potions.
+     * - Keyboard controls for potion selection and use.
+     *
+     * @param {Phaser.GameObjects.Container} actionIconsContainer - The container for action icons to hide.
+     * @param {InventoryHelper} inventoryHelper - Helper for inventory operations.
+     * @param {InventoryComponent} inventoryComponent - The player's inventory component.
+     * @param {() => void} [onClose] - Optional callback triggered when the inventory is closed.
+     * @param {(potionKey: string) => void} [onPotionUsed] - Optional callback triggered when a potion is used.
+     * @returns {boolean} Always returns false to indicate that no immediate action is performed.face for interaction.
      */
     public openPotionInventory(
         actionIconsContainer: Phaser.GameObjects.Container,
@@ -37,7 +48,7 @@ export class InventoryManager {
         inventoryComponent: InventoryComponent,
         onClose?: () => void,
         onPotionUsed?: (potionKey: string) => void
-    ): boolean {
+    ): void {
         const x = 40;
         const y = 377;
         const inventoryDepth = 6;
@@ -57,6 +68,7 @@ export class InventoryManager {
             this.frame = this.scene.add.image(x, y, "inventoryBattleFrame").setOrigin(0, 0).setDepth(inventoryDepth);
         }
         actionIconsContainer.setVisible(false);
+
         const potions = this.filterPotions(inventoryHelper, inventoryComponent);
         if(this.potionContainers.length > 0) {
             this.potionContainers.forEach(container => container.setVisible(true));
@@ -66,35 +78,37 @@ export class InventoryManager {
         }
         this.enablePotionSwitching(this.potionContainers, inventoryHelper, inventoryComponent, potions, onPotionUsed);
         this.enableInventoryKeys();
-        return false;
     }
 
     /**
-     * Synchronizes the potion inventory with the actual inventory state.
-     * Updates potion counts based on the current state of the inventory.
+     * Synchronizes the potion inventory with the current state of the player's inventory.
+     * Updates potion counts based on actual inventory data.
      *
-     * @param potions - An array of potions with their keys and counts.
-     * @param inventoryHelper - Helper for inventory operations.
+     * @param {Array<{ key: string; count: number }>} potions - The current array of potions to synchronize.
+     * @param {InventoryHelper} inventoryHelper - Helper for inventory operations.
      */
     private syncWithInventory(potions: Array<{ key: string; count: number }>, inventoryHelper: InventoryHelper): void {
         potions.forEach(potion => {
             const currentCount = inventoryHelper.getCollectibleCountByKey(potion.key);
+
             if(potion.count > currentCount) {
                 inventoryHelper.removeEntitiesOfType(potion.key, potion.count - currentCount);
             } else if(potion.count < currentCount) {
                 inventoryHelper.removeEntitiesOfType(potion.key, currentCount - potion.count);
             }
+
             potion.count = inventoryHelper.getCollectibleCountByKey(potion.key);
         });
     }
 
     /**
-     * Closes the inventory menu and clears the displayed elements.
-     * Hides the background, frame, and potion containers. Executes the onClose callback if defined.
+     * Closes the potion inventory interface.
+     * Hides all potion-related elements and triggers the `onClose` callback if provided.
      */
     private closePotionInventory(): void {
         if(this.background) { this.background.setVisible(false); }
         if(this.frame) { this.frame.setVisible(false); }
+
         this.potionContainers.forEach(container => container.destroy());
         this.potionContainers.length = 0;
 
@@ -108,11 +122,11 @@ export class InventoryManager {
             this.onCloseCallback();
             this.onCloseCallback = null;
         }
-
     }
 
     /**
-     * Enables key listeners for interacting with the inventory (e.g., closing with ESC).
+     * Enables keyboard listeners for the inventory interface.
+     * Binds the ESC key to close the inventory.
      */
     private enableInventoryKeys(): void {
         if(!this.scene.input.keyboard) { return; }
@@ -123,7 +137,8 @@ export class InventoryManager {
     }
 
     /**
-     * Disables key listeners for the inventory, removing event bindings.
+     * Disables keyboard listeners for the inventory interface.
+     * Removes all bound key events.
      */
     private disableInventoryKeys(): void {
         if(!this.scene.input.keyboard) { return; }
@@ -140,11 +155,11 @@ export class InventoryManager {
     /**
      * Displays potions in the inventory as individual containers.
      *
-     * @param startX - The starting x-coordinate for the containers.
-     * @param startY - The starting y-coordinate for the containers.
-     * @param inventoryHelper - Helper for retrieving potion data.
-     * @param potions - Array of potions to display with their keys and counts.
-     * @returns An array of Phaser containers representing the displayed potions.
+     * @param {number} startX - The starting x-coordinate for the containers.
+     * @param {number} startY - The starting y-coordinate for the containers.
+     * @param {InventoryHelper} inventoryHelper - Helper for retrieving potion data.
+     * @param {Array<{ key: string; count: number }>} potions - Array of potions with their keys and counts.
+     * @returns {Phaser.GameObjects.Container[]} An array of Phaser containers representing the displayed potions.
      */
     public displayPotions(
         startX: number,
@@ -154,6 +169,7 @@ export class InventoryManager {
     ): Phaser.GameObjects.Container[] {
         const containers: Phaser.GameObjects.Container[] = [];
         const verticalSpacing = 50;
+
         potions.forEach((potion, index) => {
             const posX = startX;
             const posY = startY + 5 + index * verticalSpacing;
@@ -161,18 +177,19 @@ export class InventoryManager {
             const container = this.createPotionContainer(posX, posY, potion.key, potion.count, inventoryHelper);
             containers.push(container);
         });
+
         return containers;
     }
 
     /**
      * Creates a container for an individual potion, including its background, icon, name, and count.
      *
-     * @param x - The x-coordinate for the container.
-     * @param y - The y-coordinate for the container.
-     * @param key - The sprite key for the potion icon.
-     * @param count - The count of the potion to display.
-     * @param inventoryHelper - Helper for retrieving potion display names.
-     * @returns A Phaser container representing the potion.
+     * @param {number} x - The x-coordinate for the container.
+     * @param {number} y - The y-coordinate for the container.
+     * @param {string} key - The sprite key for the potion icon.
+     * @param {number} count - The count of the potion to display.
+     * @param {InventoryHelper} inventoryHelper - Helper for retrieving potion display names.
+     * @returns {Phaser.GameObjects.Container} A Phaser container representing the potion.
      */
     private createPotionContainer(
         x: number,
@@ -183,9 +200,9 @@ export class InventoryManager {
     ): Phaser.GameObjects.Container {
         const rectangleX = x + 37;
         const rectangleY = y + 80;
+
         const rechtlangeWhite = this.scene.add.image(rectangleX, rectangleY, "rectangleWhite").setOrigin(0, 0);
-        const icon = this.scene.add.image(rectangleX + 15, rectangleY + 3, key)
-            .setOrigin(0, 0).setScale(0.05);
+        const icon = this.scene.add.image(rectangleX + 15, rectangleY + 3, key).setOrigin(0, 0).setScale(0.05);
         const name = inventoryHelper.getCollectibleDisplayName(key);
         const nameText = this.scene.add.text(rectangleX + 50, rectangleY + 12, name, {
             font: "16px Gurmukhi",
@@ -195,16 +212,15 @@ export class InventoryManager {
             font: "16px Gurmukhi",
             color: "#000000"
         });
-        const container = this.scene.add.container(0, 0, [
-            rechtlangeWhite, icon, nameText, countText
-        ]);
+        const container = this.scene.add.container(0, 0, [rechtlangeWhite, icon, nameText, countText]);
+
         return container;
     }
 
     /**
-     * Возвращает ключ текущего выбранного напитка.
+     * Retrieves the key of the currently selected potion.
      *
-     * @returns {string | null} Ключ напитка или null, если ничего не выбрано.
+     * @returns {string | null} The key of the selected potion or `null` if none is selected.
      */
     public getSelectedPotionKey(): string | null {
         if(this.potions.length === 0 || this.selectedIndex < 0 || this.selectedIndex >= this.potions.length) {
@@ -220,10 +236,11 @@ export class InventoryManager {
      * Enables switching between potion containers using the UP and DOWN keys.
      * Allows the player to select and use a potion with the ENTER key.
      *
-     * @param containers - Array of potion containers to switch between.
-     * @param inventoryHelper - Helper for managing inventory operations.
-     * @param inventoryComponent - The InventoryComponent for the player.
-     * @param potions - Array of potions with their keys and counts.
+     * @param {Phaser.GameObjects.Container[]} containers - Array of potion containers to switch between.
+     * @param {InventoryHelper} inventoryHelper - Helper for managing inventory operations.
+     * @param {InventoryComponent} inventoryComponent - The InventoryComponent for the player.
+     * @param {Array<{ key: string; count: number }>} potions - Array of potions with their keys and counts.
+     * @param {(potionKey: string) => void} [onPotionUsed] - Optional callback triggered when a potion is used.
      */
     private enablePotionSwitching(
         containers: Phaser.GameObjects.Container[],
@@ -232,12 +249,10 @@ export class InventoryManager {
         potions: Array<{ key: string; count: number }>,
         onPotionUsed?: (potionKey: string) => void
     ): void {
-        if(!this.scene.input.keyboard) {
-            throw new Error("Keyboard input is not available in this scene.");
-        }
+        if(!this.scene.input.keyboard) { throw new Error("Keyboard input is not available in this scene."); }
 
-        this.potions = potions; // Сохраняем список напитков
-        this.selectedIndex = 0; // Сбрасываем выбранный индекс
+        this.potions = potions;
+        this.selectedIndex = 0;
 
         const updateSelection: () => void = () => {
             containers.forEach((container, index) => {
@@ -270,9 +285,7 @@ export class InventoryManager {
                     inventoryHelper,
                     inventoryComponent,
                     (potionKey) => {
-                        if(onPotionUsed) {
-                            onPotionUsed(potionKey);
-                        }
+                        if(onPotionUsed) { onPotionUsed(potionKey); }
                     }
                 );
             }
@@ -283,7 +296,14 @@ export class InventoryManager {
 
 
     /**
-     * Логика использования зелья.
+     * Handles the logic for using a selected potion.
+     *
+     * @param {number} selectedIndex - The index of the selected potion.
+     * @param {Array<{ key: string; count: number }>} potions - Array of potions in the inventory.
+     * @param {Phaser.GameObjects.Container[]} containers - Array of potion containers.
+     * @param {InventoryHelper} inventoryHelper - Helper for inventory management.
+     * @param {InventoryComponent} inventoryComponent - The InventoryComponent for the player.
+     * @param {(potionKey: string) => void} [onPotionUsed] - Optional callback triggered when a potion is used.
      */
     private usePotion(
         selectedIndex: number,
@@ -294,19 +314,13 @@ export class InventoryManager {
         onPotionUsed?: (potionKey: string) => void
     ): void {
         if(potions.length === 0 || selectedIndex < 0 || selectedIndex >= potions.length) {return;}
-        console.log(potions);
         const potion = potions[selectedIndex];
         potion.count -= 1;
 
-        // Синхронизируем данные
         this.syncWithInventory(potions, inventoryHelper);
 
-        // Удаляем зелье, если его количество стало 0
-        if(potion.count <= 0) {
-            potions.splice(selectedIndex, 1);
-        }
+        if(potion.count <= 0) { potions.splice(selectedIndex, 1); }
 
-        // Уничтожаем текущие контейнеры
         if(this.potionListContainer) {
             this.potionListContainer.destroy();
             this.potionListContainer = null;
@@ -314,15 +328,10 @@ export class InventoryManager {
         containers.forEach(container => container.destroy());
         containers.length = 0;
 
-        // Если все напитки удалены, очищаем массив `this.potions`
-        if(potions.length === 0) {
-            potions = [];
-        }
+        if(potions.length === 0) { potions = []; }
 
-        // Пересоздаём контейнеры
         this.recreatePotionContainers(inventoryHelper, potions);
 
-        // Включаем переключение для новых контейнеров
         this.enablePotionSwitching(this.potionContainers, inventoryHelper, inventoryComponent, potions);
 
         this.closePotionInventory();
@@ -333,30 +342,30 @@ export class InventoryManager {
         }
     }
 
+    /**
+     * Recreates potion containers after changes to the inventory.
+     *
+     * @param {InventoryHelper} inventoryHelper - Helper for retrieving potion data.
+     * @param {Array<{ key: string; count: number }>} potions - Updated array of potions.
+     */
     private recreatePotionContainers(
         inventoryHelper: InventoryHelper,
         potions: Array<{ key: string; count: number }>
     ): void {
-        const x = 40; // Начальная координата X
-        const y = 377; // Начальная координата Y
+        const x = 40;
+        const y = 377;
 
-        // Уничтожаем старый общий контейнер
         if(this.potionListContainer) {
             this.potionListContainer.destroy();
             this.potionListContainer = null;
         }
 
-        // Создаём новый общий контейнер
         this.potionListContainer = this.scene.add.container(x, y);
-
-        // Очищаем список контейнеров напитков
         this.potionContainers = [];
 
         const verticalSpacing = 50;
-
-        // Создаём отдельные контейнеры напитков
         potions.forEach((potion, index) => {
-            const posX = 0; // Смещение внутри общего контейнера
+            const posX = 0;
             const posY = index * verticalSpacing;
 
             const container = this.createPotionContainer(
@@ -367,32 +376,27 @@ export class InventoryManager {
                 inventoryHelper
             );
 
-            // Добавляем контейнер в общий контейнер
             this.potionListContainer?.add(container);
-
-            // Сохраняем ссылку на контейнер для переключения
             this.potionContainers.push(container);
         });
     }
 
     /**
-     * Фильтрует напитки (potion) из инвентаря.
+     * Filters potions from the player's inventory.
+     *
+     * @param {InventoryHelper} inventoryHelper - Helper for inventory operations.
+     * @param {InventoryComponent} inventoryComponent - The InventoryComponent for the player.
+     * @returns {Array<{ key: string, count: number }>} An array of potions with their keys and counts.
      */
     public filterPotions(
         inventoryHelper: InventoryHelper,
         inventoryComponent: InventoryComponent
     ): Array<{ key: string, count: number }> {
-
-        if(!inventoryHelper) {
-            throw new Error("InventoryHelper is not initialized. Call initializeInventory first.");
-        }
-
+        if(!inventoryHelper) { throw new Error("InventoryHelper is not initialized. Call initializeInventory first."); }
         const potionsMap = new Map<string, number>();
 
-
-        // Если инвентарь пуст, сразу возвращаем пустой массив
         if(inventoryComponent.inventory.size === 0) {
-            console.log("Inventory is empty. No potions to display.");
+            console.warn("Inventory is empty. No potions to display.");
             return [];
         }
 

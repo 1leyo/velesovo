@@ -15,6 +15,7 @@ import { BattleAnimationSystem } from "../BattleAnimationSystem.ts";
 import {BattleInterface} from "../BattleInterface.ts";
 import {ActionIconsManager} from "../ActionIconsManager.ts";
 import {StatusComponent} from "../../Components/StatusComponent.ts";
+import {HealthSystem} from "./HealthSystem.ts";
 
 
 export class CombatSystem {
@@ -40,6 +41,7 @@ export class CombatSystem {
     private actionIconsManager: ActionIconsManager;
 
     private defenseMultiplier: number;
+    private healthSystem: HealthSystem;
 
 // Временно храним выбранного врага и базовый урон
     private selectedEnemyID: string = "";
@@ -63,7 +65,7 @@ export class CombatSystem {
         this.battleInterface = new BattleInterface(this.scene, this.entityManager);
         this.battleInterface.initializeParticipantsInterface(enemyIDs);
         this.actionIconsManager = new ActionIconsManager(this.scene, this.entityManager, this);
-
+        this.healthSystem = new HealthSystem();
         this.defenseMultiplier = 1;
     }
 
@@ -405,7 +407,7 @@ export class CombatSystem {
         }
 
         // Уменьшаем здоровье врага
-        enemyHealthComponent.decreaseCurrentHealth(data.attackDamage, 1);
+        this.healthSystem.decreaseCurrentHealth(enemyHealthComponent, data.attackDamage, 1);
 
         // Проверяем, достигло ли здоровье 0
         if(enemyHealthComponent.currentHealth <= 0) {
@@ -432,7 +434,7 @@ export class CombatSystem {
         console.log(`Player health before attack: ${healthComponent.currentHealth}`);
         console.log(`Incoming attack damage: ${attackDamage}, Defense multiplier: ${this.defenseMultiplier}`);
 
-        healthComponent.decreaseCurrentHealth(attackDamage, this.defenseMultiplier);
+        this.healthSystem.decreaseCurrentHealth(attackDamage, this.defenseMultiplier);
 
         console.log(`Player health: ${healthComponent.currentHealth}`);
 
