@@ -1,6 +1,6 @@
 export class TopInterface {
     private scene: Phaser.Scene;
-    private interfaceElements: Phaser.GameObjects.GameObject[] = []; // Хранит все элементы интерфейса
+    private interfaceElements: Phaser.GameObjects.GameObject[] = [];
 
     constructor(scene: Phaser.Scene) {
         this.scene = scene;

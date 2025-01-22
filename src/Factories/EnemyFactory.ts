@@ -9,15 +9,40 @@ import { ComponentID } from "../Constants/ComponentID.ts";
 import { IDComponent } from "../Components/IDComponent.ts";
 import { PositionComponent } from "../Components/PositionComponent.ts";
 import { AttackDamageComponent } from "../Components/AttackDamageComponent.ts";
-import {NameComponent} from "../Components/NameComponent.ts";
-import {MagicComponent} from "../Components/MagicComponent.ts";
-import {EnemyTypeComponent} from "../Components/EnemyTypeComponent.ts";
+import { NameComponent } from "../Components/NameComponent.ts";
+import { MagicComponent } from "../Components/MagicComponent.ts";
+import { EnemyTypeComponent } from "../Components/EnemyTypeComponent.ts";
 
+/**
+ * Factory class for creating enemy entities in the game.
+ * This class generates enemy entities for the current level, based on the combat levels configuration
+ * and the enemy data loaded from JSON files. It assigns appropriate components to the created enemies.
+ */
 export class EnemyFactory implements Factory {
+    /**
+     * The entity manager responsible for managing entities in the game.
+     * @type {EntityManager}
+     */
     private entityManager: EntityManager;
+
+    /**
+     * The Phaser scene where the enemies will be placed.
+     * @type {Phaser.Scene}
+     */
     private scene: Phaser.Scene;
+
+    /**
+     * The ID of the current level in the scene.
+     * @type {string}
+     */
     private readonly levelID: string;
 
+    /**
+     * Creates an instance of the `EnemyFactory`.
+     *
+     * @param {EntityManager} entityManager - The entity manager for managing entities in the game.
+     * @param {DarkWorldScene} scene - The scene where the enemies will be created.
+     */
     constructor(entityManager: EntityManager, scene: DarkWorldScene) {
         this.entityManager = entityManager;
         this.scene = scene;

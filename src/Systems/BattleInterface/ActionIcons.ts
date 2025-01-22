@@ -1,21 +1,21 @@
 import Phaser from "phaser";
 import { InventoryComponent } from "../../Components/InventoryComponent.ts";
 import { InventoryHelper } from "../../Helper/InventoryHelper.ts";
-import {AttackManager} from "./AttackManager.ts";
-import {EntityManager} from "../../Entity/EntityManager.ts";
-import {InventoryManager} from "./InventoryManager.ts";
-import {PotionEffects} from "../../Constants/PotionEffects.ts";
-import {CombatSystem} from "../DarkWorld/CombatSystem.ts";
-import {ComponentID} from "../../Constants/ComponentID.ts";
-import {HealthComponent} from "../../Components/HealthComponent.ts";
+import { AttackManager } from "./AttackManager.ts";
+import { EntityManager } from "../../Entity/EntityManager.ts";
+import { InventoryManager } from "./InventoryManager.ts";
+import { PotionEffects } from "../../Constants/PotionEffects.ts";
+import { CombatSystem } from "../DarkWorld/CombatSystem.ts";
+import { ComponentID } from "../../Constants/ComponentID.ts";
+import { HealthComponent } from "../../Components/HealthComponent.ts";
 import { SoundEvents } from "../../Constants/SoundEvents.ts";
 
 export class ActionIcons {
     private scene: Phaser.Scene;
     private inventoryManager: InventoryManager;
-    private inventoryComponent: InventoryComponent;
+    private readonly inventoryComponent: InventoryComponent;
     private inventoryHelper: InventoryHelper | null = null;
-    private attackManager: AttackManager;
+    private readonly attackManager: AttackManager;
     private selectedIconIndex: number = 0;
     private actionIconsArray: Phaser.GameObjects.Image[] = [];
     private actionIconTextsArray: Phaser.GameObjects.Text[] = [];

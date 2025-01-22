@@ -1,7 +1,7 @@
 import { Component } from "./Component.ts";
 
 /**
- * The `AttackDamageComponent` represents the attack damage of an entity.
+ * The `AttackDamageComponent` represents the attack damage dealt by an entity.
  * It is used to define the damage dealt by an entity during an attack.
  */
 export class AttackDamageComponent implements Component {

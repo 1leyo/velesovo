@@ -6,11 +6,25 @@ import { VisibilityComponent } from "../Components/VisibilityComponent.ts";
 import { SpriteComponent } from "../Components/SpriteComponent.ts";
 import { ActionPromptComponent } from "../Components/ActionPromptComponent.ts";
 import { VideoComponent } from "../Components/VideoComponent.ts";
+import { IDComponent } from "../Components/IDComponent.ts";
 import storyItems from "../JSON/storyItems.json";
-import {IDComponent} from "../Components/IDComponent.ts";
 
+/**
+ * Factory class for creating story item entities in the game.
+ * This class is responsible for creating all story items defined in the JSON configuration file
+ * and adding the appropriate components to each story item.
+ */
 export class StoryItemFactory implements Factory {
+    /**
+     * The entity manager responsible for managing game entities and components.
+     * @type {EntityManager}
+     */
     private entityManager: EntityManager;
+
+    /**
+     * The Phaser scene where story item entities will be created.
+     * @type {Phaser.Scene}
+     */
     private scene: Phaser.Scene;
 
     /**

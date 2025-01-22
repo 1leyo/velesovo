@@ -3,7 +3,7 @@ import { Entity } from "../../Entity/Entity.ts";
 import { ComponentID } from "../../Constants/ComponentID.ts";
 import { SpriteComponent } from "../../Components/SpriteComponent.ts";
 import { Constants } from "../../Constants/Constants.ts";
-import {PositionComponent} from "../../Components/PositionComponent.ts";
+import { PositionComponent } from "../../Components/PositionComponent.ts";
 
 /**
  * The `PlayerRenderSystem` class handles rendering and updating the player's sprite in the game.

@@ -1,15 +1,15 @@
-import {ActionIcons} from "./BattleInterface/ActionIcons.ts";
-import {EntityManager} from "../Entity/EntityManager.ts";
-import {MagicComponent} from "../Components/MagicComponent.ts";
-import {ComponentID} from "../Constants/ComponentID.ts";
-import {InventoryComponent} from "../Components/InventoryComponent.ts";
-import {EnemyTypeComponent} from "../Components/EnemyTypeComponent.ts";
-import {CombatSystem} from "./DarkWorld/CombatSystem.ts";
+import { ActionIcons } from "./BattleInterface/ActionIcons.ts";
+import { EntityManager } from "../Entity/EntityManager.ts";
+import { MagicComponent } from "../Components/MagicComponent.ts";
+import { ComponentID } from "../Constants/ComponentID.ts";
+import { InventoryComponent } from "../Components/InventoryComponent.ts";
+import { EnemyTypeComponent } from "../Components/EnemyTypeComponent.ts";
+import { CombatSystem } from "./DarkWorld/CombatSystem.ts";
 
 export class ActionIconsManager {
-    private actionIcons: ActionIcons;
-    private entityManager: EntityManager;
-    private inventoryComponent: InventoryComponent | undefined;
+    private readonly actionIcons: ActionIcons;
+    private readonly entityManager: EntityManager;
+    private readonly inventoryComponent: InventoryComponent | undefined;
 
     constructor(scene: Phaser.Scene, entityManager: EntityManager, combatSystem: CombatSystem) {
         this.entityManager = entityManager;

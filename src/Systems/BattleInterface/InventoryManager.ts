@@ -5,8 +5,13 @@ import { CollectibleType } from "../../Constants/CollectibleType.ts";
 import { InventoryHelper } from "../../Helper/InventoryHelper.ts";
 import { SpriteComponent } from "../../Components/SpriteComponent.ts";
 import Phaser from "phaser";
-import {SoundEvents} from "../../Constants/SoundEvents.ts";
+import { SoundEvents } from "../../Constants/SoundEvents.ts";
 
+/**
+ * Manages the potion inventory interface in the game, allowing players to view, select, and use potions.
+ * It provides an interface to interact with the player's inventory, switch between available potions, and use them.
+ * The inventory system also supports dynamic updates based on the state of the player's inventory.
+ */
 export class InventoryManager {
     private scene: Phaser.Scene;
     private background: Phaser.GameObjects.Image | null = null;
@@ -18,6 +23,14 @@ export class InventoryManager {
     private potions: Array<{ key: string; count: number }> = [];
     private selectedIndex: number = 0;
 
+    /**
+     * Creates an instance of the `InventoryManager`.
+     *
+     * This constructor initializes the inventory manager with the given Phaser scene, which is used to
+     * render and interact with the potion inventory in the game.
+     *
+     * @param {Phaser.Scene} scene - The Phaser scene where the inventory will be displayed and managed.
+     */
     constructor(scene: Phaser.Scene) {
         this.scene = scene;
     }
@@ -40,7 +53,7 @@ export class InventoryManager {
      * @param {InventoryComponent} inventoryComponent - The player's inventory component.
      * @param {() => void} [onClose] - Optional callback triggered when the inventory is closed.
      * @param {(potionKey: string) => void} [onPotionUsed] - Optional callback triggered when a potion is used.
-     * @returns {boolean} Always returns false to indicate that no immediate action is performed.face for interaction.
+     * @returns {boolean} Always returns false to indicate that no immediate action is performed.
      */
     public openPotionInventory(
         actionIconsContainer: Phaser.GameObjects.Container,
@@ -203,7 +216,7 @@ export class InventoryManager {
         const rectangleX = x + 37;
         const rectangleY = y + 80;
 
-        const rechtlangeWhite = this.scene.add.image(rectangleX, rectangleY, "rectangleWhite").setOrigin(0, 0);
+        const rectangleWhite = this.scene.add.image(rectangleX, rectangleY, "rectangleWhite").setOrigin(0, 0);
         const icon = this.scene.add.image(rectangleX + 15, rectangleY + 3, key).setOrigin(0, 0).setScale(0.05);
         const name = inventoryHelper.getCollectibleDisplayName(key);
         const nameText = this.scene.add.text(rectangleX + 50, rectangleY + 12, name, {
@@ -214,9 +227,8 @@ export class InventoryManager {
             font: "16px Gurmukhi",
             color: "#000000"
         });
-        const container = this.scene.add.container(0, 0, [rechtlangeWhite, icon, nameText, countText]);
 
-        return container;
+        return this.scene.add.container(0, 0, [rectangleWhite, icon, nameText, countText]);
     }
 
     /**

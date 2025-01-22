@@ -1,12 +1,12 @@
-import {TopInterface} from "./BattleInterface/TopInterface.ts";
-import {EntityManager} from "../Entity/EntityManager.ts";
-import {NameComponent} from "../Components/NameComponent.ts";
-import {ComponentID} from "../Constants/ComponentID.ts";
-import {HealthComponent} from "../Components/HealthComponent.ts";
-import {MagicComponent} from "../Components/MagicComponent.ts";
-import {EnemyTypeComponent} from "../Components/EnemyTypeComponent.ts";
-import {Entity} from "../Entity/Entity.ts";
-import {IDComponent} from "../Components/IDComponent.ts";
+import { TopInterface } from "./BattleInterface/TopInterface.ts";
+import { EntityManager } from "../Entity/EntityManager.ts";
+import { NameComponent } from "../Components/NameComponent.ts";
+import { ComponentID } from "../Constants/ComponentID.ts";
+import { HealthComponent } from "../Components/HealthComponent.ts";
+import { MagicComponent } from "../Components/MagicComponent.ts";
+import { EnemyTypeComponent } from "../Components/EnemyTypeComponent.ts";
+import { Entity } from "../Entity/Entity.ts";
+import { IDComponent } from "../Components/IDComponent.ts";
 
 export class BattleInterface {
     private topInterface: TopInterface;
@@ -200,7 +200,7 @@ export class BattleInterface {
             try {
                 const id: string = this.getEntitiesID(minion);
                 minionsIDs.push(id);
-            } catch (error) {
+            } catch(error) {
                 if(error instanceof Error) {
                     console.error(`Error extracting ID for a minion: ${error.message}`);
                 } else {

@@ -62,7 +62,7 @@ export class CollectibleStateHelper {
             positionComponent = entity.getComponent<PositionComponent>(ComponentID.POSITION);
             x = positionComponent.x;
             y = positionComponent.y;
-        } catch (e) {
+        } catch(e) {
             void e; // This error is explicitly ignored,
                     // since it is not needed and TypeScript does not properly support ignoring errors using '_'.
 
@@ -70,7 +70,6 @@ export class CollectibleStateHelper {
             x = positionComponent.x;
             y = positionComponent.y;
         }
-
 
         const spriteComponent = entity.getComponent<SpriteComponent>(ComponentID.SPRITE);
         const sprite = spriteComponent.sprite;

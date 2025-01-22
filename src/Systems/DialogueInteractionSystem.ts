@@ -27,8 +27,8 @@ import { CombatEvents } from "../Constants/CombatEvents.ts";
  * This includes managing interaction conditions, rewards, and the display of dialogue.
  */
 export class DialogueInteractionSystem {
-    private entityManager: EntityManager;
-    private scene: Phaser.Scene;
+    private readonly entityManager: EntityManager;
+    private readonly scene: Phaser.Scene;
     private isDialogueInteractionActive: boolean;
 
     private npcEntities: Entity[];

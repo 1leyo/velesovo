@@ -116,8 +116,7 @@ export class DarkWorldScene extends Phaser.Scene {
 
         if(validEntities.length != 1) { throw new Error("There might be no player or more than one."); }
 
-        const player = validEntities[0];
-        return player;
+        return validEntities[0];
     }
 
     /**
@@ -126,15 +125,13 @@ export class DarkWorldScene extends Phaser.Scene {
      * @returns {Entity[]} An array of enemy entities.
      */
     private initializeEnemyEntities(): Entity[] {
-        const enemies = this.entityManager.getEntitiesWithComponents([
+        return this.entityManager.getEntitiesWithComponents([
             ComponentID.ENEMY_TYPE,
             ComponentID.ID,
             ComponentID.SPRITE,
             ComponentID.HEALTH,
             ComponentID.POSITION
         ]);
-
-        return enemies;
     }
 
     /**

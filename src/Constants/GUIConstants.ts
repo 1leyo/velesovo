@@ -6,6 +6,6 @@ export class GUIConstants {
     public static readonly GUI_DEPTH: number = 100;
     public static readonly CLOSEUP_IMAGE_OFFSET_X: number = -566;
     public static readonly CLOSEUP_IMAGE_OFFSET_Y: number = -80;
-    public static readonly QUEST_DISPLAY_POSITION: { X: number, Y: number } = { X: 395, Y: 225};
-    public static readonly PICKUPMESSAGE_POSITION: { X: number, Y: number } = { X: 960, Y: 640};
+    public static readonly QUEST_DISPLAY_POSITION: { X: number, Y: number } = { X: 395, Y: 225 };
+    public static readonly PICKUPMESSAGE_POSITION: { X: number, Y: number } = { X: 960, Y: 640 };
 }

@@ -245,8 +245,6 @@ export class DialogueGUISystem {
             this.setTextVisibility(false);
             this.closeUpImage = undefined;
         });
-
-        // TODO: Event for instructions before transitioning to dark world and imforming mila about missing parents
     }
 
     /**
