@@ -18,19 +18,17 @@ export class BattleInterface {
     }
 
     /**
-     * Initializes the participants of the battle.
-     * Sets up the player and enemy interfaces, including action icons for interaction.
+     * Initializes the participants of the battle interface.
+     * Configures the player and enemy interfaces, including health, magic bars, and avatars.
      *
      * @param enemyIDs - A single enemy ID or an array of enemy IDs to initialize in the battle.
      */
     public initializeParticipantsInterface(enemyIDs: string | string[]): void {
-        const enemies = Array.isArray(enemyIDs) ? enemyIDs : [enemyIDs]; // Преобразуем одиночный ID в массив
+        const enemies = Array.isArray(enemyIDs) ? enemyIDs : [enemyIDs];
         const playerEntityID = this.getPlayerEntity();
 
-        // Инициализация игрока
         this.initialize(playerEntityID, 50, 50, "milaAvatar", "player");
 
-        // Проверка типа врагов
         const bossID = enemies.find(id => {
             const typeComponent = this.entityManager.getComponent<EnemyTypeComponent>(id, ComponentID.ENEMY_TYPE);
             return typeComponent?.enemyType === "boss";
@@ -41,18 +39,14 @@ export class BattleInterface {
             return typeComponent?.enemyType === "minion";
         });
 
-        if(bossID) {
-            this.initialize(bossID, 1680, 50, "leshyAvatar", "boss");
-        }
-
-        if(minionIDs.length > 0) {
-            this.initialize(null, 1680, 50, "umrunAvatar", "minion", minionIDs);
-        }
+        if(bossID) { this.initialize(bossID, 1680, 50, "leshyAvatar", "boss"); }
+        if(minionIDs.length > 0) { this.initialize(null, 1680, 50, "umrunAvatar", "minion", minionIDs); }
     }
 
     /**
      * Initializes the interface for a specific participant in the battle.
-     * Configures the UI based on the type (player, boss, or minion) and available components.
+     * Configures the UI based on the participant's type (player, boss, or minion)
+     * and the associated components for health, magic, and name.
      *
      * @param entityID - The ID of the entity being initialized, or null for minions.
      * @param x - The x-coordinate for the UI position.
@@ -129,38 +123,36 @@ export class BattleInterface {
 
 
     /**
-     * Получает ID игрока из сущностей.
+     * Retrieves the player entity's ID.
+     *
+     * @returns The ID of the player entity.
+     * @throws An error if the player entity cannot be found.
      */
     private getPlayerEntity(): string {
         const playerEntity = this.entityManager
             .getEntitiesWithComponents([ComponentID.TYPE])
             .find(entity => this.entityManager.getComponent<string>(entity.id, ComponentID.TYPE) === "player");
-
-        if(!playerEntity) {
-            throw new Error("Player entity not found.");
-        }
+        if(!playerEntity) { throw new Error("Player entity not found."); }
 
         return playerEntity.id;
     }
 
     /**
-     * Disposes of the battle interface, removing all elements from the screen.
+     * Disposes of all battle interface elements, removing them from the screen.
      */
     public dispose(): void {
         this.topInterface.clear();
     }
 
     /**
-     * Updates the battle interface by disposing of the current one and reinitializing it.
+     * Updates the battle interface by disposing of the current one
+     * and reinitializing it with the provided player and enemy entities.
      *
-     * @param player - The player entity to initialize in the battle.
-     * @param enemies - The array of enemy entities to initialize in the battle.
+     * @param player - The player entity for reinitialization.
+     * @param enemies - The enemy entities for reinitialization.
      */
     public update(player: Entity, enemies: Entity[]): void {
         this.dispose();
-
-        console.log("ID IS HIER:");
-        console.log(player.id);
         this.initialize(player.id, 50, 50, "milaAvatar", "player");
 
         const boss = enemies.find(enemy => {
@@ -173,9 +165,7 @@ export class BattleInterface {
             return typeComponent?.enemyType === "minion";
         });
 
-        if(boss) {
-            this.initialize(this.getEntitiesID(boss), 1680, 50, "leshyAvatar", "boss");
-        }
+        if(boss) { this.initialize(this.getEntitiesID(boss), 1680, 50, "leshyAvatar", "boss"); }
 
         if(minions.length > 0) {
             const minionsIDs: string[] = [];
@@ -185,20 +175,37 @@ export class BattleInterface {
     }
 
 
+    /**
+     * Retrieves the ID of a specific entity.
+     *
+     * @param entity - The entity whose ID is to be retrieved.
+     * @returns The ID of the specified entity.
+     * @throws An error if the entity lacks an `IDComponent`.
+     */
     private getEntitiesID(entity: Entity): string {
         const idComponent = entity.components.get(ComponentID.ID) as IDComponent | undefined;
-        if(!idComponent) {
-            throw new Error("No IDComponent found.");
-        }
+        if(!idComponent) { throw new Error("No IDComponent found."); }
+
         return idComponent.id;
     }
+
+    /**
+     * Populates an array of minion IDs by extracting the IDs from the provided minion entities.
+     *
+     * @param minions - The array of minion entities to process.
+     * @param minionsIDs - The array to store the extracted minion IDs.
+     */
     private populateMinionsIDs(minions: Entity[], minionsIDs: string[]): void {
-        minions.forEach((minion) => {
+        minions.forEach((minion: Entity) => {
             try {
-                const id = this.getEntitiesID(minion); // Используем существующий метод для извлечения ID
-                minionsIDs.push(id); // Добавляем ID в массив
+                const id: string = this.getEntitiesID(minion);
+                minionsIDs.push(id);
             } catch (error) {
-                console.error(`Error extracting ID for a minion: ${error.message}`);
+                if(error instanceof Error) {
+                    console.error(`Error extracting ID for a minion: ${error.message}`);
+                } else {
+                    console.error("Unknown error occurred while extracting ID for a minion.");
+                }
             }
         });
     }
