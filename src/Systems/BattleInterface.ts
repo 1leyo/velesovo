@@ -200,7 +200,7 @@ export class BattleInterface {
             try {
                 const id: string = this.getEntitiesID(minion);
                 minionsIDs.push(id);
-            } catch (error) {
+            } catch(error) {
                 if(error instanceof Error) {
                     console.error(`Error extracting ID for a minion: ${error.message}`);
                 } else {
