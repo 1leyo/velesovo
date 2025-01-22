@@ -10,10 +10,10 @@
         "width": 150,
         "height": 150
       },
-      "active": true
+      "active": false
     },
     {
-      "id": "quest_villager",
+      "id": "npc_villager",
       "position": {
         "x": -3600,
         "y": 4500
@@ -22,10 +22,10 @@
         "width": 350,
         "height": 250
       },
-      "active": true
+      "active": false
     },
     {
-      "id": "quest_fisher",
+      "id": "npc_fisher",
       "position": {
         "x": -923,
         "y": 2784
@@ -34,10 +34,10 @@
         "width": 150,
         "height": 150
       },
-      "active": true
+      "active": false
     },
     {
-      "id": "quest_complete_witch",
+      "id": "npc_witch",
       "position": {
         "x": 4000,
         "y": 3333
@@ -46,7 +46,7 @@
         "width": 150,
         "height": 150
       },
-      "active": true
+      "active": false
     }
   ]
 }
