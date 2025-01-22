@@ -12,9 +12,10 @@ import { Combat } from "../../Constants/Combat.ts";
 import { InputComponent } from "../../Components/InputComponent.ts";
 import Text = Phaser.GameObjects.Text;
 import { BattleAnimationSystem } from "../BattleAnimationSystem.ts";
-import {BattleInterface} from "../BattleInterface.ts";
-import {ActionIconsManager} from "../ActionIconsManager.ts";
-import {StatusComponent} from "../../Components/StatusComponent.ts";
+import { BattleInterface } from "../BattleInterface.ts";
+import { ActionIconsManager } from "../ActionIconsManager.ts";
+import { StatusComponent } from "../../Components/StatusComponent.ts";
+import { SoundEvents } from "../../Constants/SoundEvents.ts";
 
 
 export class CombatSystem {
@@ -269,6 +270,7 @@ export class CombatSystem {
         if (Phaser.Input.Keyboard.JustDown(eKey)) {
             console.log("Нажата клавиша E!");
             this.reactionKeyHit = true;
+            this.scene.events.emit(SoundEvents.CHANGE_SELECTION);
         }
     }
 
