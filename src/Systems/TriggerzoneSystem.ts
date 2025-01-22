@@ -5,6 +5,7 @@ import { TriggerComponent } from "../Components/TriggerComponent.ts";
 import { CombatStartEventData } from "../Data/CombatStartEventData.ts";
 import { SoundEvents } from "../Constants/SoundEvents.ts";
 import { SceneTransitionSystem } from "./SceneTransitionSystem.ts";
+import { CombatEvents } from "../Constants/CombatEvents.ts";
 
 /**
  * The `TriggerzoneSystem` is responsible for managing trigger zones in the game.

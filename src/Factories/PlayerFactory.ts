@@ -77,9 +77,7 @@ export class PlayerFactory implements Factory {
         this.entityManager.addComponent(playerEntity, ComponentID.INVENTORY, new InventoryComponent());
         this.entityManager.addComponent(playerEntity, ComponentID.HEALTH, healthComponent);
         this.entityManager.addComponent(playerEntity, ComponentID.ATTACK_DAMAGE, attackDamageComponent);
-
-        this.entityManager.addComponent(playerEntity, ComponentID.NAME,
-            new NameComponent(Combat.PLAYER_NAME));
+        this.entityManager.addComponent(playerEntity, ComponentID.NAME, new NameComponent(Combat.PLAYER_NAME));
         this.entityManager.addComponent(playerEntity, ComponentID.MAGIC,
             new MagicComponent(Combat.PLAYER_HAS_MAGIC, Combat.PLAYER_MAX_MANA));
 

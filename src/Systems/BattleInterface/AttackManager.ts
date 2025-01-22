@@ -8,23 +8,20 @@ import { SoundEvents } from "../../Constants/SoundEvents.ts";
 
 export class AttackManager {
     private scene: Phaser.Scene;
-    private selectedIconIndex: number = 0; // Index of the currently selected attack icon
-    private attackIcons: Phaser.GameObjects.Image[] = []; // Array of attack icon sprites
-    private iconsContainer: Phaser.GameObjects.Container | null = null; // Container for attack icons
-    private battleAnimationSystem: BattleAnimationSystem; // Reference to the battle system
-    private keyboardListenersBound: boolean = false; // Flag to check if keyboard listeners are active
-    private onCloseCallback: (() => void) | null = null; // Callback for closing the inventory
-    private enemyIDs: string[] = []; // Stores enemy IDs corresponding to icons
-
-
+    private selectedIconIndex: number = 0;
+    private attackIcons: Phaser.GameObjects.Image[] = [];
+    private iconsContainer: Phaser.GameObjects.Container | null = null;
+    private battleAnimationSystem: BattleAnimationSystem;
+    private keyboardListenersBound: boolean = false;
+    private onCloseCallback: (() => void) | null = null;
+    private enemyIDs: string[] = [];
     private combatSystem: CombatSystem;
-
     private damageMultiplier: number = 1;
 
     constructor(scene: Phaser.Scene, entityManager: EntityManager, combatSystem: CombatSystem) {
         this.scene = scene;
         this.battleAnimationSystem = new BattleAnimationSystem(entityManager);
-        this.combatSystem = combatSystem; // Сохраняем ссылку на CombatSystem
+        this.combatSystem = combatSystem;
     }
 
 
@@ -40,26 +37,28 @@ export class AttackManager {
     public openIcons(enemyType: "boss" | "minion", enemyIDs: string[], onCloseCallback?: () => void): void {
         this.enemyIDs = enemyIDs;
 
-        if(!this.enemyIDs || this.enemyIDs.length === 0) {
-            console.error("Enemy IDs are not initialized!");
-        }
+        if(!this.enemyIDs || this.enemyIDs.length === 0) { console.error("Enemy IDs are not initialized!"); }
+        if(!this.iconsContainer) { this.createIcons(enemyType); }
 
-        if(!this.iconsContainer) {
-            this.createIcons(enemyType);
-        }
-        if(onCloseCallback) {
-            this.onCloseCallback = onCloseCallback;
-        }
+        if(onCloseCallback) { this.onCloseCallback = onCloseCallback; }
         this.activateIcons();
     }
 
     /**
-     * Creates attack icons and a container for displaying them.
-     * The configuration depends on the type of enemy ("boss" or "minion").
+     * Creates attack icons and their container for the combat interface.
      *
-     * @param enemyType - Specifies whether the icons are for a boss or minions.
+     * This method initializes the icons for the attack interface based on the specified enemy type.
+     * The icons represent different attack options for the player.
+     * A container is created to hold all icons, positioning them appropriately on the screen.
+     *
+     * - For "boss" type enemies, a single icon is created.
+     * - For "minion" type enemies, multiple icons are created to represent different targets.
+     *
+     * The first icon in the list is highlighted by default, changing its texture to indicate selection.
+     *
+     * @param {"boss" | "minion"} enemyType - Specifies whether the icons are for a boss or minions.
      */
-    public createIcons(enemyType: "boss" | "minion"): void {
+    private createIcons(enemyType: "boss" | "minion"): void {
         this.iconsContainer = this.scene.add.container(250, 400);
         let iconsConfig;
 
@@ -89,7 +88,7 @@ export class AttackManager {
      * Activates the attack icons interface.
      * Makes the icons visible and enables keyboard controls for navigation and selection.
      */
-    public activateIcons(): void {
+    private activateIcons(): void {
         if(!this.iconsContainer) {
             console.error("Icons container is not initialized.");
             return;
@@ -102,7 +101,7 @@ export class AttackManager {
      * Deactivates the attack icons interface.
      * Hides the icons and disables keyboard controls.
      */
-    public deactivateIcons(): void {
+    private deactivateIcons(): void {
         if(!this.iconsContainer) { return; }
         this.iconsContainer.setVisible(false);
         this.disableKeyboardListeners();
@@ -152,16 +151,21 @@ export class AttackManager {
             this.onCloseCallback();
             this.onCloseCallback = null;
         }
-        console.log("Inventory closed. Switched back to ActionIcons.");
 
         this.scene.events.emit(SoundEvents.CHANGE_SELECTION);
     }
 
     /**
-     * Switches the currently selected attack icon based on the direction.
-     * Updates the selected index and changes the texture of the previous and current icons.
+     * Switches the currently selected attack icon based on the input direction.
      *
-     * @param direction - The direction to switch (-1 for left, 1 for right).
+     * This method updates the selection among the attack icons by changing the texture of the
+     * previously selected icon to its unselected state and the newly selected icon to its highlighted state.
+     * It ensures cyclic navigation, allowing the selection to loop back to the first icon when moving
+     * past the last one, and vice versa.
+     *
+     * @param {number} direction - The direction to switch:
+     * - `-1` moves the selection to the left (previous icon).
+     * - `1` moves the selection to the right (next icon).
      */
     private switchIcon(direction: number): void {
         const previousIcon = this.attackIcons[this.selectedIconIndex];
@@ -177,7 +181,19 @@ export class AttackManager {
 
     /**
      * Executes the action associated with the currently selected attack icon.
-     * Determines the enemy type and performs the appropriate attack.
+     *
+     * This method identifies the action linked to the currently selected icon and performs the appropriate
+     * attack animation and damage calculation based on the selected enemy. If the selected enemy is invalid
+     * or unavailable, it displays a warning message. After the action is completed, the icons interface is deactivated.
+     *
+     * Steps:
+     * 1. Identifies the selected enemy ID based on the currently highlighted icon.
+     * 2. Checks if the selected enemy is alive; if not, displays a warning message.
+     * 3. Determines the appropriate action using the icon's texture key and triggers the associated animation.
+     * 4. Applies damage to the target enemy and resets any damage multipliers.
+     * 5. Deactivates the icons interface to conclude the action.
+     *
+     * @throws {Error} If no valid enemy ID is associated with the selected icon.
      */
     private performAction(): void {
         const selectedIcon = this.attackIcons[this.selectedIconIndex];
@@ -188,42 +204,20 @@ export class AttackManager {
         if(!enemyID) {
             console.warn(`No enemy ID found for selected index: ${this.selectedIconIndex}`);
             return;
-
         }
 
-        // Проверяем, жив ли враг через CombatSystem
         if(!this.combatSystem.isEnemyAlive(enemyID)) {
-            const warningText = this.scene.add.text(
-                360,
-                300,
-                "Dieses Ziel ist nicht mehr verfügbar.",
-                {
-                    font: "24px Gurmukhi",
-                    color: "#ffffff",
-                    align: "center",
-                }
-            ).setOrigin(0.5);
-
-            // Убираем текст через 2 секунды
-            this.scene.time.delayedCall(2000, () => {
-                warningText.destroy();
-            });
-
-            this.scene.events.emit(SoundEvents.SELECTION_DISABLED);
-
-            return;
+            this.displayWarning("Dieses Ziel ist nicht mehr verfügbar.");
         }
 
         switch (selectedIcon.texture.key) {
             case "attackIcon1_boss":
-                console.log(`Attacking boss with ID: ${enemyID}`);
                 this.battleAnimationSystem.milaMoveToAttack(enemyID);
                 break;
 
             case "attackIcon1_dark":
             case "attackIcon2_dark":
             case "attackIcon3_dark":
-                console.log(`Attacking minion with ID: ${enemyID}`);
                 this.battleAnimationSystem.milaMoveToAttack(enemyID);
                 break;
 
@@ -231,50 +225,83 @@ export class AttackManager {
                 console.warn(`Unknown action for texture key: ${selectedIcon.texture.key}`);
                 break;
         }
-// 1) Считаем базовый урон игрока (учитывая зелье, если multiplier > 1)
-        //    Допустим, Combat.PLAYER_ATTACK_DAMAGE = 5
-        const baseDamage = Combat.PLAYER_ATTACK_DAMAGE;
-        const finalDamageWithPotion = baseDamage * this.damageMultiplier;
-        console.log("baseDamage" + baseDamage + "finalDamage" + finalDamageWithPotion);
 
-        // 2) НЕ вызываем PLAYER_ATTACKS здесь — вместо этого
-        //    передаём всё в событие ATTACK_SELECTED
-        this.scene.events.emit(CombatEvents.ATTACK_SELECTED, {
-            enemyID: enemyID,
-            baseDamage: finalDamageWithPotion
-        });
-
-        // Сбрасываем multiplier на 1 (после удара)
+        this.applyDamage(enemyID);
         this.resetDamageMultiplier();
-
-        // Закрываем иконки
         this.deactivateIcons();
     }
 
+    /**
+     * Displays a temporary warning message on the screen.
+     *
+     * @param {string} message - The warning message to display.
+     */
+    private displayWarning(message: string): void {
+        const warningText = this.scene.add.text(
+            360,
+            300,
+            message,
+            {
+                font: "24px Gurmukhi",
+                color: "#ffffff",
+                align: "center",
+            }
+        ).setOrigin(0.5);
+
+        this.scene.time.delayedCall(2000, () => {
+            warningText.destroy();
+        });
+
+        this.scene.events.emit(SoundEvents.SELECTION_DISABLED);
+    }
+
+    /**
+     * Applies damage to the specified enemy.
+     * Emits an event to notify the combat system of the attack.
+     *
+     * @param {string} enemyID - The ID of the enemy being attacked.
+     */
+    private applyDamage(enemyID: string): void {
+        const baseDamage = Combat.PLAYER_ATTACK_DAMAGE;
+        const finalDamageWithPotion = baseDamage * this.damageMultiplier;
+
+        this.scene.events.emit(CombatEvents.ATTACK_SELECTED, {
+            enemyID: enemyID,
+            baseDamage: finalDamageWithPotion,
+        });
+    }
+
+    /**
+     * Sets the damage multiplier, which is used to modify attack damage.
+     *
+     * @param {number} multiplier - The damage multiplier to apply.
+     */
     public setDamageMultiplier(multiplier: number): void {
         this.damageMultiplier = multiplier;
-        console.log(`Damage multiplier (зелье) set to: ${this.damageMultiplier}`);
     }
 
+    /**
+     * Resets the damage multiplier to its default value (1).
+     */
     private resetDamageMultiplier(): void {
         this.damageMultiplier = 1;
-        console.log("Potion damage multiplier reset to 1.");
     }
 
+    /**
+     * Updates the state of the attack icons based on the enemies' statuses.
+     * Icons for dead or unavailable enemies are disabled and semi-transparent.
+     */
     public updateIconsState(): void {
         this.attackIcons.forEach((icon, index) => {
             const enemyID = this.enemyIDs[index];
 
             if(!this.combatSystem.isEnemyAlive(enemyID)) {
-                console.log(`Enemy with ID ${enemyID} is hidden or dead.`);
                 icon.setAlpha(0.5);
-                icon.setInteractive(false); // Отключаем возможность выбора
+                icon.setInteractive(false);
             } else {
-                console.log(`Enemy with ID ${enemyID} is alive.`);
                 icon.setAlpha(1);
-                icon.setInteractive(true); // Включаем возможность выбора
+                icon.setInteractive(true);
             }
         });
     }
-
 }

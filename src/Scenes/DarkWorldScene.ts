@@ -8,7 +8,6 @@ import { PlayerRenderSystem } from "../Systems/DarkWorld/PlayerRenderSystem.ts";
 import { EnemyInformationRenderSystem } from "../Systems/DarkWorld/EnemyInformationRenderSystem.ts";
 import { CombatSystem } from "../Systems/DarkWorld/CombatSystem.ts";
 import { ActiveComponent } from "../Components/ActiveComponent.ts";
-import { TestInventoryHelper } from "../Systems/BattleInterface/TestInventoryHelper.ts";
 import { BgSoundFactory } from "../Factories/BgSoundFactory.ts";
 import { BgSoundSystem } from "../Systems/BgSoundSystem.ts";
 import { FxSoundSystem } from "../Systems/FxSoundSystem.ts";
@@ -18,8 +17,6 @@ export class DarkWorldScene extends Phaser.Scene {
     private entityManager: EntityManager;
     private triggerZoneEntity: Entity;
     private levelID: string;
-    private TestInventoryHelper: TestInventoryHelper;
-
     private combatSystem: CombatSystem;
 
     private bgSoundFactory: BgSoundFactory;
@@ -28,6 +25,12 @@ export class DarkWorldScene extends Phaser.Scene {
 
     constructor() { super({ key: "DarkWorldScene" }); }
 
+    /**
+     * Initializes the scene with data from a combat event trigger.
+     * Sets up the entity manager, trigger zone entity, and level ID.
+     *
+     * @param {CombatStartEventData} data - The data used to initialize the scene.
+     */
     public init(data: CombatStartEventData): void {
         this.entityManager = data.entityManager;
         this.triggerZoneEntity = data.triggerEntity;
@@ -39,53 +42,46 @@ export class DarkWorldScene extends Phaser.Scene {
         });
     }
 
+    /**
+     * Creates the scene's gameplay elements, including the player, enemies,
+     * combat system, and UI elements.
+     */
     public create(): void {
-
-        if(this.input.mouse) {
-            this.input.mouse.enabled = false;
-        }
+        if(this.input.mouse) { this.input.mouse.enabled = false; }
 
         this.add.image(960, 540, "InterfaceBattle").setOrigin(0.5, 0.5).setDisplaySize(1920, 1080);
         const player = this.initializePlayerEntity();
-
-
-        const enemyFactory = new EnemyFactory(this.entityManager, this);
-        enemyFactory.create();
-
-        const enemies = this.initializeEnemyEntities(); // или используем EnemyFactory
-        console.log(enemies);
-        const enemyIDs = this.getEnemyIDs();
-        console.log(enemyIDs);
-
         const playerRenderSystem = new PlayerRenderSystem(this.entityManager, this);
         playerRenderSystem.create();
 
-        const enemyInformationRenderSystem = new EnemyInformationRenderSystem(this.entityManager, this);
-        enemyInformationRenderSystem.create();
+        const enemyFactory = new EnemyFactory(this.entityManager, this);
+        enemyFactory.create();
+        const enemies = this.initializeEnemyEntities();
+        const enemyIDs = this.getEnemyIDs();
 
-        this.TestInventoryHelper = new TestInventoryHelper(this, this.entityManager);
-        this.TestInventoryHelper.addTestPotionsToInventory();
+        const enemyInformationRenderSystem = new EnemyInformationRenderSystem(this.entityManager);
+        enemyInformationRenderSystem.create();
 
         this.combatSystem = new CombatSystem(this.entityManager, this, player, enemies, enemyIDs);
         this.combatSystem.create();
-
-        //TODO: CHANGE THIS
-        if(this.input.keyboard) {
-            this.input.keyboard.on("keydown-X", () => {
-                this.combatSystem.sendPlayerToLightWorld();
-            });
-        } else {
-            console.warn("No keyboard found");
-        }
 
         this.makeSound();
         this.events.emit(SoundEvents.BG_PLAY);
     }
 
+    /**
+     * Updates the combat system every frame to handle game logic.
+     */
     public update(): void {
         this.combatSystem.update();
     }
 
+    /**
+     * Retrieves the level ID based on the trigger zone entity.
+     *
+     * @returns {string} The unique level ID.
+     * @throws {Error} If the trigger zone entity lacks an ID component.
+     */
     private initLevelID(): string {
         const idComponent = this.triggerZoneEntity.components.get(ComponentID.ID) as IDComponent | undefined;
         if(!idComponent) { throw new Error("IDComponent not found!"); }
@@ -93,9 +89,21 @@ export class DarkWorldScene extends Phaser.Scene {
         return idComponent.id;
     }
 
+    /**
+     * Returns the current level ID for external use.
+     *
+     * @returns {string} The level ID.
+     */
     public getLevelID(): string {
         return this.levelID;
     }
+
+    /**
+     * Initializes the player entity by retrieving the single entity with required components.
+     *
+     * @returns {Entity} The player entity.
+     * @throws {Error} If there are no valid player entities or more than one.
+     */
 
     private initializePlayerEntity(): Entity {
         const validEntities = this.entityManager.getEntitiesWithComponents([
@@ -109,25 +117,36 @@ export class DarkWorldScene extends Phaser.Scene {
         if(validEntities.length != 1) { throw new Error("There might be no player or more than one."); }
 
         const player = validEntities[0];
-
         return player;
     }
 
+    /**
+     * Retrieves all enemy entities with the required components for initialization.
+     *
+     * @returns {Entity[]} An array of enemy entities.
+     */
     private initializeEnemyEntities(): Entity[] {
         const enemies = this.entityManager.getEntitiesWithComponents([
-            ComponentID.ENEMY_TYPE, // Чтобы точно получить только врагов
-            ComponentID.ID, // Для наличия ID
+            ComponentID.ENEMY_TYPE,
+            ComponentID.ID,
             ComponentID.SPRITE,
             ComponentID.HEALTH,
             ComponentID.POSITION
         ]);
+
         return enemies;
     }
 
+    /**
+     * Retrieves the IDs of all enemy entities.
+     *
+     * @returns {string[]} An array of enemy IDs.
+     * @throws {Error} If any enemy entity lacks an ID component.
+     */
     private getEnemyIDs(): string[] {
         const enemies = this.entityManager.getEntitiesWithComponents([
-            ComponentID.ENEMY_TYPE, // Чтобы точно получить только врагов
-            ComponentID.ID, // Для наличия ID
+            ComponentID.ENEMY_TYPE,
+            ComponentID.ID,
         ]);
 
         return enemies.map(enemy => {

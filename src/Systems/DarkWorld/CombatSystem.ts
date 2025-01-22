@@ -12,6 +12,7 @@ import { Combat } from "../../Constants/Combat.ts";
 import { InputComponent } from "../../Components/InputComponent.ts";
 import Text = Phaser.GameObjects.Text;
 import { BattleAnimationSystem } from "../BattleAnimationSystem.ts";
+import {HealthSystem} from "./HealthSystem.ts";
 import { BattleInterface } from "../BattleInterface.ts";
 import { ActionIconsManager } from "../ActionIconsManager.ts";
 import { StatusComponent } from "../../Components/StatusComponent.ts";
@@ -22,134 +23,98 @@ import { SceneTransitionSystem } from "../SceneTransitionSystem.ts";
 export class CombatSystem {
     private entityManager: EntityManager;
     private scene: Phaser.Scene;
-
     private player: Entity;
     private enemies: Entity[];
-
     private playerAlive: boolean;
     private enemiesAlive: boolean;
     private gameOver: boolean;
     private combatRunning: boolean;
-
     private reactionKeyVisible: boolean;
     private reactionKeyHit: boolean;
-
-    private currentBlockValue: number = 1;
-
-
     private battleAnimationSystem: BattleAnimationSystem;
     private battleInterface: BattleInterface;
     private actionIconsManager: ActionIconsManager;
-
     private defenseMultiplier: number;
-
-// Временно храним выбранного врага и базовый урон
+    private healthSystem: HealthSystem;
     private selectedEnemyID: string = "";
-    private playerBaseDamage: number = 0; // <-- сюда будем сохранять урон с учётом зелья
+    private playerBaseDamage: number = 0;
 
     private sceneTransitionSystem: SceneTransitionSystem;
 
-    constructor(entityManager: EntityManager, scene: Phaser.Scene, player: Entity, enemies: Entity[], enemyIDs: string | string[]) {
+    constructor(
+        entityManager: EntityManager,
+        scene: Phaser.Scene, player:
+            Entity, enemies: Entity[],
+        enemyIDs: string | string[]
+    ) {
         this.entityManager = entityManager;
         this.scene = scene;
-
         this.playerAlive = true;
         this.enemiesAlive = true;
         this.combatRunning = true;
         this.gameOver = !this.playerAlive && !this.enemiesAlive;
-
         this.reactionKeyVisible = false;
         this.reactionKeyHit = false;
-
         this.player = player;
         this.enemies = enemies;
         this.battleAnimationSystem = new BattleAnimationSystem(entityManager);
         this.battleInterface = new BattleInterface(this.scene, this.entityManager);
         this.battleInterface.initializeParticipantsInterface(enemyIDs);
+        this.healthSystem = new HealthSystem();
         this.actionIconsManager = new ActionIconsManager(this.scene, this.entityManager, this);
-
         this.defenseMultiplier = 1;
     }
 
     public create(): void {
-        console.log("Initializing combat system...");
-
         const enemyIDs = this.getEnemyIDs();
         this.actionIconsManager.initializeParticipantsIcons(enemyIDs);
 
-        // Подписываемся на события
         this.scene.events.on(CombatEvents.ROUND_START, () => {
-            console.log("New round started.");
             this.actionIconsManager.activateIcons();
             this.resetDefenseMultiplier();
         });
 
-
-        // Когда игрок выбрал врага и урон (после бафа зелья),
-        // но до реакционной кнопки
         this.scene.events.on(
             CombatEvents.ATTACK_SELECTED,
             (data: { enemyID: string; baseDamage: number }) => {
                 this.selectedEnemyID = data.enemyID;
-                this.playerBaseDamage = data.baseDamage; // <-- сохраняем урон от напитка
+                this.playerBaseDamage = data.baseDamage;
 
-                // Запускаем реакцию «нажатия E»
                 this.scene.events.emit(CombatEvents.TRIGGER_REACTION_KEY);
             }
         );
 
-
         this.scene.events.on(CombatEvents.PLAYER_ATTACKS, (data: PlayerAttackData) => {
-            if(!this.combatRunning) {
-                console.log("false - Бой был остановлен");
-                return;
-            }
+            if(!this.combatRunning || this.gameOver) { return; }
+
             this.executePlayerAttack(data);
-            if(this.gameOver) {
-                console.log("бой уже завершился");
-                return;
-            }
             this.scene.time.delayedCall(2500, () => {
                 this.battleInterface.update(this.player, this.enemies);
             }, [], this);
             this.scene.time.delayedCall(6500, () => {
                 this.scene.events.emit(CombatEvents.ENEMY_ATTACK_START);
             }, [], this);
-
         });
 
         this.scene.events.on(CombatEvents.ENEMY_ATTACK_START, () => {
-            if(!this.combatRunning) {
-                console.log("false - Бой был остановлен");
-                return;
-            }
+            if(!this.combatRunning) { return; }
             this.makeEnemiesAttack();
-            console.log("enemy starts to attack");
         });
 
         this.scene.events.on(CombatEvents.ENEMY_ATTACKS, (attackDamage: number) => {
-            if(this.gameOver) {
-                console.log("Enemy attack ignored because combat is over.");
-                return;
-            }
+            if(this.gameOver) { return; }
             this.executeEnemyAttack(attackDamage);
-            console.log("enemy attacks");
         });
 
         this.scene.events.on(CombatEvents.ROUND_OVER, () => {
-            console.log("ROUND_OVER handler invoked");
             if(!this.gameOver && this.combatRunning) {
-                console.log("Game is not over. Emitting ROUND_START.");
                 this.scene.events.emit(CombatEvents.ROUND_START);
             }
             if(this.gameOver) {
-                console.log("Game is over. Calling handleGameOver.");
                 this.handleGameOver();
             }
         });
 
-
-// === «Реакционная» клавиша ===
         this.scene.events.on(CombatEvents.TRIGGER_REACTION_KEY, () => {
             this.onTriggerReactionKey();
         });
@@ -174,56 +139,78 @@ export class CombatSystem {
         }
     }
 
-
-
-// ============ ЛОГИКА «РЕАКЦИОННОЙ» КЛАВИШИ ============
-
     /**
-     * Вызывается при событии CombatEvents.TRIGGER_REACTION_KEY.
-     * Создаёт на экране большой текст «E», отсчитывает ~1 сек.
-     * После чего проверяет, нажата ли клавиша (reactionKeyHit).
+     * Handles the reaction key event triggered during the player's turn.
+     *
+     * - Displays a large "E" text in the center of the screen, prompting the player to react.
+     * - Waits for approximately 1 second to check if the reaction key is pressed.
+     * - Emits a `CombatEvents.REACTION_KEY_DONE` event with the damage multiplier value:
+     *   - `Combat.DAMAGE_MULTIPLIER` if the reaction key was pressed.
+     *   - `1` otherwise.
+     *
+     * @emits CombatEvents.REACTION_KEY_DONE - Contains the damage multiplier based on reaction.
      */
     private onTriggerReactionKey(): void {
         let multiplierValue = 1;
         const text = this.showReactionKey();
 
-        // Через ~1 секунду проверяем, нажал ли игрок E
         this.scene.time.delayedCall(1000, () => {
-            if (this.reactionKeyHit) {
-                multiplierValue = Combat.DAMAGE_MULTIPLIER; // 1.5
-                console.log("Множитель урона применён (reaction)!");
+            if(this.reactionKeyHit) {
+                multiplierValue = Combat.DAMAGE_MULTIPLIER;
             }
-            // Говорим системе, что реакция завершена
+
             this.scene.events.emit(CombatEvents.REACTION_KEY_DONE, multiplierValue);
             this.hideReactionKey(text);
         });
     }
 
+    /**
+     * Handles the block key event triggered during the enemy's attack.
+     *
+     * - Displays a large "E" text in the center of the screen, prompting the player to block.
+     * - Waits for approximately 1 second to check if the block key is pressed.
+     * - Emits a `CombatEvents.BLOCK_KEY_DONE` event with the damage reduction value:
+     *   - `Combat.BLOCK_DAMAGE_REDUCTION` if the block key was pressed.
+     *   - `1` otherwise.
+     *
+     * @emits CombatEvents.BLOCK_KEY_DONE - Contains the block multiplier based on player input.
+     */
     private onTriggerBlockKey(): void {
-        // Изначально считаем, что блок = 1 (нет снижения урона)
         let blockValue = 1;
-        const text = this.showReactionKey(); // аналогично вашему showReactionKey()
+        const text = this.showReactionKey();
 
-        // Через 1 секунду проверяем, нажал ли игрок E:
         this.scene.time.delayedCall(1000, () => {
-            if (this.reactionKeyHit) {
-                // Если успел нажать, урон врага делим в 2 раза
+            if(this.reactionKeyHit) {
                 blockValue = Combat.BLOCK_DAMAGE_REDUCTION;
-                console.log("Сработал блок! Урон от врага уменьшен.");
             }
-            // Сообщаем системе, что проверка завершена
+
             this.scene.events.emit(CombatEvents.BLOCK_KEY_DONE, blockValue);
             this.hideReactionKey(text);
         });
     }
 
+    /**
+     * Hides the reaction key prompt from the screen.
+     *
+     * - Destroys the text object representing the reaction key.
+     * - Resets the `reactionKeyHit` and `reactionKeyVisible` states to `false`.
+     *
+     * @param text - The text object representing the reaction key prompt.
+     */
     private hideReactionKey(text: Text): void {
         text.destroy();
         this.reactionKeyHit = false;
         this.reactionKeyVisible = false;
     }
 
-
+    /**
+     * Displays a reaction key prompt on the screen.
+     *
+     * - Adds a large "E" text at the center of the screen to prompt player interaction.
+     * - Sets the text's depth to ensure visibility over other game elements.
+     *
+     * @returns {Text} The created text object for the reaction key prompt.
+     */
     private showReactionKey(): Text {
         const letter = "E";
         const x = this.scene.cameras.main.width / 2;
@@ -233,66 +220,87 @@ export class CombatSystem {
         return this.scene.add
             .text(x, y, letter, {
                 font: "100px Deutsch",
-                fill: "#880000",
-                stroke: "#000000",
-                strokeThickness: 2
+                color: "#ffffff"
             })
             .setOrigin(0.5).setDepth(8);
     }
 
+    /**
+     * Processes the player's reaction to the reaction key event.
+     *
+     * - Checks if an enemy is selected for the attack.
+     * - Calculates the total damage using the player's base damage and the reaction multiplier.
+     * - Emits a `CombatEvents.PLAYER_ATTACKS` event with the calculated attack data.
+     *
+     * @param reactionMultiplier - The multiplier value based on the player's reaction.
+     * @emits CombatEvents.PLAYER_ATTACKS - Contains the attack data for the selected enemy.
+     */
     private onReactionKeyDone(reactionMultiplier: number): void {
-        if (!this.selectedEnemyID) {
+        if(!this.selectedEnemyID) {
             console.error("No enemy selected for the attack.");
             return;
         }
-        // Итоговый урон = (база с учётом зелья) * (нажатие E или 1)
+
         const totalDamage = this.playerBaseDamage * reactionMultiplier;
         const attackData = new PlayerAttackData(totalDamage, this.selectedEnemyID, 1);
         this.scene.events.emit(CombatEvents.PLAYER_ATTACKS, attackData);
     }
 
     /**
-     * Сюда прилетает итоговый коэффициент (0.5 или 1),
-     * который мы потом учтём при подсчёте урона в executeEnemyAttack.
+     * Processes the player's reaction to the block key event.
+     *
+     * - Returns the block multiplier based on the player's reaction to reduce incoming damage.
+     *
+     * @param blockValue - The damage reduction multiplier.
+     * @returns {number} The block multiplier.
      */
-    private onBlockKeyDone(blockValue: number): void {
-        this.currentBlockValue = blockValue;
+    private onBlockKeyDone(blockValue: number): number {
+        return blockValue;
     }
 
     /**
-     * Проверяем каждую кадровую итерацию, нажал ли игрок E (JustDown).
+     * Monitors player input for the reaction key during each frame.
+     *
+     * - Checks if the "E" key is pressed using `JustDown`.
+     * - Sets `reactionKeyHit` to `true` if the key is pressed.
      */
     private handleReactionInput(): void {
         const inputComponent = this.player.getComponent<InputComponent>(ComponentID.INPUT);
         const eKey = inputComponent.keys["E"];
 
-        if (this.scene.input.keyboard) {
+        if(this.scene.input.keyboard) {
             this.scene.input.keyboard.addKey(eKey);
         }
 
-        if (Phaser.Input.Keyboard.JustDown(eKey)) {
-            console.log("Нажата клавиша E!");
+        if(Phaser.Input.Keyboard.JustDown(eKey)) {
             this.reactionKeyHit = true;
             this.scene.events.emit(SoundEvents.CHANGE_SELECTION);
         }
     }
 
-
-
-    public getCombatOutcome(): "win" | "lose" | null {
-        // Если игрок не жив, то он проиграл
-        if(!this.playerAlive) {
-            return "lose";
-        }
-        // Если враги все мертвы, то победа
-        if(!this.enemiesAlive) {
-            return "win";
-        }
-        // Если бой ещё идёт
+    /**
+     * Determines the outcome of the combat.
+     *
+     * @returns {"win" | "lose" | null} The combat outcome:
+     * - `"win"`: If all enemies are defeated.
+     * - `"lose"`: If the player is defeated.
+     * - `null`: If the combat is still ongoing.
+     */
+    private getCombatOutcome(): "win" | "lose" | null {
+        if(!this.playerAlive) { return "lose"; }
+        if(!this.enemiesAlive) { return "win"; }
         return null;
     }
 
-
+    /**
+     * Retrieves the IDs of all enemies in the combat.
+     *
+     * - Iterates through the list of enemies and extracts their IDs from the `IDComponent`.
+     * - Throws an error if an enemy lacks an `IDComponent`.
+     *
+     * @returns {string[]} An array of enemy IDs.
+     * @throws {Error} If an enemy lacks an `IDComponent`.
+     */
     private getEnemyIDs(): string[] {
         return this.enemies.map(enemy => {
             const idComponent = enemy.components.get(ComponentID.ID) as IDComponent | undefined;
@@ -303,6 +311,14 @@ export class CombatSystem {
         });
     }
 
+    /**
+     * Checks if the player is still alive based on their health.
+     *
+     * - Retrieves the `HealthComponent` of the player and evaluates their current health.
+     *
+     * @returns {boolean} `true` if the player is alive, `false` otherwise.
+     * @throws {Error} If the player's `HealthComponent` is missing.
+     */
     private checkPlayerAlive(): boolean {
         const healthComponent = this.player.components.get(ComponentID.HEALTH) as HealthComponent | undefined;
         if(!healthComponent) { throw new Error("No HealthComponent found."); }
@@ -310,6 +326,14 @@ export class CombatSystem {
         return healthComponent.currentHealth > 0;
     }
 
+    /**
+     * Checks if any enemies are still alive based on their health.
+     *
+     * - Iterates through the list of enemies and evaluates their `HealthComponent`.
+     *
+     * @returns {boolean} `true` if at least one enemy is alive, `false` otherwise.
+     * @throws {Error} If an enemy's `HealthComponent` is missing.
+     */
     private checkEnemiesAlive(): boolean {
         for(const entity of this.enemies) {
             const healthComponent = entity.components.get(ComponentID.HEALTH) as HealthComponent | undefined;
@@ -319,24 +343,36 @@ export class CombatSystem {
                 return true;
             }
         }
-
         return false;
     }
 
+    /**
+     * Stops the combat by setting the `combatRunning` flag to `false`.
+     */
     private stopCombat(): void {
         this.combatRunning = false;
     }
 
-
+    /**
+     * Initiates the enemies' attack sequence.
+     *
+     * - Iterates through all enemies and triggers an attack for each.
+     * - Uses a delay between attacks to create a sequential animation.
+     * - For each enemy:
+     *   - Verifies their health status.
+     *   - Retrieves their attack damage and ID components.
+     *   - Triggers the `CombatEvents.BLOCK_KEY_DONE` event to calculate damage reduction.
+     *   - Animates the enemy's attack using `BattleAnimationSystem`.
+     * - Ends the sequence by evaluating combat parameters and determining the round status.
+     *
+     * @emits CombatEvents.ENEMY_ATTACKS - Emits the calculated attack damage.
+     * @emits CombatEvents.TRIGGER_BLOCK_KEY - Prompts the player to react to the attack.
+     * @emits CombatEvents.ROUND_OVER - Signals the end of the round.
+     * @throws {Error} If required components (Health, AttackDamage, ID) are missing for an enemy.
+     */
     private makeEnemiesAttack(): void {
-        console.log(this.enemies);
         let delay = 0;
-
-        // Прерываем атаку, если бой уже завершён
-        if(!this.combatRunning || this.gameOver) {
-            console.log("Combat is over. Enemies will not attack.");
-            return;
-        }
+        if(!this.combatRunning || this.gameOver) { return; }
 
         this.enemies.forEach((enemy) => {
             const healthComponent = enemy.components.get(ComponentID.HEALTH) as HealthComponent | undefined;
@@ -358,26 +394,20 @@ export class CombatSystem {
                 const enemyID = idComponent.id;
 
                 this.scene.time.delayedCall(delay, () => {
-                    if (!this.combatRunning) return;
+                    if(!this.combatRunning) {return;}
 
-                    // Сначала регистрируем слушатель на BLOCK_KEY_DONE
                     this.scene.events.once(CombatEvents.BLOCK_KEY_DONE, (blockValue: number) => {
-                        if (!this.combatRunning) return;
+                        if(!this.combatRunning) {return;}
                         this.scene.events.emit(
                             CombatEvents.ENEMY_ATTACKS,
                             attackDamageComponent.attackDamage * blockValue
                         );
-                        console.log("ENEMY_ATTACKS: " + enemyID);
                         this.scene.time.delayedCall(2000, () => {
                             this.battleInterface.update(this.player, this.enemies);
                         }, [], this);
                     });
 
-                    // Теперь запускаем анимацию (если нужно - сразу или с задержкой)
                     this.battleAnimationSystem.enemyMoveToAttack(enemyID);
-
-                    // После этого «пробуждаем» проверку блока
-                    // (лучше делать без лишней задержки, либо если нужна задержка – её выставлять отдельно)
                     this.scene.events.emit(CombatEvents.TRIGGER_BLOCK_KEY);
                 });
                 delay += 6500;
@@ -387,15 +417,26 @@ export class CombatSystem {
         this.scene.time.delayedCall(delay, () => {
             this.evaluateCombatParameters();
             if(!this.gameOver) {
-                // Если бой не закончился, запускаем новый раунд
                 this.scene.events.emit(CombatEvents.ROUND_OVER);
             } else {
-                // Если закончился, обрабатываем немедленно
                 this.handleGameOver();
             }
         });
     }
 
+    /**
+     * Executes the player's attack on a specific enemy.
+     *
+     * - Retrieves the target enemy using its ID.
+     * - Reduces the enemy's health based on the player's attack damage.
+     * - If the enemy's health drops to 0 or below:
+     *   - Triggers a fade-out animation and removes the enemy from the combat.
+     * - Delays the evaluation of combat parameters to allow animations to complete.
+     *
+     * @param {PlayerAttackData} data - Contains the attack damage and target enemy ID.
+     * @emits CombatEvents.PLAYER_ATTACKS - Updates the combat state after the attack.
+     * @throws {Error} If the target enemy lacks a `HealthComponent`.
+     */
     private executePlayerAttack(data: PlayerAttackData): void {
         const enemy = this.entityManager.getEntity(data.attackedEnemyID);
 
@@ -405,108 +446,79 @@ export class CombatSystem {
         }
 
         const enemyHealthComponent = enemy.components.get(ComponentID.HEALTH) as HealthComponent | undefined;
-        if(!enemyHealthComponent) {
-            throw new Error("No HealthComponent found.");
-        }
+        if(!enemyHealthComponent) { throw new Error("No HealthComponent found."); }
 
-        // Уменьшаем здоровье врага
-        enemyHealthComponent.decreaseCurrentHealth(data.attackDamage, 1);
-
-        // Проверяем, достигло ли здоровье 0
+        this.healthSystem.decreaseCurrentHealth(enemyHealthComponent, data.attackDamage, 1);
         if(enemyHealthComponent.currentHealth <= 0) {
-            console.log(`Enemy ${data.attackedEnemyID} is dead. Triggering fade-out.`);
             this.fadeOutAndRemove(enemy);
         }
 
-        // Откладываем проверку состояния боя на середину анимации
         this.scene.time.delayedCall(7000, () => {
-            // Проверяем, не завершился ли бой
             this.evaluateCombatParameters();
-            if(this.gameOver) {
-                this.handleGameOver(); // Завершаем игру, если это необходимо
-            }
+            if(this.gameOver) { this.handleGameOver(); }
         });
     }
 
+    /**
+     * Executes an enemy's attack on the player.
+     *
+     * - Reduces the player's health based on the enemy's attack damage and the defense multiplier.
+     * - If the player's health drops to 0 or below:
+     *   - Triggers a fade-out animation for the player.
+     * - Evaluates the combat parameters to determine if the game is over.
+     *
+     * @param {number} attackDamage - The calculated attack damage from the enemy.
+     * @throws {Error} If the player's `HealthComponent` is missing.
+     */
     private executeEnemyAttack(attackDamage: number): void {
         const healthComponent = this.player.components.get(ComponentID.HEALTH) as HealthComponent | undefined;
-        if(!healthComponent) {
-            throw new Error("No HealthComponent found.");
-        }
+        if(!healthComponent) { throw new Error("No HealthComponent found."); }
 
-        console.log(`Player health before attack: ${healthComponent.currentHealth}`);
-        console.log(`Incoming attack damage: ${attackDamage}, Defense multiplier: ${this.defenseMultiplier}`);
+        this.healthSystem.decreaseCurrentHealth(healthComponent, attackDamage, this.defenseMultiplier);
+        if(healthComponent.currentHealth <= 0) { this.fadeOutPlayer(); }
 
-        healthComponent.decreaseCurrentHealth(attackDamage, this.defenseMultiplier);
-
-        console.log(`Player health: ${healthComponent.currentHealth}`);
-
-        // Если здоровье игрока достигло 0, запустим анимацию затухания
-        if(healthComponent.currentHealth <= 0) {
-            console.log("Player is dead. Starting fade-out animation.");
-            this.fadeOutPlayer();
-        }
-
-
-
-        // Сразу проверяем, не закончился ли бой
-        this.evaluateCombatParameters();
-        if(this.gameOver) {
-            this.handleGameOver();
-        }
+        this.scene.time.delayedCall(4000, () => {
+            this.evaluateCombatParameters();
+            if(this.gameOver) { this.handleGameOver(); }
+        });
     }
 
+    /**
+     * Evaluates the current combat state to check if the player or enemies are still alive.
+     *
+     * - Updates the `playerAlive` and `enemiesAlive` flags.
+     * - Sets `gameOver` to `true` if either the player or all enemies are defeated.
+     * - Stops the combat if the game is over.
+     */
     private evaluateCombatParameters(): void {
-        console.log("Evaluating combat....");
         this.enemiesAlive = this.checkEnemiesAlive();
         this.playerAlive = this.checkPlayerAlive();
 
-        if(!this.enemiesAlive) {
+        if(!this.enemiesAlive || !this.playerAlive) {
             this.gameOver = true;
             this.stopCombat();
-            console.log("you win!");
         }
-
-        if(!this.playerAlive) {
-            this.gameOver = true;
-            this.stopCombat();
-            console.log("you lost!");
-        }
-        console.log("Done: Evaluating combat!");
-
-        /*
-        console.log(`enemies alive: ${this.enemiesAlive} --- playerAlive: ${this.playerAlive}`);
-        console.log(`game over: ${this.gameOver} --- combat running: ${this.combatRunning}`);
-         */
-
-        this.logHealth();
     }
 
-    private logHealth(): void {
-        const entitiesWithHealth = this.entityManager.getEntitiesWithComponent(ComponentID.HEALTH);
-
-        entitiesWithHealth.forEach((entity) => {
-            const healthComp = entity.components.get(ComponentID.HEALTH) as HealthComponent;
-            const spriteComp = entity.components.get(ComponentID.SPRITE) as SpriteComponent;
-
-            console.log(`key: ${spriteComp.spriteKey} health: ${healthComp.currentHealth} / ${healthComp.maxHealth}`);
-        });
-    }
-
-    //TODO use this
+    /**
+     * Handles the end of combat based on the outcome.
+     *
+     * - Determines the combat outcome (`win` or `lose`).
+     * - Deletes all remaining enemies from the combat.
+     * - Displays a victory or defeat message.
+     * - Delays the transition to the LightWorld scene to allow the message to be read.
+     * - Emits the `CombatEvents.COMBAT_STOP` event to signal the end of the combat.
+     *
+     * @emits CombatEvents.COMBAT_STOP - Signals that combat has ended.
+     */
     private handleGameOver(): void {
-        // Определяем, кто победил
-        const outcome = this.getCombatOutcome(); // "win" | "lose" | null
-        console.log(outcome);
-
-        // Give rewards to player if necessary.
+        const outcome = this.getCombatOutcome();
         this.deleteEnemies();
 
         const endMessage = outcome === "win" ? "You Win!" : "You Lose!";
         this.displayEndMessage(endMessage);
 
-        // Задержка перед переходом
-        const delayBeforeTransition = 4000; // Задержка в миллисекундах (5 секунд)
+        const delayBeforeTransition = 4000;
         this.scene.time.delayedCall(delayBeforeTransition, () => {
             this.sendPlayerToLightWorld();
         });
@@ -514,6 +526,14 @@ export class CombatSystem {
         this.scene.events.emit(CombatEvents.COMBAT_STOP);
     }
 
+    /**
+     * Displays a message indicating the combat's outcome ("You Win!" or "You Lose!").
+     *
+     * - Adds a large text object to the center of the screen with the specified message.
+     * - Destroys the text after a fixed duration.
+     *
+     * @param {string} message - The message to display (e.g., "You Win!" or "You Lose!").
+     */
     private displayEndMessage(message: string): void {
         const textStyle = {
             font: "150px Deutsch",
@@ -528,13 +548,18 @@ export class CombatSystem {
             textStyle
         ).setOrigin(0.5).setDepth(10);
 
-        // Удаляем сообщение через несколько секунд
-        const displayDuration = 4000; // 5 секунд
+        const displayDuration = 4000;
         this.scene.time.delayedCall(displayDuration, () => {
             endMessage.destroy();
         });
     }
 
+    /**
+     * Resets the player's health to its maximum value.
+     *
+     * - Retrieves the player's `HealthComponent` and sets their current health to the maximum.
+     * @throws {Error} If the player's `HealthComponent` is missing.
+     */
     private resetPlayerHealth(): void {
         const healthComponent = this.player.components.get(ComponentID.HEALTH) as HealthComponent | undefined;
         if(!healthComponent) { throw new Error("No HealthComponent found."); }
@@ -542,6 +567,13 @@ export class CombatSystem {
         healthComponent.currentHealth = healthComponent.maxHealth;
     }
 
+    /**
+     * Transitions the player back to the LightWorld scene after combat.
+     *
+     * - Resets the player's health to full.
+     * - Adjusts the player's position to avoid triggering the combat zone again.
+     * - Stops the current scene and starts the LightWorld scene.
+     */
     private sendPlayerToLightWorld(): void {
         this.resetPlayerHealth();
         this.offsetPlayerPosition();
@@ -551,6 +583,11 @@ export class CombatSystem {
         this.sceneTransitionSystem.create();
     }
 
+    /**
+     * Adjusts the player's position slightly to avoid re-triggering the combat zone.
+     *
+     * - Saves the updated player position to the `StateManager`.
+     */
     private offsetPlayerPosition(): void {
         const stateManager = StateManager.getInstance();
         const position = stateManager.loadPlayerPosition();
@@ -558,67 +595,84 @@ export class CombatSystem {
         stateManager.savePlayerPosition(position.x + 250, position.y);
     }
 
+    /**
+     * Removes all enemies from the entity manager.
+     *
+     * - Iterates through the list of enemies and removes each one.
+     */
     private deleteEnemies(): void {
-        //TODO Check this
         this.enemies.forEach((enemy) => {
             this.entityManager.removeEntity(enemy);
         });
     }
 
-
-
+    /**
+     * Fades out and removes an enemy entity from the combat.
+     *
+     * - Retrieves the enemy's `SpriteComponent` and initiates a fade-out animation.
+     * - Removes the enemy from the entity manager after the animation completes.
+     * - Updates the battle interface and action icons state.
+     *
+     * @param {Entity} enemy - The enemy to fade out and remove.
+     * @throws {Error} If the enemy's `SpriteComponent` is missing.
+     */
     private fadeOutAndRemove(enemy: Entity): void {
         const spriteComponent = enemy.components.get(ComponentID.SPRITE) as SpriteComponent | undefined;
-        if(!spriteComponent) {
-            throw new Error("No SpriteComponent found.");
-        }
-
+        if(!spriteComponent) { throw new Error("No SpriteComponent found."); }
         const sprite = spriteComponent.sprite;
 
-        // Задержка перед началом анимации
         this.scene.time.delayedCall(4500, () => {
-            this.entityManager.removeEntity(enemy); // Удаляем врага из системы
+            this.entityManager.removeEntity(enemy);
             this.battleInterface.update(this.player, this.enemies);
+            this.actionIconsManager.getActionIcons().getAttackManager().updateIconsState();
 
-
-
-            this.actionIconsManager.actionIcons.attackManager.updateIconsState();
-
-
-            // Анимация затухания
             this.scene.tweens.add({
                 targets: sprite,
-                alpha: 0, // Прозрачность до 0
-                duration: 1000, // Длительность анимации в миллисекундах
+                alpha: 0,
+                duration: 1000,
                 onComplete: () => {
-                    this.hideEnemy(enemy); // Скрываем врага;
+                    this.hideEnemy(enemy);
                 },
             });
         });
     }
 
+    /**
+     * Fades out the player's sprite when they are defeated.
+     *
+     * - Retrieves the player's `SpriteComponent` and initiates a fade-out animation.
+     * - Destroys the sprite after the animation completes.
+     *
+     * @throws {Error} If the player's `SpriteComponent` is missing.
+     */
     private fadeOutPlayer(): void {
         const spriteComponent = this.player.components.get(ComponentID.SPRITE) as SpriteComponent | undefined;
-        if(!spriteComponent) {
-            throw new Error("No SpriteComponent found for the player.");
-        }
+        if(!spriteComponent) { throw new Error("No SpriteComponent found for the player."); }
 
         const sprite = spriteComponent.sprite;
 
         this.scene.time.delayedCall(4500, () => {
             this.scene.tweens.add({
                 targets: sprite,
-                alpha: 0, // Прозрачность до 0
-                duration: 500, // Длительность анимации в миллисекундах
+                alpha: 0,
+                duration: 1000,
                 onComplete: () => {
-                    sprite.destroy(); // Удаляем спрайт после завершения
-                    //this.handleGameOver(); // Вызываем метод обработки конца игры
+                    sprite.destroy();
                 },
             });
         });
     }
 
-
+    /**
+     * Checks if a specific enemy is alive based on its health and status.
+     *
+     * - Verifies the enemy's `HealthComponent` and `StatusComponent`.
+     * - Returns `false` if the enemy is hidden or has 0 health.
+     *
+     * @param {string} enemyID - The ID of the enemy to check.
+     * @returns {boolean} `true` if the enemy is alive, `false` otherwise.
+     * @throws {Error} If the enemy cannot be found.
+     */
     public isEnemyAlive(enemyID: string): boolean {
         const enemy = this.enemies.find((e) => {
             const idComponent = e.components.get(ComponentID.ID) as IDComponent;
@@ -633,14 +687,20 @@ export class CombatSystem {
         const healthComponent = enemy.components.get(ComponentID.HEALTH) as HealthComponent | undefined;
         const statusComponent = enemy.components.get(ComponentID.STATUS) as StatusComponent | undefined;
 
-        if(statusComponent?.isHidden) {
-            console.log(`Enemy with ID ${enemyID} is hidden.`);
-            return false;
-        }
+        if(statusComponent?.isHidden) { return false; }
 
         return !!healthComponent && healthComponent.currentHealth > 0;
     }
 
+    /**
+     * Hides an enemy entity by reducing its health to 0 and disabling its sprite.
+     *
+     * - Retrieves and modifies the enemy's `HealthComponent`, `StatusComponent`, and `SpriteComponent`.
+     * - Sets the sprite's alpha to 0 and disables interaction.
+     *
+     * @param {Entity} enemy - The enemy to hide.
+     * @throws {Error} If the enemy lacks required components (Health, Sprite, or Status).
+     */
     private hideEnemy(enemy: Entity): void {
         const spriteComponent = enemy.components.get(ComponentID.SPRITE) as SpriteComponent | undefined;
         if(!spriteComponent) {
@@ -648,34 +708,45 @@ export class CombatSystem {
         }
 
         const healthComponent = enemy.components.get(ComponentID.HEALTH) as HealthComponent | undefined;
-        if(healthComponent) {
-            healthComponent.currentHealth = 0; // Устанавливаем здоровье в 0
-        }
+        if(healthComponent) { healthComponent.currentHealth = 0; }
 
         const statusComponent = enemy.components.get(ComponentID.STATUS) as StatusComponent | undefined;
-        if(statusComponent) {
-            statusComponent.isHidden = true; // Отмечаем врага как скрытого
-        }
+        if(statusComponent) { statusComponent.isHidden = true; }
 
         const sprite = spriteComponent.sprite;
-
-        // Прозрачность и отключение взаимодействия
         sprite.setAlpha(0);
         sprite.disableInteractive();
     }
 
+    /**
+     * Updates the battle interface with the current state of the player and enemies.
+     */
     public updateBattleInterface(): void {
         this.battleInterface.update(this.player, this.enemies);
     }
 
-
+    /**
+     * Sets the defense multiplier used to reduce incoming damage.
+     *
+     * @param {number} value - The defense multiplier.
+     */
     public setDefenseMultiplier(value: number): void {
         this.defenseMultiplier = value;
-        console.log("Defense multiplier set to: " + this.defenseMultiplier);
     }
 
+    /**
+     * Resets the defense multiplier to its default value of `1`.
+     */
     private resetDefenseMultiplier(): void {
         this.defenseMultiplier = 1;
-        console.log("Defense multiplier reset to: " + this.defenseMultiplier);
+    }
+
+    /**
+     * Retrieves the instance of the `HealthSystem` used for managing health-related operations.
+     *
+     * @returns {HealthSystem} The health system instance.
+     */
+    public getHealthSystem(): HealthSystem {
+        return this.healthSystem;
     }
 }

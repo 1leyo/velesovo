@@ -240,17 +240,13 @@ export class PreloadScene extends Phaser.Scene {
         this.load.image("inventoryBattleBackground", "inventoryBattleBackground.png");
         this.load.image("inventoryBattleFrame", "inventoryBattleFrame.png");
         this.load.image("InterfaceBattle", "InterfaceBattle_FullHD.png");
-
         this.load.image("rectangleWhite", "rectangleWhite.png");
-
         this.load.image("attackIcon1_dark", "attackIcon1_dark.png");
         this.load.image("attackIcon2_dark", "attackIcon2_dark.png");
         this.load.image("attackIcon3_dark", "attackIcon3_dark.png");
-
         this.load.image("attackIcon1_light", "attackIcon1_light.png");
         this.load.image("attackIcon2_light", "attackIcon2_light.png");
         this.load.image("attackIcon3_light", "attackIcon3_light.png");
-
         this.load.image("attackIcon1_boss", "attackIcon1_dark.png");
     }
 

@@ -6,15 +6,27 @@ import { SoundEvents } from "../../Constants/SoundEvents.ts";
 export class BattleAnimationManager {
 
     constructor() {
-
     }
 
-
     /**
-     * Creates an animation if it doesn't exist.
+     * Creates an animation for the sprite if it doesn't already exist.
+     *
+     * @param {Phaser.GameObjects.Sprite} sprite - The sprite for which the animation is created.
+     * @param {string} animationKey - The key for the animation.
+     * @param {number} start - The starting frame of the animation.
+     * @param {number} end - The ending frame of the animation.
+     * @param {number} repeat - The number of times the animation should repeat (-1 for infinite).
+     * @param {number} frameRate - The frame rate of the animation.
      */
-    private createAnimation(sprite: Phaser.GameObjects.Sprite, animationKey: string, start: number, end: number, repeat: number, frameRate: number): void {
-        if(!sprite.anims.exists(animationKey)) {
+    private createAnimation(
+        sprite: Phaser.GameObjects.Sprite,
+        animationKey: string,
+        start: number,
+        end: number,
+        repeat: number,
+        frameRate: number
+    ): void {
+        if(!sprite.scene.anims.exists(animationKey)) {
             sprite.scene.anims.create({
                 key: animationKey,
                 frames: sprite.scene.anims.generateFrameNumbers(animationKey, { start, end }),
@@ -25,7 +37,15 @@ export class BattleAnimationManager {
     }
 
     /**
-     * Moves an entity to an attack point with animation.
+     * Moves an entity to an attack point with an attack animation.
+     *
+     * @param {Phaser.GameObjects.Sprite} sprite - The sprite to move.
+     * @param {{ x: number; y: number }} attackPoint - The target point to move to.
+     * @param {{ x: number; y: number }} currentPosition - The starting position of the sprite.
+     * @param {{ key: string; start: number; end: number }} animationData - Data for the attack animation.
+     * @param {number} duration - The duration of the movement in milliseconds.
+     * @param {string} idleKey - The texture key to set when the animation is complete.
+     * @param {number} [frameRate=10] - The frame rate of the attack animation.
      */
     public moveToAttackPoint(
         sprite: Phaser.GameObjects.Sprite,
@@ -37,7 +57,6 @@ export class BattleAnimationManager {
         frameRate: number = 10
     ): void {
         sprite.setPosition(currentPosition.x, currentPosition.y);
-
         const { key: animationKey, start, end } = animationData;
         this.createAnimation(sprite, animationKey, start, end, -1, frameRate);
 
@@ -47,9 +66,7 @@ export class BattleAnimationManager {
             y: attackPoint.y,
             duration: duration,
             ease: "Linear",
-            onStart: () => {
-                sprite.play(animationKey);
-                sprite.scene.events.emit(SoundEvents.COMBAT, animationKey);
+            onStart: () => { sprite.play(animationKey);sprite.scene.events.emit(SoundEvents.COMBAT, animationKey);
             },
             onComplete: () => {
                 sprite.anims.stop();
@@ -59,7 +76,15 @@ export class BattleAnimationManager {
     }
 
     /**
-     * Returns an entity to its starting point.
+     * Returns an entity to its starting point with an animation.
+     *
+     * @param {Phaser.GameObjects.Sprite} sprite - The sprite to move back to the starting point.
+     * @param {{ x: number; y: number }} startPoint - The target point to move back to.
+     * @param {{ x: number; y: number }} attackPoint - The starting point of the return animation.
+     * @param {{ key: string; start: number; end: number }} animationData - Data for the return animation.
+     * @param {number} duration - The duration of the movement in milliseconds.
+     * @param {string} idleKey - The texture key to set when the animation is complete.
+     * @param {number} [frameRate=10] - The frame rate of the return animation.
      */
     public returnToStartPoint(
         sprite: Phaser.GameObjects.Sprite,
@@ -83,9 +108,7 @@ export class BattleAnimationManager {
             y: startPoint.y,
             duration: duration,
             ease: "Linear",
-            onStart: () => {
-                sprite.play(animationKey);
-            },
+            onStart: () => { sprite.play(animationKey); },
             onComplete: () => {
                 sprite.anims.stop();
                 sprite.setTexture(idleKey);
@@ -95,7 +118,11 @@ export class BattleAnimationManager {
     }
 
     /**
-     * Plays a static attack animation.
+     * Plays a static attack animation without moving the sprite.
+     *
+     * @param {Phaser.GameObjects.Sprite} sprite - The sprite to animate.
+     * @param {{ key: string; start: number; end: number }} animationData - Data for the animation.
+     * @param {number} [frameRate=10] - The frame rate of the animation.
      */
     public playStaticAnimation(
         sprite: Phaser.GameObjects.Sprite,
