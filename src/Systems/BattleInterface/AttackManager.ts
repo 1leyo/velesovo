@@ -209,6 +209,8 @@ export class AttackManager {
                 warningText.destroy();
             });
 
+            this.scene.events.emit(SoundEvents.SELECTION_DISABLED);
+
             return;
         }
 
