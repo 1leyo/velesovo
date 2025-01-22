@@ -222,7 +222,7 @@ export class MenuSystem {
     }
 
     private sceneTransition(nextScene: string): void {
-        this.sceneTransitionSystem = new SceneTransitionSystem(this.scene, nextScene);
+        this.sceneTransitionSystem = new SceneTransitionSystem(this.scene, nextScene, undefined);
         this.sceneTransitionSystem.create();
     }
 }

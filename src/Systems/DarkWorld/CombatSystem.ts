@@ -12,9 +12,11 @@ import { Combat } from "../../Constants/Combat.ts";
 import { InputComponent } from "../../Components/InputComponent.ts";
 import Text = Phaser.GameObjects.Text;
 import { BattleAnimationSystem } from "../BattleAnimationSystem.ts";
-import {BattleInterface} from "../BattleInterface.ts";
-import {ActionIconsManager} from "../ActionIconsManager.ts";
-import {StatusComponent} from "../../Components/StatusComponent.ts";
+import { BattleInterface } from "../BattleInterface.ts";
+import { ActionIconsManager } from "../ActionIconsManager.ts";
+import { StatusComponent } from "../../Components/StatusComponent.ts";
+import { SoundEvents } from "../../Constants/SoundEvents.ts";
+import { SceneTransitionSystem } from "../SceneTransitionSystem.ts";
 
 
 export class CombatSystem {
@@ -44,6 +46,8 @@ export class CombatSystem {
 // Временно храним выбранного врага и базовый урон
     private selectedEnemyID: string = "";
     private playerBaseDamage: number = 0; // <-- сюда будем сохранять урон с учётом зелья
+
+    private sceneTransitionSystem: SceneTransitionSystem;
 
     constructor(entityManager: EntityManager, scene: Phaser.Scene, player: Entity, enemies: Entity[], enemyIDs: string | string[]) {
         this.entityManager = entityManager;
@@ -269,6 +273,7 @@ export class CombatSystem {
         if (Phaser.Input.Keyboard.JustDown(eKey)) {
             console.log("Нажата клавиша E!");
             this.reactionKeyHit = true;
+            this.scene.events.emit(SoundEvents.CHANGE_SELECTION);
         }
     }
 
@@ -541,8 +546,9 @@ export class CombatSystem {
         this.resetPlayerHealth();
         this.offsetPlayerPosition();
 
-        this.scene.scene.stop();
-        this.scene.scene.start("LightWorldScene");
+        this.scene.events.emit(SoundEvents.BG_STOP);
+        this.sceneTransitionSystem = new SceneTransitionSystem(this.scene, "LightWorldScene", undefined);
+        this.sceneTransitionSystem.create();
     }
 
     private offsetPlayerPosition(): void {

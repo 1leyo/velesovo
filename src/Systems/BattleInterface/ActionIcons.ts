@@ -9,6 +9,7 @@ import {PotionEffects} from "../../Constants/PotionEffects.ts";
 import {CombatSystem} from "../DarkWorld/CombatSystem.ts";
 import {ComponentID} from "../../Constants/ComponentID.ts";
 import {HealthComponent} from "../../Components/HealthComponent.ts";
+import { SoundEvents } from "../../Constants/SoundEvents.ts";
 
 export class ActionIcons {
     private scene: Phaser.Scene;
@@ -25,10 +26,7 @@ export class ActionIcons {
     private currentEnemyIDs: string[] = [];
     private potionUsed: boolean = false;
     private entityManager: EntityManager;
-    combatSystem: CombatSystem
-
-
-
+    combatSystem: CombatSystem;
 
 
     constructor(scene: Phaser.Scene, inventoryComponent: InventoryComponent, entityManager: EntityManager, combatSystem: CombatSystem) {
@@ -206,11 +204,14 @@ export class ActionIcons {
         switch (selectedIcon.texture.key) {
             case "iconPotion":
                 console.log("Potion icon selected. Opening inventory.");
+                this.scene.events.emit(SoundEvents.INVENTORY);
+
                 if(!this.inventoryHelper) {
                     this.initializeInventory(this.inventoryComponent);
                 }
                 if(this.potionUsed) {
                     console.log("Potion already used this round.");
+                    this.scene.events.emit(SoundEvents.SELECTION_DISABLED);
                     return; // Блокируем открытие инвентаря
                 }
                 this.deactivateIcons();
@@ -269,6 +270,7 @@ export class ActionIcons {
 
             case "iconMagic":{
                 console.log("Magic icon selected.");
+                this.scene.events.emit(SoundEvents.SELECTION_DISABLED);
 
                 // Добавление текста на немецком
                 const magicText = this.scene.add.text(
@@ -292,6 +294,8 @@ export class ActionIcons {
 
             case "iconAttack":
                 console.log("Attack icon selected. (TODO)");
+                this.scene.events.emit(SoundEvents.CHANGE_SELECTION);
+
                 this.deactivateIcons();
 
                 if(!this.currentEnemyType || this.currentEnemyIDs.length === 0) {
@@ -334,6 +338,8 @@ export class ActionIcons {
         const selectedIcon = this.actionIconsArray[this.selectedIconIndex];
         const selectedText = this.actionIconTextsArray[this.selectedIconIndex];
         this.animateSelection(selectedIcon, selectedText);
+
+        this.scene.events.emit(SoundEvents.CHANGE_SELECTION);
     }
 
     /**

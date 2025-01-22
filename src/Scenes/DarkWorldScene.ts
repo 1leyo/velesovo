@@ -8,7 +8,11 @@ import { PlayerRenderSystem } from "../Systems/DarkWorld/PlayerRenderSystem.ts";
 import { EnemyInformationRenderSystem } from "../Systems/DarkWorld/EnemyInformationRenderSystem.ts";
 import { CombatSystem } from "../Systems/DarkWorld/CombatSystem.ts";
 import { ActiveComponent } from "../Components/ActiveComponent.ts";
-import {TestInventoryHelper} from "../Systems/BattleInterface/TestInventoryHelper.ts";
+import { TestInventoryHelper } from "../Systems/BattleInterface/TestInventoryHelper.ts";
+import { BgSoundFactory } from "../Factories/BgSoundFactory.ts";
+import { BgSoundSystem } from "../Systems/BgSoundSystem.ts";
+import { FxSoundSystem } from "../Systems/FxSoundSystem.ts";
+import { SoundEvents } from "../Constants/SoundEvents.ts";
 
 export class DarkWorldScene extends Phaser.Scene {
     private entityManager: EntityManager;
@@ -17,6 +21,10 @@ export class DarkWorldScene extends Phaser.Scene {
     private TestInventoryHelper: TestInventoryHelper;
 
     private combatSystem: CombatSystem;
+
+    private bgSoundFactory: BgSoundFactory;
+    private bgSoundSystem: BgSoundSystem;
+    private fxSoundManager: FxSoundSystem;
 
     constructor() { super({ key: "DarkWorldScene" }); }
 
@@ -69,6 +77,9 @@ export class DarkWorldScene extends Phaser.Scene {
         } else {
             console.warn("No keyboard found");
         }
+
+        this.makeSound();
+        this.events.emit(SoundEvents.BG_PLAY);
     }
 
     public update(): void {
@@ -128,4 +139,14 @@ export class DarkWorldScene extends Phaser.Scene {
         });
     }
 
+    private makeSound(): void {
+        this.bgSoundFactory = new BgSoundFactory(this.entityManager, "snd_DarkWorld");
+        this.bgSoundFactory.create();
+
+        this.bgSoundSystem = new BgSoundSystem(this.entityManager, this);
+        this.bgSoundSystem.create();
+
+        this.fxSoundManager = new FxSoundSystem(this);
+        this.fxSoundManager.create();
+    }
 }

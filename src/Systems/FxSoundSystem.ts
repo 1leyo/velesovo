@@ -58,10 +58,75 @@ export class FxSoundSystem {
             });
         });
 
+        this.scene.events.on(SoundEvents.QUEST_DONE, () => {
+            this.scene.sound.play("snd_QuestDone", {
+                volume: 1
+            });
+        });
+
         this.scene.events.on(SoundEvents.TRANSITION, () => {
             this.scene.sound.play("snd_Transition", {
                 volume: 1
             });
         });
+
+        this.scene.events.on(SoundEvents.SELECTION_DISABLED, () => {
+            this.scene.sound.play("snd_SelectionDisabled", {
+                volume: 1
+            });
+        });
+
+        this.scene.events.on(SoundEvents.POTION, () => {
+            this.scene.sound.play("snd_Potion", {
+                volume: 1
+            });
+        });
+
+        this.scene.events.on(SoundEvents.COMBAT, (animationKey: string) => {
+            switch (animationKey) {
+                case "mila_attack":
+                    setTimeout(() => {
+                        this.scene.sound.play("snd_MilaAttack", {
+                            volume: 1
+                        });
+                        this.scene.sound.play("snd_UmrunDamage", {
+                            volume: 1
+                        });
+                    }, 500);
+                    break;
+                case "mila_protection":
+                    this.scene.sound.play("snd_MilaProtection", {
+                        volume: 1
+                    });
+                    break;
+                case "umrun_attack":
+                    this.scene.sound.play("snd_UmrunAttack", {
+                        volume: 1
+                    });
+                    this.scene.sound.play("snd_UmrunDamage", {
+                        volume: 0.5
+                    });
+                    break;
+                case "leshy_attack":
+                    this.scene.sound.play("snd_LeshyAttack", {
+                        volume: 1
+                    });
+                    break;
+                case "mila_root_attack":
+                    this.scene.sound.play("snd_roots", {
+                        volume: 1
+                    });
+                    break;
+                case "mila_walkcycle_battle":
+                    this.scene.events.emit(SoundEvents.STEPS);
+                    setTimeout(() => {
+                        this.scene.events.emit(SoundEvents.STEPS_STOP);
+                    }, 2000);
+                    break;
+                default:
+                    console.log("No sound found for key:", animationKey);
+            }
+        });
+
     }
 }
