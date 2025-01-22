@@ -9,6 +9,7 @@ import {PotionEffects} from "../../Constants/PotionEffects.ts";
 import {CombatSystem} from "../DarkWorld/CombatSystem.ts";
 import {ComponentID} from "../../Constants/ComponentID.ts";
 import {HealthComponent} from "../../Components/HealthComponent.ts";
+import { GUIEvents } from "../../Constants/GUIEvents.ts";
 
 export class ActionIcons {
     private scene: Phaser.Scene;
@@ -24,6 +25,7 @@ export class ActionIcons {
     private currentEnemyType: "boss" | "minion" | null = null;
     private currentEnemyIDs: string[] = [];
     private potionUsed: boolean = false;
+    private numberOfRounds: number = 0;
     private entityManager: EntityManager;
     combatSystem: CombatSystem
 
@@ -214,6 +216,9 @@ export class ActionIcons {
                     return; // Блокируем открытие инвентаря
                 }
                 this.deactivateIcons();
+
+                this.registerCrystalInstructionEvents();
+
                 this.inventoryManager.openPotionInventory(
                     this.actionIconsContainer,
                     this.inventoryHelper!,
@@ -293,6 +298,12 @@ export class ActionIcons {
             case "iconAttack":
                 console.log("Attack icon selected. (TODO)");
                 this.deactivateIcons();
+
+                this.scene.events.emit(GUIEvents.HIDE_ATTACK_INSTRUCTION);
+                this.numberOfRounds++;
+                if(this.numberOfRounds === 2) {
+                    this.scene.events.emit(GUIEvents.HIDE_BLOCK_INSTRUCTION);
+                }
 
                 if(!this.currentEnemyType || this.currentEnemyIDs.length === 0) {
                     console.error("currentEnemyType or currentEnemyIDs are not set.");
@@ -382,5 +393,11 @@ export class ActionIcons {
         });
     }
 
-
+    private registerCrystalInstructionEvents(): void {
+        this.scene.events.emit(GUIEvents.SHOW_POTIONS_INSTRUCTION);
+        this.scene.input.keyboard?.on("keydown-E", () => {
+            this.scene.events.emit(GUIEvents.HIDE_POTIONS_INSTRUCTION);
+            this.scene.events.emit(GUIEvents.SHOW_ATTACK_INSTRUCTION);
+        });
+    }
 }

@@ -15,6 +15,7 @@ import { BattleAnimationSystem } from "../BattleAnimationSystem.ts";
 import {BattleInterface} from "../BattleInterface.ts";
 import {ActionIconsManager} from "../ActionIconsManager.ts";
 import {StatusComponent} from "../../Components/StatusComponent.ts";
+import { GUIEvents } from "../../Constants/GUIEvents.ts";
 
 
 export class CombatSystem {
@@ -70,6 +71,8 @@ export class CombatSystem {
     public create(): void {
         console.log("Initializing combat system...");
 
+        this.registerCrystalInstructionEvents();
+
         const enemyIDs = this.getEnemyIDs();
         this.actionIconsManager.initializeParticipantsIcons(enemyIDs);
 
@@ -120,6 +123,7 @@ export class CombatSystem {
                 return;
             }
             this.makeEnemiesAttack();
+            this.scene.events.emit(GUIEvents.HIDE_PERFECTATTACK_INSTRUCTION);
             console.log("enemy starts to attack");
         });
 
@@ -137,6 +141,10 @@ export class CombatSystem {
             if(!this.gameOver && this.combatRunning) {
                 console.log("Game is not over. Emitting ROUND_START.");
                 this.scene.events.emit(CombatEvents.ROUND_START);
+                this.scene.events.emit(GUIEvents.SHOW_BLOCK_INSTRUCTION);
+                this.scene.time.delayedCall(10000, () => {
+                this.scene.events.emit(GUIEvents.HIDE_BLOCK_INSTRUCTION);
+               });
             }
             if(this.gameOver) {
                 console.log("Game is over. Calling handleGameOver.");
@@ -170,6 +178,17 @@ export class CombatSystem {
         }
     }
 
+    private registerCrystalInstructionEvents(): void {
+        this.scene.events.emit(GUIEvents.SHOW_UMRUN_INSTRUCTION);
+        this.scene.input.keyboard?.on("keydown-E", () => {
+            this.scene.events.emit(GUIEvents.HIDE_UMRUN_INSTRUCTION);
+            this.scene.events.emit(GUIEvents.SHOW_COMBATROUND_INSTRUCTION);
+            this.scene.input.keyboard?.on("keydown-E", () => {
+                this.scene.events.emit(GUIEvents.HIDE_COMBATROUND_INSTRUCTION);
+            });
+        });
+    }
+
 
 
 // ============ ЛОГИКА «РЕАКЦИОННОЙ» КЛАВИШИ ============
@@ -187,7 +206,13 @@ export class CombatSystem {
         this.scene.time.delayedCall(1000, () => {
             if (this.reactionKeyHit) {
                 multiplierValue = Combat.DAMAGE_MULTIPLIER; // 1.5
+                this.scene.events.emit(GUIEvents.SHOW_PERFECTATTACK_INSTRUCTION);
                 console.log("Множитель урона применён (reaction)!");
+            } else {
+                this.scene.events.emit(GUIEvents.SHOW_DELAYEDATTACK_INSTRUCTION);
+                this.scene.time.delayedCall(5000, () => {
+                    this.scene.events.emit(GUIEvents.HIDE_DELAYEDATTACK_INSTRUCTION);
+                });
             }
             // Говорим системе, что реакция завершена
             this.scene.events.emit(CombatEvents.REACTION_KEY_DONE, multiplierValue);
