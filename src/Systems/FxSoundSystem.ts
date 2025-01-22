@@ -58,6 +58,12 @@ export class FxSoundSystem {
             });
         });
 
+        this.scene.events.on(SoundEvents.QUEST_DONE, () => {
+            this.scene.sound.play("snd_QuestDone", {
+                volume: 1
+            });
+        });
+
         this.scene.events.on(SoundEvents.TRANSITION, () => {
             this.scene.sound.play("snd_Transition", {
                 volume: 1
