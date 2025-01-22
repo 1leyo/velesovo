@@ -4,6 +4,7 @@ import { Entity } from "../Entity/Entity.ts";
 import { ComponentID } from "../Constants/ComponentID.ts";
 import { PositionComponent } from "../Components/PositionComponent.ts";
 import { GUITextComponent } from "../Components/GUITextComponent.ts";
+import { GUIContainerComponent } from "../Components/GUIContainerComponent.ts";
 import { VisibilityComponent } from "../Components/VisibilityComponent.ts";
 import { GUIEvents } from "../Constants/GUIEvents.ts";
 import { BgImageComponent } from "../Components/BgImageComponent.ts";
@@ -14,9 +15,10 @@ import crystalInstructions from "../JSON/crystal_instructions.json";
 import Text = Phaser.GameObjects.Text;
 import TextStyle = Phaser.Types.GameObjects.Text.TextStyle;
 import Image = Phaser.GameObjects.Image;
+import Container = Phaser.GameObjects.Container;
 
 /**
- * Handles the graphical user interface (GUI) for dialogue interactions in the game.
+ * Handles the graphical user interface (GUI) for dialogue interactions in the game (e.g. npcs or crystal).
  *
  * The `DialogueGUISystem` manages the visual components related to dialogues,
  * such as displaying and positioning text, handling background images,
@@ -25,11 +27,10 @@ import Image = Phaser.GameObjects.Image;
 export class DialogueGUISystem {
     private entityManager: EntityManager;
     private scene: Phaser.Scene;
-    private playerEntity: Entity;
-    private textEntity: Entity;
     private crystalEntity: Entity;
+
+    private dialogueBox: Entity;
     private backgroundImage: Image;
-    private closeUpImage: Image | undefined;
 
     /**
      * Creates a new instance of the `DialogueGUISystem`.
@@ -45,89 +46,91 @@ export class DialogueGUISystem {
     /**
      * Initializes the GUI elements required for the dialogue system.
      *
-     * This method sets up the player entity, the text display entity,
-     * and the background image entity. It also subscribes to relevant
-     * events to manage GUI interactions during the dialogue sequences.
+     * This method sets up the crystal entity and dialogue box. It also subscribes 
+     * to relevant events to manage GUI interactions during the dialogue sequences.
      */
     public create(): void {
-        this.initializePlayerEntity();
-        this.initializeTextEntity();
-        this.initializeBackgroundImage();
         this.initializeCrystalEntity();
+        this.initializeDialogueBox();
         this.initializeEventSubscriptions();
         this.initializeCrystalEvents();
     }
 
     /**
-     * Initializes the player entity by fetching it from the entity manager.
-     *
-     * The player entity is expected to have the `INPUT`, `INVENTORY`, `VELOCITY`, and `SPRITE` components.
-     *
-     * @throws {Error} If the player entity cannot be found.
+     * Creates and initializes the dialogue box entity which describes the currently hovered over inventory item.
+     * It consists of a GUIContainer, Position, GUIShape, GUIText and Visibility component.
+     * 
+     * @throws {Error} If the IDComponent of an item description could not be created.
      */
-    private initializePlayerEntity(): void {
-        this.playerEntity = this.entityManager.getEntitiesWithComponents([
-            ComponentID.INPUT,
-            ComponentID.INVENTORY,
-            ComponentID.VELOCITY,
-            ComponentID.SPRITE
-        ])[0];
+    private initializeDialogueBox(): void {
+        const dialogueBoxID = this.entityManager.addEntity();
 
-        if(!this.playerEntity) { throw new Error("PlayerEntity cannot be found."); }
-    }
+        const dialogueBox = this.makeDialogueBox();
 
-    /**
-     * Initializes the text entity, including its text component, position, visibility, and background image.
-     */
-    private initializeTextEntity(): void {
-        const textEntityID = this.entityManager.addEntity();
-
-        const text = this.makeText();
-        const guiTextComponent = new GUITextComponent(text);
-
-        const positionComponent = new PositionComponent(text.x, text.y);
-
-        const bgImageComponent = new BgImageComponent("dialogue_background_light");
-
+        const containerComponent = new GUIContainerComponent(dialogueBox);
+        const positionComponent = new PositionComponent(dialogueBox.x, dialogueBox.y);
+        const dialogueBackground = dialogueBox.getByName("dialogueBackground") as Image;
+        const bgImageComponent = new BgImageComponent(dialogueBackground.texture.key);
+        const guiImageComponent2 = new GUIImageComponent(dialogueBox.getByName("closeUpImage") as Image);
+        const textComponent = new GUITextComponent(dialogueBox.getByName("dialogueContent") as Text);
         const visibilityComponent = new VisibilityComponent(false);
-        text.visible = visibilityComponent.isVisible;
 
-        this.entityManager.addComponent(textEntityID, ComponentID.GUI_TEXT, guiTextComponent);
-        this.entityManager.addComponent(textEntityID, ComponentID.POSITION, positionComponent);
-        this.entityManager.addComponent(textEntityID, ComponentID.VISIBILITY, visibilityComponent);
-        this.entityManager.addComponent(textEntityID, ComponentID.BGIMAGE, bgImageComponent);
+        this.entityManager.addComponent(dialogueBoxID, ComponentID.GUI_CONTAINER, containerComponent);
+        this.entityManager.addComponent(dialogueBoxID, ComponentID.POSITION, positionComponent);
+        this.entityManager.addComponent(dialogueBoxID, ComponentID.BGIMAGE, bgImageComponent);
+        this.entityManager.addComponent(dialogueBoxID, ComponentID.GUI_IMAGE, guiImageComponent2);
+        this.entityManager.addComponent(dialogueBoxID, ComponentID.GUI_TEXT, textComponent);
+        this.entityManager.addComponent(dialogueBoxID, ComponentID.VISIBILITY, visibilityComponent);
 
-        const tempEntity = this.entityManager.getEntity(textEntityID);
-        if(!tempEntity) { throw new Error("Error when creating GUITextEntity."); }
+        const tempEntity = this.entityManager.getEntity(dialogueBoxID);
+        if(!tempEntity) { throw new Error("Error when creating dialogueBox entity."); }
 
-        this.textEntity = tempEntity;
+        dialogueBox.setVisible(visibilityComponent.isVisible);
+        this.dialogueBox = tempEntity;
     }
 
     /**
-     * Initializes the background image for the dialogue GUI.
+     * Creates a phaser container object to group several phaser objects that visually represent the dialogue box.
+     * Represents the state of the item description at the start of the game. It is updated corresponding to the
+     * current interaction (e.g. starting conversation with an npc or automatically started dialogues with crystal). 
+     * The phaser objects in the container are positioned relatively to the position of the container object.
      *
-     * Sets the background image position based on the position of the text entity.
-     * Also ensures the background image is visible according to the visibility component.
+     * @returns {Phaser.GameObjects.Container} The Phaser container object created.
      */
-    private initializeBackgroundImage(): void {
-        // const positionComponent = this.getPositionComponentFromTextEntity();
+    private makeDialogueBox(): Container {
+        const container = this.scene.add.container(960, 780);
 
-        const bgImageComponent = this.textEntity.components.get(ComponentID.BGIMAGE) as BgImageComponent | undefined;
-        if(!bgImageComponent) { throw new Error("BgImageComponent not found"); }
+        const dialogueBackground = this.scene.add.image(0, 0, "dialogue_background_light");
+        dialogueBackground.setOrigin(0.5);
+        dialogueBackground.setScale(0.72);
+        dialogueBackground.setName("dialogueBackground");
+        this.backgroundImage = dialogueBackground;
 
-        const visibilityComponent = this.getVisibilityComponentFromTextEntity();
+        const closeUpImage = this.scene.add.image(GUIConstants.CLOSEUP_IMAGE_OFFSET_X, GUIConstants.CLOSEUP_IMAGE_OFFSET_Y, "npc_milas_mother_closeup");
+        closeUpImage.setOrigin(0.5);
+        closeUpImage.setScale(0.08);
+        closeUpImage.setName("closeUpImage");
 
-/*         const x = positionComponent.x;
-        const y = positionComponent.y; */
-        const x = 960;
-        const y = 540;
-        const key = bgImageComponent.imageKey;
+        const content = "Empty starter text";
+        const style: TextStyle = {
+            color: "#000000",
+            wordWrap: {
+                width: 1100,
+                useAdvancedWrap: true
+            },
+            fontFamily: "Gurmukhi",
+            fontSize: "16px"
+        };
+        const dialogueContent = this.scene.add.text(
+            GUIConstants.DIALOGUE_INTERNAL_TEXT_OFFSET_X, GUIConstants.DIALOGUE_INTERNAL_TEXT_OFFSET_Y, content, style);
+        dialogueContent.setOrigin(0.5);
+        dialogueContent.setName("dialogueContent");
 
-        this.backgroundImage = this.scene.add.image(x, y, key);
-        this.backgroundImage.setVisible(visibilityComponent.isVisible);
-        this.backgroundImage.setDepth(GUIConstants.GUI_DEPTH - 4);
+        container.add([dialogueBackground, closeUpImage, dialogueContent]);
+        container.setDepth(GUIConstants.GUI_DEPTH -3);;
+        container.setScrollFactor(0);
 
-        this.backgroundImage.setScrollFactor(0);
+        return container;
     }
 
     /**
@@ -138,19 +141,22 @@ export class DialogueGUISystem {
     */
     private initializeCrystalEntity(): void {
         const crystalID = this.entityManager.addEntity();
-    
-        const crystalCloseUp = this.makeCloseUpImageCrystal();
-        const image = new GUIImageComponent(crystalCloseUp);
-
-        const { movement, interact, collect, inventory, transition, firstBattle } = crystalInstructions.instructions;
-        const instructions = new InstructionContentComponent(movement, interact, collect, inventory, transition, firstBattle);
+        
+        const image = new GUIImageComponent(this.makeCloseUpImageCrystal());
+        const instructionsData = crystalInstructions.instructions;
+        const instructions = new InstructionContentComponent(
+            instructionsData.movement, instructionsData.interact, instructionsData.collect,
+            instructionsData.inventory, instructionsData.transition, instructionsData.umrun,
+            instructionsData.combatRound, instructionsData.potions, instructionsData.attack,
+            instructionsData.delayedAttack, instructionsData.perfectAttack, instructionsData.block,
+            instructionsData.delayedBlock, instructionsData.perfectBlock
+        );
     
         this.entityManager.addComponent(crystalID, ComponentID.INSTRUCTION_CONTENT, instructions);
         this.entityManager.addComponent(crystalID, ComponentID.GUI_IMAGE, image);
-    
+        
         const tempEntity = this.entityManager.getEntity(crystalID);
-        if(!tempEntity) { throw new Error("Error when creating GUITextEntity."); }
-    
+        if(!tempEntity) { throw new Error("Error when creating crystal entity."); };
         this.crystalEntity = tempEntity;
     }
 
@@ -175,7 +181,7 @@ export class DialogueGUISystem {
     }
 
     /**
-     * Initializes event subscriptions for various GUI events.
+     * Initializes event subscriptions for various GUI events associated with npcs.
      *
      * Listens for the following GUIEvents:
      * - `SHOW_TEXT`: Sets the text visibility to true.
@@ -185,7 +191,7 @@ export class DialogueGUISystem {
      */
     private initializeEventSubscriptions(): void {
         this.scene.events.on(GUIEvents.SHOW_TEXT, () => {
-            this.setTextVisibility(true);
+            this.setDialogueVisibility(true);
         });
 
         this.scene.events.on(GUIEvents.UPDATE_CLOSEUP, (image: Image) => {
@@ -197,66 +203,47 @@ export class DialogueGUISystem {
         });
 
         this.scene.events.on(GUIEvents.HIDE_TEXT, () => {
-            this.setTextVisibility(false);
-            this.closeUpImage = undefined;
+            this.setDialogueVisibility(false);
         });
     }
 
+    /**
+     * Initializes event subscriptions for various GUI events associated with the crystal.
+     */
     private initializeCrystalEvents(): void {
-        this.scene.events.on(GUIEvents.SHOW_INITIAL_INSTRUCTION, () => {
-            const instructions = this.getInstructionContentComponentFromCrystalEntity();
-            const closeUpImage = this.getGUIImageComponentFromCrystalEntity();
-            this.updateTextContent(instructions.movement);
-            this.updateCloseUpImage(closeUpImage.image);
-            this.setTextVisibility(true);
-        });
-
-        this.scene.events.on(GUIEvents.HIDE_INITIAL_INSTRUCTION, () => {
-            this.setTextVisibility(false);
-            this.closeUpImage = undefined;
-        });
-
-        this.scene.events.once(GUIEvents.SHOW_COLLECT_INSTRUCTION, () => {
-            const instructions = this.getInstructionContentComponentFromCrystalEntity();
-            const closeUpImage = this.getGUIImageComponentFromCrystalEntity();
-            this.updateTextContent(instructions.collect);
-            this.updateCloseUpImage(closeUpImage.image);
-            this.setTextVisibility(true);
-        });
-
-        this.scene.events.once(GUIEvents.SHOW_INTERACTION_INSTRUCTION, () => {
-            const instructions = this.getInstructionContentComponentFromCrystalEntity();
-            const closeUpImage = this.getGUIImageComponentFromCrystalEntity();
-            this.updateTextContent(instructions.interaction);
-            this.updateCloseUpImage(closeUpImage.image);
-            this.setTextVisibility(true);
-        });
-
-        this.scene.events.once(GUIEvents.HIDE_INTERACTION_INSTRUCTION, () => {
-            this.setTextVisibility(false);
-            this.closeUpImage = undefined;
-        });
-
-        this.scene.events.once(GUIEvents.SHOW_INVENTORY_INSTRUCTION, () => {
-            const instructions = this.getInstructionContentComponentFromCrystalEntity();
-            const closeUpImage = this.getGUIImageComponentFromCrystalEntity();
-            this.updateTextContent(instructions.inventory);
-            this.updateCloseUpImage(closeUpImage.image);
-            this.setTextVisibility(true);
-        });
-
-        this.scene.events.once(GUIEvents.HIDE_INVENTORY_INSTRUCTION, () => {
-            this.setTextVisibility(false);
-            this.closeUpImage = undefined;
-        });
-
-        this.scene.events.once(GUIEvents.SHOW_FIRSTBATTLE_INSTRUCTION, () => {
-            const instructions = this.getInstructionContentComponentFromCrystalEntity();
-            const closeUpImage = this.getGUIImageComponentFromCrystalEntity();
-            this.updateTextContent(instructions.firstBattle);
-            this.updateCloseUpImage(closeUpImage.image);
-            this.setTextVisibility(true);
-        });
+        const handleInstructionEvent = (
+            instructionKey: keyof InstructionContentComponent,
+            showEvent: string,
+            hideEvent?: string
+        ): void => {
+            this.scene.events.once(showEvent, () => {
+                const instructions = this.getInstructionContentComponentFromCrystalEntity();
+                const closeUpImage = this.getGUIImageComponentFromCrystalEntity();
+                this.updateTextContent(instructions[instructionKey]);
+                this.updateCloseUpImage(closeUpImage.image);
+                this.setDialogueVisibility(true);
+            });
+    
+            if(hideEvent) {
+                this.scene.events.once(hideEvent, () => {
+                    this.setDialogueVisibility(false);
+                });
+            }
+        };
+    
+        handleInstructionEvent("movement", GUIEvents.SHOW_INITIAL_INSTRUCTION, GUIEvents.HIDE_INITIAL_INSTRUCTION);
+        handleInstructionEvent("collect", GUIEvents.SHOW_COLLECT_INSTRUCTION);
+        handleInstructionEvent("interaction", GUIEvents.SHOW_INTERACTION_INSTRUCTION, GUIEvents.HIDE_INTERACTION_INSTRUCTION);
+        handleInstructionEvent("inventory", GUIEvents.SHOW_INVENTORY_INSTRUCTION, GUIEvents.HIDE_INVENTORY_INSTRUCTION);
+        handleInstructionEvent("umrun", GUIEvents.SHOW_UMRUN_INSTRUCTION, GUIEvents.HIDE_UMRUN_INSTRUCTION);
+        handleInstructionEvent("combatRound", GUIEvents.SHOW_COMBATROUND_INSTRUCTION, GUIEvents.HIDE_COMBATROUND_INSTRUCTION);
+        handleInstructionEvent("potions", GUIEvents.SHOW_POTIONS_INSTRUCTION, GUIEvents.HIDE_POTIONS_INSTRUCTION);
+        handleInstructionEvent("attack", GUIEvents.SHOW_ATTACK_INSTRUCTION, GUIEvents.HIDE_ATTACK_INSTRUCTION);
+        handleInstructionEvent("delayedAttack", GUIEvents.SHOW_DELAYEDATTACK_INSTRUCTION, GUIEvents.HIDE_DELAYEDATTACK_INSTRUCTION);
+        handleInstructionEvent("perfectAttack", GUIEvents.SHOW_PERFECTATTACK_INSTRUCTION, GUIEvents.HIDE_PERFECTATTACK_INSTRUCTION);
+        handleInstructionEvent("block", GUIEvents.SHOW_BLOCK_INSTRUCTION, GUIEvents.HIDE_BLOCK_INSTRUCTION);
+        handleInstructionEvent("delayedBlock", GUIEvents.SHOW_DELAYEDBLOCK_INSTRUCTION, GUIEvents.HIDE_DELAYEDBLOCK_INSTRUCTION);
+        handleInstructionEvent("perfectBlock", GUIEvents.SHOW_PERFECTBLOCK_INSTRUCTION, GUIEvents.HIDE_PERFECTBLOCK_INSTRUCTION);
 
         // TODO: Event for instructions before transitioning to dark world and imforming mila about missing parents
     }
@@ -265,66 +252,34 @@ export class DialogueGUISystem {
      * Synchronizes the GUI position to ensure proper positioning.
      */
     public update(): void {
-        this.updateTextPosition();
-
         const sceneKey = this.scene.scene.key;
         if(sceneKey === "LightWorldScene") {
             this.changeBackgroundImageForWorld("dialogue_background_light");
+            this.adjustDisplaySizeForWorld(1);
+            this.changeTextColorForWorld("#000000");
+            this.updateDialoguePosition(GUIConstants.DIALOGUE_POSITION_LW_X, GUIConstants.DIALOGUE_POSITION_LW_Y);
         } else {
             this.changeBackgroundImageForWorld("dialogue_background_dark");
+            this.adjustDisplaySizeForWorld(1.45);
+            this.changeTextColorForWorld("#FFFFFF");
+            this.updateDialoguePosition(GUIConstants.DIALOGUE_POSITION_DW_X, GUIConstants.DIALOGUE_POSITION_DW_Y);
         }
     }
 
-    /**
-     * Updates the position of the text and background elements based on the player's position.
-     * Also updates the position of the close-up image, if it exists.
-     */
-    private updateTextPosition(): void {
-        const playerPositionComponent = this.playerEntity.components.get(
-            ComponentID.POSITION
-        ) as PositionComponent | undefined;
-
-        if(!playerPositionComponent) { throw new Error("PositionComponent cannot be found."); }
-
-        const textPositionComponent = this.getPositionComponentFromTextEntity();
-        const guiTextComponent = this.getGUITextComponentFromTextEntity();
-
-/*         textPositionComponent.x = playerPositionComponent.x;
-        textPositionComponent.y = playerPositionComponent.y + GUIConstants.DIALOGUE_GUI_OFFSET_Y; */
-
-        textPositionComponent.x = 960;
-        textPositionComponent.y = 540;
-
-        guiTextComponent.text.x = textPositionComponent.x + GUIConstants.DIALOGUE_INTERNAL_TEXT_OFFSET_X;
-        guiTextComponent.text.y = textPositionComponent.y + GUIConstants.DIALOGUE_INTERNAL_TEXT_OFFSET_Y;
-
-        this.updateBackgroundPosition();
-
-        if(this.closeUpImage) {
-            this.updateCloseUpPosition();
-        }
-    }
-
+    // TODO: überarbeiten - evtl. anpassen für light world/dark world und in update methode reinpacken
     /**
      * Updates the position of the background image.
      *
      * The background image is positioned based on the text entity's position,
      * with an additional offset for the background.
      */
-    private updateBackgroundPosition(): void {
-        const textPositionComponent = this.getPositionComponentFromTextEntity();
+    private updateDialoguePosition(positionX: number, positionY: number): void {
+        const positionComponent = this.getPositionComponentFromDialogueBoxEntity();
+        const containerComponent = this.getContainerComponentFromDialogueBoxEntity();
 
-        this.backgroundImage.x = textPositionComponent.x;
-        this.backgroundImage.y = textPositionComponent.y;
-
-        this.updateBackgroundSize();
-    }
-
-    /**
-     * Adjusts the scale of the background image.
-     */
-    private updateBackgroundSize(): void {
-        this.backgroundImage.setScale(0.72);
+        positionComponent.x = positionX;
+        positionComponent.y = positionY;
+        containerComponent.container.setPosition(positionX, positionY);
     }
 
     /**
@@ -333,9 +288,9 @@ export class DialogueGUISystem {
      * @param {string} content - The new content to display in the text element.
      */
     private updateTextContent(content: string): void {
-        const guiTextComponent = this.getGUITextComponentFromTextEntity();
+        const textComponent = this.getGUITextComponentFromDialogueBoxEntity();
 
-        guiTextComponent.text.text = content;
+        textComponent.text.text = content;
     }
 
     /**
@@ -343,33 +298,12 @@ export class DialogueGUISystem {
      *
      * @param {boolean} visible - Whether to make the text and associated elements visible or not.
      */
-    private setTextVisibility(visible: boolean): void {
-        const visibilityComponent = this.getVisibilityComponentFromTextEntity();
-        const guiTextComponent = this.getGUITextComponentFromTextEntity();
+    private setDialogueVisibility(visible: boolean): void {
+        const visibilityComponent = this.getVisibilityComponentFromDialogueBoxEntity();
+        const containerComponent = this.getContainerComponentFromDialogueBoxEntity();
 
         visibilityComponent.isVisible = visible;
-        guiTextComponent.text.visible = visibilityComponent.isVisible;
-
-        this.setBackgroundVisibility();
-        this.setCloseUpVisibility();
-    }
-
-    /**
-     * Synchronizes the visibility of the background image to the visibility of the text entity.
-     */
-    private setBackgroundVisibility(): void {
-        const visibilityComponent = this.getVisibilityComponentFromTextEntity();
-        this.backgroundImage.visible = visibilityComponent.isVisible;
-    }
-
-    /**
-     * Synchronizes the visibility of the close-up image to the visibility of the text entity.
-     */
-    private setCloseUpVisibility(): void {
-        const visibilityComponent = this.getVisibilityComponentFromTextEntity();
-        if(this.closeUpImage) {
-            this.closeUpImage.visible = visibilityComponent.isVisible;
-        }
+        containerComponent.container.setVisible(visible);
     }
 
     /**
@@ -378,68 +312,61 @@ export class DialogueGUISystem {
      * @param {Phaser.GameObjects.Image} image - The new close-up image to display.
      */
     private updateCloseUpImage(image: Phaser.GameObjects.Image): void {
-        const visibilityComponent = this.getVisibilityComponentFromTextEntity();
-        this.closeUpImage = image;
-        this.closeUpImage.setScale(0.08);
-        this.closeUpImage.setDepth(GUIConstants.GUI_DEPTH);
+        const imageComponent = this.getGUIImageComponentFromDialogueBoxEntity();
+        imageComponent.image = image;
 
-        this.closeUpImage.visible = visibilityComponent.isVisible;
+        const containerComponent = this.getContainerComponentFromDialogueBoxEntity();
+        const container = containerComponent.container;
+
+        const existingImage = container.getByName("closeUpImage") as Image;
+        existingImage.setTexture(image.texture.key);
     }
 
     /**
-     * Updates the position of the close-up image, ensuring it is positioned relative to the text entity.
+     * Changes the background image of the dialogue box based on the current world.
+     *
+     * @param {string} imageKey - The key of the new background image to display.
      */
-    private updateCloseUpPosition(): void {
-        const textPositionComponent = this.getPositionComponentFromTextEntity();
-
-        if(this.closeUpImage) {
-            this.closeUpImage.x = textPositionComponent.x + GUIConstants.CLOSEUP_IMAGE_OFFSET_X;
-            this.closeUpImage.y = textPositionComponent.y + GUIConstants.CLOSEUP_IMAGE_OFFSET_Y;
-        }
-    }
-
     private changeBackgroundImageForWorld(imageKey: string): void {
-        const bgImageComponent = this.getBgImageComponentFromTextEntity();
-
+        const bgImageComponent = this.getBgImageComponentFromDialogueBoxEntity();
         bgImageComponent.imageKey = imageKey;
         this.backgroundImage.setTexture(imageKey);
     }
 
     /**
-     * Creates a Phaser text object with a default message and style.
+     * Adjusts the display size of the dialogue box for the current scene/world.
      *
-     * @returns {Phaser.GameObjects.Text} The Phaser text object created with default content and style.
+     * Scales the container to a new size, as the light world scene uses a camera zoom 
+     * and other settings and is therefore rendered differently.
+     *
+     * @param {number} newScale - The new scale factor for the dialogue box.
      */
-    private makeText(): Text {
-        const content = "Empty Starter Text";
-/*         const x = Constants.SPAWN_COORDINATES.X;
-        const y = Constants.SPAWN_COORDINATES.Y; */
-        const x = 960;
-        const y = 540;
-        const style: TextStyle = {
-            color: "#000000",
-            wordWrap: {
-                width: 1100,
-                useAdvancedWrap: true
-            },
-            fontFamily: "Gurmukhi",
-            fontSize: "16px"
-        };
-        const text = this.scene.add.text(x, y, content, style);
-        text.setDepth(GUIConstants.GUI_DEPTH -3);
-        text.setScrollFactor(0);
-
-        return text;
+    private adjustDisplaySizeForWorld(newScale: number): void {
+        const containerComponent = this.getContainerComponentFromDialogueBoxEntity();
+        containerComponent.container.setScale(newScale);
     }
 
     /**
-     * Retrieves the `GUITextComponent` from the text entity.
+     * Updates the text color of the dialogue box for the current scene/world.
+    *
+     * This method is used to ensure the text color contrasts well with the background,
+     * based on the world context (e.g., Light World or Dark World).
      *
-     * @returns {GUITextComponent} The `GUITextComponent` associated with the text entity.
+     * @param {string} newColor - The new color to apply to the text, in hex format (e.g., "#FFFFFF").
+     */
+    private changeTextColorForWorld(newColor: string): void {
+        const textComponent = this.getGUITextComponentFromDialogueBoxEntity();
+        textComponent.text.setColor(newColor);
+    }
+
+    /**
+     * Retrieves the `GUITextComponent` from the dialogue box entity.
+     *
+     * @returns {GUITextComponent} The `GUITextComponent` associated with the dialogue box entity.
      * @throws {Error} If the `GUITextComponent` cannot be found.
      */
-    private getGUITextComponentFromTextEntity(): GUITextComponent {
-        const component = this.textEntity.components.get(ComponentID.GUI_TEXT) as GUITextComponent | undefined;
+    private getGUITextComponentFromDialogueBoxEntity(): GUITextComponent {
+        const component = this.dialogueBox.components.get(ComponentID.GUI_TEXT) as GUITextComponent | undefined;
         if(!component) { throw new Error("GUITextComponent cannot be found."); }
         return component;
     }
@@ -450,25 +377,14 @@ export class DialogueGUISystem {
      * @returns {VisibilityComponent} The `VisibilityComponent` associated with the text entity.
      * @throws {Error} If the `VisibilityComponent` cannot be found.
      */
-    private getVisibilityComponentFromTextEntity(): VisibilityComponent {
-        const component = this.textEntity.components.get(ComponentID.VISIBILITY) as VisibilityComponent | undefined;
+    private getVisibilityComponentFromDialogueBoxEntity(): VisibilityComponent {
+        const component = this.dialogueBox.components.get(ComponentID.VISIBILITY) as VisibilityComponent | undefined;
         if(!component) { throw new Error("VisibilityComponent cannot be found."); }
         return component;
     }
-    /**
-     * Retrieves the `PositionComponent` from the text entity.
-     *
-     * @returns {PositionComponent} The `PositionComponent` associated with the text entity.
-     * @throws {Error} If the `PositionComponent` cannot be found.
-     */
-    private getPositionComponentFromTextEntity(): PositionComponent {
-        const component = this.textEntity.components.get(ComponentID.POSITION) as PositionComponent | undefined;
-        if(!component) { throw new Error("PositionComponent cannot be found."); }
-        return component;
-    }
 
-    private getBgImageComponentFromTextEntity(): BgImageComponent {
-        const component = this.textEntity.components.get(ComponentID.BGIMAGE) as BgImageComponent | undefined;
+    private getBgImageComponentFromDialogueBoxEntity(): BgImageComponent {
+        const component = this.dialogueBox.components.get(ComponentID.BGIMAGE) as BgImageComponent | undefined;
         if(!component) { throw new Error("BgImageComponent cannot be found."); };
         return component;
     }
@@ -496,6 +412,45 @@ export class DialogueGUISystem {
         const component = this.crystalEntity.components.get(
             ComponentID.GUI_IMAGE) as GUIImageComponent | undefined;
         if(!component) { throw new Error("GUIImageComponent from crystal entity cannot be found."); }
+        return component;
+    }
+
+    /**
+     * Retrieves the `PositionComponent` from the dialogue box entity.
+     *
+     * @returns {PositionComponent} The `PositionComponent` associated with the dialogue box entity.
+     * @throws {Error} If the `PositionComponent` cannot be found.
+     */
+    private getPositionComponentFromDialogueBoxEntity(): PositionComponent {
+        const component = this.dialogueBox.components.get(ComponentID.POSITION) as PositionComponent | undefined;
+        if(!component) { throw new Error("PositionComponent from dialogue box entity cannot be found."); }
+        return component;
+    }
+
+    /**
+     * Retrieves the `GUIContainerComponent` from the dialogue box entity.
+     *
+     * @returns {GUIContainerComponent} The `GUIContainerComponent` associated with the dialogue box entity.
+     * @throws {Error} If the `GUIContainerComponent` cannot be found.
+     */
+    private getContainerComponentFromDialogueBoxEntity(): GUIContainerComponent {
+        const component = this.dialogueBox.components.get(
+            ComponentID.GUI_CONTAINER) as GUIContainerComponent | undefined;
+        if(!component) { throw new Error("GUIContainerComponent from dialogue box entity cannot be found."); }
+
+        return component;
+    }
+
+    /**
+     * Retrieves the `GUIImageComponent` from the dialogue box entity.
+     *
+     * @returns {GUIImageComponent} The `GUIImageComponent` associated with the dialogue box entity.
+     * @throws {Error} If the `GUIImageComponent` cannot be found.
+     */
+    private getGUIImageComponentFromDialogueBoxEntity(): GUIImageComponent {
+        const component = this.dialogueBox.components.get(
+            ComponentID.GUI_IMAGE) as GUIImageComponent | undefined;
+        if(!component) { throw new Error("GUIImageComponent from dialogue box entity cannot be found."); }
         return component;
     }
 }

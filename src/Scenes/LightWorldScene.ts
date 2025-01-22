@@ -11,7 +11,7 @@ import { CollectibleFactory } from "../Factories/CollectibleFactory.ts";
 import { CollectibleSystem } from "../Systems/CollectibleSystem.ts";
 import { BgSoundSystem } from "../Systems/BgSoundSystem.ts";
 import { FxSoundSystem } from "../Systems/FxSoundSystem.ts";
-// import { DialogueGUISystem } from "../Systems/DialogueGUISystem.ts";
+import { DialogueGUISystem } from "../Systems/DialogueGUISystem.ts";
 import { IsometricMapFactory } from "../Factories/IsometricMapFactory.ts";
 import { BgSoundFactory } from "../Factories/BgSoundFactory.ts";
 import { InGameGUISystemLW } from "../Systems/InGameGUISystemLW.ts";
@@ -29,8 +29,6 @@ import { CollectibleStateHelper } from "../Helper/CollectibleStateHelper.ts";
 import { PlayerHelper } from "../Helper/PlayerHelper.ts";
 import { StoryItemFactory } from "../Factories/StoryItemFactory.ts";
 import { StoryItemSystem } from "../Systems/StoryItemSystem.ts";
-
-import { DialogueGUISystem2 } from "../Systems/DialogueGUISystem2.ts";
 
 export class LightWorldScene extends Phaser.Scene {
     private entityManager: EntityManager;
@@ -53,7 +51,7 @@ export class LightWorldScene extends Phaser.Scene {
     private dialogueInteractionSystem: DialogueInteractionSystem;
     private collectibleSystem: CollectibleSystem;
     private bgSoundSystem: BgSoundSystem;
-    // private dialogueGUISystem: DialogueGUISystem;
+    private dialogueGUISystem: DialogueGUISystem;
     private fxSoundManager: FxSoundSystem;
     private inGameGUISystemLW: InGameGUISystemLW;
     private triggerzoneSystem: TriggerzoneSystem;
@@ -61,8 +59,6 @@ export class LightWorldScene extends Phaser.Scene {
     private buttonSystem: ButtonSystem;
     private inventoryGUISystem: InventoryGUISystem;
     private storyItemSystem: StoryItemSystem;
-
-    private dialogueGUISystem2: DialogueGUISystem2;
 
     constructor() { super({ key: "LightWorldScene" }); }
 
@@ -113,15 +109,13 @@ export class LightWorldScene extends Phaser.Scene {
         this.cameraSystem.create();
         this.bgSoundSystem.create();
         this.fxSoundManager.create();
-        // this.dialogueGUISystem.create();
+        this.dialogueGUISystem.create();
         this.inGameGUISystemLW.create();
         this.triggerzoneSystem.create();
         this.sceneSwitchSystem.create();
         this.inventoryGUISystem.create();
         this.buttonSystem.create();
         this.storyItemSystem.create();
-
-        this.dialogueGUISystem2.create();
 
         this.events.emit(SoundEvents.BG_PLAY);
         this.events.emit(GUIEvents.SHOW_INITIAL_INSTRUCTION);
@@ -140,8 +134,7 @@ export class LightWorldScene extends Phaser.Scene {
         }
 
         this.collectibleSystem.update();
-        // this.dialogueGUISystem.update();
-        this.dialogueGUISystem2.update();
+        this.dialogueGUISystem.update();
     }
 
     private initializeFactories(): void {
@@ -169,14 +162,12 @@ export class LightWorldScene extends Phaser.Scene {
         this.fxSoundManager = new FxSoundSystem(this);
 
         this.fxSoundManager = new FxSoundSystem(this);
-        // this.dialogueGUISystem = new DialogueGUISystem(this.entityManager, this);
+        this.dialogueGUISystem = new DialogueGUISystem(this.entityManager, this);
         this.inGameGUISystemLW = new InGameGUISystemLW(this.entityManager, this);
         this.buttonSystem = new ButtonSystem(this.entityManager, this);
         this.inventoryGUISystem = new InventoryGUISystem(this.entityManager, this);
         this.storyItemSystem = new StoryItemSystem(this.entityManager, this);
         this.triggerzoneSystem = new TriggerzoneSystem(this.entityManager, this);
         this.sceneSwitchSystem = new SceneSwitchSystem(this);
-        
-        this.dialogueGUISystem2 = new DialogueGUISystem2(this.entityManager, this);
     }
 }
