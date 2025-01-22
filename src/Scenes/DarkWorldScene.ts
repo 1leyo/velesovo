@@ -9,6 +9,9 @@ import { EnemyInformationRenderSystem } from "../Systems/DarkWorld/EnemyInformat
 import { CombatSystem } from "../Systems/DarkWorld/CombatSystem.ts";
 import { ActiveComponent } from "../Components/ActiveComponent.ts";
 import {TestInventoryHelper} from "../Systems/BattleInterface/TestInventoryHelper.ts";
+// import { DialogueGUISystem } from "../Systems/DialogueGUISystem.ts";
+import { DialogueGUISystem2 } from "../Systems/DialogueGUISystem2.ts";
+import { GUIEvents } from "../Constants/GUIEvents.ts";
 
 export class DarkWorldScene extends Phaser.Scene {
     private entityManager: EntityManager;
@@ -17,6 +20,8 @@ export class DarkWorldScene extends Phaser.Scene {
     private TestInventoryHelper: TestInventoryHelper;
 
     private combatSystem: CombatSystem;
+    // private dialogueGUISystem: DialogueGUISystem;
+    private dialogueGUISystem2: DialogueGUISystem2;
 
     constructor() { super({ key: "DarkWorldScene" }); }
 
@@ -58,6 +63,9 @@ export class DarkWorldScene extends Phaser.Scene {
         this.TestInventoryHelper = new TestInventoryHelper(this, this.entityManager);
         this.TestInventoryHelper.addTestPotionsToInventory();
 
+        this.dialogueGUISystem2 = new DialogueGUISystem2(this.entityManager, this);
+        this.dialogueGUISystem2.create();
+
         this.combatSystem = new CombatSystem(this.entityManager, this, player, enemies, enemyIDs);
         this.combatSystem.create();
 
@@ -73,6 +81,8 @@ export class DarkWorldScene extends Phaser.Scene {
 
     public update(): void {
         this.combatSystem.update();
+        // this.dialogueGUISystem.update();
+        this.dialogueGUISystem2.update();
     }
 
     private initLevelID(): string {
