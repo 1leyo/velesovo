@@ -4,7 +4,7 @@
       "type": "npc_milas_mother",
       "interactions": [
         {
-          "content": "Mila, Liebes, könntest du mir einen Gefallen tun? Ich brauche noch frische Pilze für die Suppe. Die kleinen Rotbraunen mit den glatten Hüten. Aber komm´ bitte bald wieder nach Hause!",
+          "content": "Mila, Liebes, könntest du mir einen Gefallen tun? Ich brauche noch frische Pilze für die Suppe. Die kleinen Rotbraunen mit den glatten Hüten. Aber komm´ bitte bald wieder nach Hause! \n\n Drücke E, um das Dialogfeld wieder zu schließen.",
           "isCompleted": false,
           "condition": null,
           "reward": null
