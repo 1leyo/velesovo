@@ -254,7 +254,7 @@ export class InGameGUISystemLW {
      * Creates a phaser container object to group several phaser objects that visually represent the quest display.
      * Represents the state of the quest display at the start of the game.
      * It informs the player that no quest is currently open as it is empty.
-     * The phaser objects in the container are positioned relatively to the positon of the container object. 
+     * The phaser objects in the container are positioned relatively to the position of the container object.
      * The inserted collectible icon serves as a placeholder and is updated as soon as a collectible is collected.
      *
      * @returns {Phaser.GameObjects.Container} The Phaser container object created.
@@ -293,7 +293,7 @@ export class InGameGUISystemLW {
 
     /**
      * Creates a phaser container object to group several phaser objects that visually represent the pickup message.
-     * The phaser objects in the container are positioned relatively to the positon of the container object.   
+     * The phaser objects in the container are positioned relatively to the position of the container object.
      * The inserted collectible icon and message serves as a placeholder and is updated
      * as soon as a collectible is collected.
      *

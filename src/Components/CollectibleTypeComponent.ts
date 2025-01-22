@@ -2,7 +2,7 @@ import { Component } from "./Component.ts";
 import { CollectibleType } from "../Constants/CollectibleType.ts";
 
 /**
- * Represents a component that defines the type of a collectible entity.
+ * Represents a component that defines the type of collectible entity.
  * This component is used in an ECS to categorize collectibles by type.
  */
 export class CollectibleTypeComponent implements Component {

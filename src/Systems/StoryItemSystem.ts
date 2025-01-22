@@ -92,7 +92,7 @@ export class StoryItemSystem {
     /**
      * Checks if any storyItem is within interaction range of the player.
      *
-     * @returns {boolean} - `true` if an story item is nearby, `false` otherwise.
+     * @returns {boolean} - `true` if a story item is nearby, `false` otherwise.
      * @throws {Error} - If the player's sprite component or any story item's sprite component is not found.
      */
     public storyItemNearby(): boolean {
