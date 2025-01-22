@@ -29,7 +29,6 @@ export class CombatSystem {
     private combatRunning: boolean;
     private reactionKeyVisible: boolean;
     private reactionKeyHit: boolean;
-    private currentBlockValue: number = 1;
     private battleAnimationSystem: BattleAnimationSystem;
     private battleInterface: BattleInterface;
     private actionIconsManager: ActionIconsManager;
@@ -205,8 +204,8 @@ export class CombatSystem {
      * Сюда прилетает итоговый коэффициент (0.5 или 1),
      * который мы потом учтём при подсчёте урона в executeEnemyAttack.
      */
-    private onBlockKeyDone(blockValue: number): void {
-        this.currentBlockValue = blockValue;
+    private onBlockKeyDone(blockValue: number): number {
+        return blockValue;
     }
 
     /**
@@ -225,19 +224,11 @@ export class CombatSystem {
         }
     }
 
-
-
-    public getCombatOutcome(): "win" | "lose" | null {
-        if(!this.playerAlive) {
-            return "lose";
-        }
-
-        if(!this.enemiesAlive) {
-            return "win";
-        }
+    private getCombatOutcome(): "win" | "lose" | null {
+        if(!this.playerAlive) { return "lose"; }
+        if(!this.enemiesAlive) { return "win"; }
         return null;
     }
-
 
     private getEnemyIDs(): string[] {
         return this.enemies.map(enemy => {
@@ -337,12 +328,9 @@ export class CombatSystem {
         }
 
         const enemyHealthComponent = enemy.components.get(ComponentID.HEALTH) as HealthComponent | undefined;
-        if(!enemyHealthComponent) {
-            throw new Error("No HealthComponent found.");
-        }
+        if(!enemyHealthComponent) { throw new Error("No HealthComponent found."); }
 
         this.healthSystem.decreaseCurrentHealth(enemyHealthComponent, data.attackDamage, 1);
-
         if(enemyHealthComponent.currentHealth <= 0) {
             this.fadeOutAndRemove(enemy);
         }
@@ -370,12 +358,7 @@ export class CombatSystem {
         this.enemiesAlive = this.checkEnemiesAlive();
         this.playerAlive = this.checkPlayerAlive();
 
-        if(!this.enemiesAlive) {
-            this.gameOver = true;
-            this.stopCombat();
-        }
-
-        if(!this.playerAlive) {
+        if(!this.enemiesAlive || !this.playerAlive) {
             this.gameOver = true;
             this.stopCombat();
         }
@@ -523,7 +506,6 @@ export class CombatSystem {
     public updateBattleInterface(): void {
         this.battleInterface.update(this.player, this.enemies);
     }
-
 
     public setDefenseMultiplier(value: number): void {
         this.defenseMultiplier = value;
