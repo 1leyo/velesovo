@@ -64,8 +64,8 @@ export class CombatSystem {
         this.battleAnimationSystem = new BattleAnimationSystem(entityManager);
         this.battleInterface = new BattleInterface(this.scene, this.entityManager);
         this.battleInterface.initializeParticipantsInterface(enemyIDs);
-        this.actionIconsManager = new ActionIconsManager(this.scene, this.entityManager, this);
         this.healthSystem = new HealthSystem();
+        this.actionIconsManager = new ActionIconsManager(this.scene, this.entityManager, this);
         this.defenseMultiplier = 1;
     }
 
@@ -434,7 +434,7 @@ export class CombatSystem {
         console.log(`Player health before attack: ${healthComponent.currentHealth}`);
         console.log(`Incoming attack damage: ${attackDamage}, Defense multiplier: ${this.defenseMultiplier}`);
 
-        this.healthSystem.decreaseCurrentHealth(attackDamage, this.defenseMultiplier);
+        this.healthSystem.decreaseCurrentHealth(healthComponent, attackDamage, this.defenseMultiplier);
 
         console.log(`Player health: ${healthComponent.currentHealth}`);
 
@@ -578,7 +578,7 @@ export class CombatSystem {
 
 
 
-            this.actionIconsManager.actionIcons.attackManager.updateIconsState();
+            this.actionIconsManager.getActionIcons().getAttackManager().updateIconsState();
 
 
             // Анимация затухания
@@ -673,5 +673,9 @@ export class CombatSystem {
     private resetDefenseMultiplier(): void {
         this.defenseMultiplier = 1;
         console.log("Defense multiplier reset to: " + this.defenseMultiplier);
+    }
+
+    public getHealthSystem(): HealthSystem {
+        return this.healthSystem;
     }
 }

@@ -8,14 +8,13 @@ import {PotionEffects} from "../../Constants/PotionEffects.ts";
 import {CombatSystem} from "../DarkWorld/CombatSystem.ts";
 import {ComponentID} from "../../Constants/ComponentID.ts";
 import {HealthComponent} from "../../Components/HealthComponent.ts";
-import {HealthSystem} from "../DarkWorld/HealthSystem.ts";
 
 export class ActionIcons {
     private scene: Phaser.Scene;
     private inventoryManager: InventoryManager;
     private inventoryComponent: InventoryComponent;
     private inventoryHelper: InventoryHelper | null = null;
-    public attackManager: AttackManager;
+    private attackManager: AttackManager;
     private selectedIconIndex: number = 0;
     private actionIconsArray: Phaser.GameObjects.Image[] = [];
     private actionIconTextsArray: Phaser.GameObjects.Text[] = [];
@@ -26,7 +25,6 @@ export class ActionIcons {
     private potionUsed: boolean = false;
     private entityManager: EntityManager;
     private combatSystem: CombatSystem;
-    private healthSystem: HealthSystem;
 
     /**
      * Creates a new ActionIcons instance.
@@ -49,7 +47,17 @@ export class ActionIcons {
         this.attackManager = new AttackManager(scene, entityManager, combatSystem);
         this.entityManager = entityManager;
         this.combatSystem = combatSystem;
-        this.healthSystem = new HealthSystem();
+    }
+
+
+
+    /**
+     * Returns the instance of the AttackManager.
+     *
+     * @returns {AttackManager} The instance of the AttackManager.
+     */
+    public getAttackManager(): AttackManager{
+        return this.attackManager;
     }
 
     /**
@@ -323,7 +331,7 @@ export class ActionIcons {
         if(!healthComponent) { throw new Error("No HealthComponent found."); }
 
         if(potionEffects?.healthChange) {
-            this.healthSystem.increaseCurrentHealth(healthComponent, potionEffects.healthChange);
+            this.combatSystem.getHealthSystem().increaseCurrentHealth(healthComponent, potionEffects.healthChange);
             this.combatSystem.updateBattleInterface();
         }
     }

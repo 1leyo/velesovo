@@ -7,7 +7,7 @@ import {EnemyTypeComponent} from "../Components/EnemyTypeComponent.ts";
 import {CombatSystem} from "./DarkWorld/CombatSystem.ts";
 
 export class ActionIconsManager {
-    public actionIcons: ActionIcons;
+    private actionIcons: ActionIcons;
     private entityManager: EntityManager;
     private inventoryComponent: InventoryComponent | undefined;
 
@@ -31,6 +31,16 @@ export class ActionIconsManager {
 
         this.inventoryComponent = inventoryComponent;
         this.actionIcons = new ActionIcons(scene, this.inventoryComponent, this.entityManager, combatSystem);
+    }
+
+
+    /**
+     * Returns the ActionIcons instance.
+     *
+     * @returns {ActionIcons} The ActionIcons instance.
+     */
+    public getActionIcons(): ActionIcons {
+        return this.actionIcons;
     }
 
 

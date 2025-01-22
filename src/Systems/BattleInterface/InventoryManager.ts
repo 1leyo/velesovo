@@ -21,7 +21,6 @@ export class InventoryManager {
         this.scene = scene;
     }
 
-
     /**
      * Opens the potion inventory interface.
      *
@@ -407,7 +406,9 @@ export class InventoryManager {
 
             if(
                 collectibleTypeComponent &&
-                collectibleTypeComponent.type === CollectibleType.POTION
+                collectibleTypeComponent.type === CollectibleType.POTION ||
+                collectibleTypeComponent &&
+                collectibleTypeComponent.type === CollectibleType.POTION_STRONG
             ) {
                 const spriteComponent = entity.components.get(
                     ComponentID.SPRITE
