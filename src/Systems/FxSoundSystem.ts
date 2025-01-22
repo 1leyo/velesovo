@@ -70,6 +70,12 @@ export class FxSoundSystem {
             });
         });
 
+        this.scene.events.on(SoundEvents.POTION, () => {
+            this.scene.sound.play("snd_Potion", {
+                volume: 1
+            });
+        });
+
         this.scene.events.on(SoundEvents.COMBAT, (animationKey: string) => {
             switch (animationKey) {
                 case "mila_attack":
