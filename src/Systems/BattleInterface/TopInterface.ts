@@ -6,6 +6,20 @@ export class TopInterface {
         this.scene = scene;
     }
 
+    /**
+     * Renders the player interface, including health and magic bars and an avatar.
+     * The player interface is typically placed on the left side of the screen.
+     *
+     * @param {number} x - The x-coordinate for the interface.
+     * @param {number} y - The y-coordinate for the interface.
+     * @param {string} name - The name of the player.
+     * @param {string} avatarKey - The key for the avatar texture.
+     * @param {number} health - The player's current health.
+     * @param {number} maxHealth - The player's maximum health.
+     * @param {boolean} hasMagic - Whether the player has magic abilities.
+     * @param {number} magic - The player's current magic.
+     * @param {number} maxMagic - The player's maximum magic.
+     */
     public renderPlayerInterface(
         x: number,
         y: number,
@@ -27,6 +41,21 @@ export class TopInterface {
         this.interfaceElements.push(avatar);
     }
 
+    /**
+     * Renders the boss interface, including health and magic bars and an avatar.
+     * The boss interface is typically placed on the right side of the screen and
+     * is more prominent than the player interface.
+     *
+     * @param {number} x - The x-coordinate for the interface.
+     * @param {number} y - The y-coordinate for the interface.
+     * @param {string} name - The name of the boss.
+     * @param {string} avatarKey - The key for the avatar texture.
+     * @param {number} health - The boss's current health.
+     * @param {number} maxHealth - The boss's maximum health.
+     * @param {boolean} hasMagic - Whether the boss has magic abilities.
+     * @param {number} magic - The boss's current magic.
+     * @param {number} maxMagic - The boss's maximum magic.
+     */
     public renderBossInterface(
         x: number,
         y: number,
@@ -48,6 +77,16 @@ export class TopInterface {
         this.interfaceElements.push(avatar);
     }
 
+    /**
+     * Renders the interface for minions with health bars and a shared avatar.
+     * Minions are visually distinguished from bosses through their layout, smaller health bars,
+     * and absence of individual magic bars or names positioned prominently.
+     *
+     * @param {{ name: string; currentHealth: number; maxHealth: number }[]} minions - Array of minion data.
+     * @param {number} x - The x-coordinate for the interface.
+     * @param {number} y - The y-coordinate for the interface.
+     * @param {string} avatarKey - The key for the avatar texture.
+     */
     public renderMinionInterface(
         minions: { name: string; currentHealth: number; maxHealth: number }[],
         x: number,
@@ -58,13 +97,32 @@ export class TopInterface {
 
         minions.forEach((minion, index) => {
             const healthBarCoords = { x: x - 273, y: y + 24 + index * spacing };
-            this.renderHealthBar(healthBarCoords.x, healthBarCoords.y, minion.name, minion.maxHealth, minion.currentHealth, true, true);
+            this.renderHealthBar(
+                healthBarCoords.x,
+                healthBarCoords.y,
+                minion.name,
+                minion.maxHealth,
+                minion.currentHealth,
+                true,
+                true
+            );
         });
 
         const avatar = this.scene.add.image(x, y, avatarKey).setOrigin(0, 0).setDisplaySize(190, 190);
         this.interfaceElements.push(avatar);
     }
 
+    /**
+     * Renders a health bar for an entity.
+     *
+     * @param {number} x - The x-coordinate for the health bar.
+     * @param {number} y - The y-coordinate for the health bar.
+     * @param {string} name - The name of the entity.
+     * @param {number} maxHealth - The maximum health of the entity.
+     * @param {number} health - The current health of the entity.
+     * @param {boolean} isFlipped - Whether the health bar should be flipped horizontally.
+     * @param {boolean} isMinion - Whether the health bar is for a minion.
+     */
     private renderHealthBar(
         x: number,
         y: number,
@@ -91,6 +149,17 @@ export class TopInterface {
         this.interfaceElements.push(background, healthBar, healthText, nameText);
     }
 
+    /**
+     * Renders a magic bar for an entity, if applicable.
+     *
+     * @param {number} x - The x-coordinate for the magic bar.
+     * @param {number} y - The y-coordinate for the magic bar.
+     * @param {number} maxMagic - The maximum magic of the entity.
+     * @param {number} currentMagic - The current magic of the entity.
+     * @param {boolean} hasMagic - Whether the entity has magic abilities.
+     * @param {boolean} isFlipped - Indicates whether the bar is flipped horizontally.
+     * If true, the mask is drawn from right to left.
+     */
     private renderMagicBar(
         x: number,
         y: number,
@@ -113,7 +182,26 @@ export class TopInterface {
         }
     }
 
-    private createBarMask(x: number, y: number, currentValue: number, maxValue: number, isFlipped: boolean): Phaser.Display.Masks.GeometryMask {
+    /**
+     * Creates a dynamic mask for health or magic bars.
+     * The mask adjusts its size based on the current value (e.g., health or magic) relative to the maximum value.
+     * This mask is applied to the corresponding bar to visually represent the current level of health or magic.
+     *
+     * @param {number} x - The x-coordinate for the mask.
+     * @param {number} y - The y-coordinate for the mask.
+     * @param {number} currentValue - The current value of the bar (health or magic).
+     * @param {number} maxValue - The maximum value of the bar.
+     * @param {boolean} isFlipped - Indicates whether the bar is flipped horizontally.
+     * If true, the mask is drawn from right to left.
+     * @returns {Phaser.Display.Masks.GeometryMask} The created mask.
+     */
+    private createBarMask(
+        x: number,
+        y: number,
+        currentValue: number,
+        maxValue: number,
+        isFlipped: boolean
+    ): Phaser.Display.Masks.GeometryMask {
         const maskGraphics = this.scene.make.graphics({ x: 0, y: 0 });
         maskGraphics.fillStyle(0xffffff);
 
@@ -129,6 +217,9 @@ export class TopInterface {
         return maskGraphics.createGeometryMask();
     }
 
+    /**
+     * Clears all UI elements from the interface.
+     */
     public clear(): void {
         this.interfaceElements.forEach(element => element.destroy());
         this.interfaceElements = [];

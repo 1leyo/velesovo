@@ -330,9 +330,7 @@ export class InventoryManager {
         if(potions.length === 0) { potions = []; }
 
         this.recreatePotionContainers(inventoryHelper, potions);
-
         this.enablePotionSwitching(this.potionContainers, inventoryHelper, inventoryComponent, potions);
-
         this.closePotionInventory();
 
         if(onPotionUsed) {
