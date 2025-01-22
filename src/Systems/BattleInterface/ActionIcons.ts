@@ -204,7 +204,7 @@ export class ActionIcons {
         switch (selectedIcon.texture.key) {
             case "iconPotion":
                 console.log("Potion icon selected. Opening inventory.");
-                this.scene.events.emit(SoundEvents.CHANGE_SELECTION);
+                this.scene.events.emit(SoundEvents.INVENTORY);
 
                 if(!this.inventoryHelper) {
                     this.initializeInventory(this.inventoryComponent);
