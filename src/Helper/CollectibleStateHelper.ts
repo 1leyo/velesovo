@@ -71,7 +71,6 @@ export class CollectibleStateHelper {
             y = positionComponent.y;
         }
 
-
         const spriteComponent = entity.getComponent<SpriteComponent>(ComponentID.SPRITE);
         const sprite = spriteComponent.sprite;
         const scale = sprite.scale;
