@@ -1,5 +1,6 @@
 import { CombatEvents } from "../Constants/CombatEvents.ts";
 import { CombatStartEventData } from "../Data/CombatStartEventData.ts";
+import { SoundEvents } from "../Constants/SoundEvents.ts";
 
 /**
  * The `SceneSwitchSystem` handles transitioning between scenes in response to specific game events,
@@ -33,6 +34,7 @@ export class SceneSwitchSystem {
      * @private
      */
     private stopSound(): void {
-        this.lightWorldScene.sound.stopAll();
+        this.lightWorldScene.events.emit(SoundEvents.BG_STOP);
+        this.lightWorldScene.events.emit(SoundEvents.STEPS_STOP);
     }
 }
