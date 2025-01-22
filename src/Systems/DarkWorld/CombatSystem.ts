@@ -21,44 +21,37 @@ import {HealthSystem} from "./HealthSystem.ts";
 export class CombatSystem {
     private entityManager: EntityManager;
     private scene: Phaser.Scene;
-
     private player: Entity;
     private enemies: Entity[];
-
     private playerAlive: boolean;
     private enemiesAlive: boolean;
     private gameOver: boolean;
     private combatRunning: boolean;
-
     private reactionKeyVisible: boolean;
     private reactionKeyHit: boolean;
-
     private currentBlockValue: number = 1;
-
-
     private battleAnimationSystem: BattleAnimationSystem;
     private battleInterface: BattleInterface;
     private actionIconsManager: ActionIconsManager;
-
     private defenseMultiplier: number;
     private healthSystem: HealthSystem;
-
-// Временно храним выбранного врага и базовый урон
     private selectedEnemyID: string = "";
-    private playerBaseDamage: number = 0; // <-- сюда будем сохранять урон с учётом зелья
+    private playerBaseDamage: number = 0;
 
-    constructor(entityManager: EntityManager, scene: Phaser.Scene, player: Entity, enemies: Entity[], enemyIDs: string | string[]) {
+    constructor(
+        entityManager: EntityManager,
+        scene: Phaser.Scene, player:
+            Entity, enemies: Entity[],
+        enemyIDs: string | string[]
+    ) {
         this.entityManager = entityManager;
         this.scene = scene;
-
         this.playerAlive = true;
         this.enemiesAlive = true;
         this.combatRunning = true;
         this.gameOver = !this.playerAlive && !this.enemiesAlive;
-
         this.reactionKeyVisible = false;
         this.reactionKeyHit = false;
-
         this.player = player;
         this.enemies = enemies;
         this.battleAnimationSystem = new BattleAnimationSystem(entityManager);
@@ -70,84 +63,55 @@ export class CombatSystem {
     }
 
     public create(): void {
-        console.log("Initializing combat system...");
-
         const enemyIDs = this.getEnemyIDs();
         this.actionIconsManager.initializeParticipantsIcons(enemyIDs);
 
-        // Подписываемся на события
         this.scene.events.on(CombatEvents.ROUND_START, () => {
-            console.log("New round started.");
             this.actionIconsManager.activateIcons();
             this.resetDefenseMultiplier();
         });
 
-
-        // Когда игрок выбрал врага и урон (после бафа зелья),
-        // но до реакционной кнопки
         this.scene.events.on(
             CombatEvents.ATTACK_SELECTED,
             (data: { enemyID: string; baseDamage: number }) => {
                 this.selectedEnemyID = data.enemyID;
-                this.playerBaseDamage = data.baseDamage; // <-- сохраняем урон от напитка
+                this.playerBaseDamage = data.baseDamage;
 
-                // Запускаем реакцию «нажатия E»
                 this.scene.events.emit(CombatEvents.TRIGGER_REACTION_KEY);
             }
         );
 
-
         this.scene.events.on(CombatEvents.PLAYER_ATTACKS, (data: PlayerAttackData) => {
-            if(!this.combatRunning) {
-                console.log("false - Бой был остановлен");
-                return;
-            }
+            if(!this.combatRunning || this.gameOver) { return; }
+
             this.executePlayerAttack(data);
-            if(this.gameOver) {
-                console.log("бой уже завершился");
-                return;
-            }
             this.scene.time.delayedCall(2500, () => {
                 this.battleInterface.update(this.player, this.enemies);
             }, [], this);
             this.scene.time.delayedCall(6500, () => {
                 this.scene.events.emit(CombatEvents.ENEMY_ATTACK_START);
             }, [], this);
-
         });
 
         this.scene.events.on(CombatEvents.ENEMY_ATTACK_START, () => {
-            if(!this.combatRunning) {
-                console.log("false - Бой был остановлен");
-                return;
-            }
+            if(!this.combatRunning) { return; }
             this.makeEnemiesAttack();
-            console.log("enemy starts to attack");
         });
 
         this.scene.events.on(CombatEvents.ENEMY_ATTACKS, (attackDamage: number) => {
-            if(this.gameOver) {
-                console.log("Enemy attack ignored because combat is over.");
-                return;
-            }
+            if(this.gameOver) { return; }
             this.executeEnemyAttack(attackDamage);
-            console.log("enemy attacks");
         });
 
         this.scene.events.on(CombatEvents.ROUND_OVER, () => {
-            console.log("ROUND_OVER handler invoked");
             if(!this.gameOver && this.combatRunning) {
-                console.log("Game is not over. Emitting ROUND_START.");
                 this.scene.events.emit(CombatEvents.ROUND_START);
             }
             if(this.gameOver) {
-                console.log("Game is over. Calling handleGameOver.");
                 this.handleGameOver();
             }
         });
 
-
-// === «Реакционная» клавиша ===
         this.scene.events.on(CombatEvents.TRIGGER_REACTION_KEY, () => {
             this.onTriggerReactionKey();
         });
@@ -172,10 +136,6 @@ export class CombatSystem {
         }
     }
 
-
-
-// ============ ЛОГИКА «РЕАКЦИОННОЙ» КЛАВИШИ ============
-
     /**
      * Вызывается при событии CombatEvents.TRIGGER_REACTION_KEY.
      * Создаёт на экране большой текст «E», отсчитывает ~1 сек.
@@ -185,31 +145,25 @@ export class CombatSystem {
         let multiplierValue = 1;
         const text = this.showReactionKey();
 
-        // Через ~1 секунду проверяем, нажал ли игрок E
         this.scene.time.delayedCall(1000, () => {
             if(this.reactionKeyHit) {
-                multiplierValue = Combat.DAMAGE_MULTIPLIER; // 1.5
-                console.log("Множитель урона применён (reaction)!");
+                multiplierValue = Combat.DAMAGE_MULTIPLIER;
             }
-            // Говорим системе, что реакция завершена
+
             this.scene.events.emit(CombatEvents.REACTION_KEY_DONE, multiplierValue);
             this.hideReactionKey(text);
         });
     }
 
     private onTriggerBlockKey(): void {
-        // Изначально считаем, что блок = 1 (нет снижения урона)
         let blockValue = 1;
-        const text = this.showReactionKey(); // аналогично вашему showReactionKey()
+        const text = this.showReactionKey();
 
-        // Через 1 секунду проверяем, нажал ли игрок E:
         this.scene.time.delayedCall(1000, () => {
             if(this.reactionKeyHit) {
-                // Если успел нажать, урон врага делим в 2 раза
                 blockValue = Combat.BLOCK_DAMAGE_REDUCTION;
-                console.log("Сработал блок! Урон от врага уменьшен.");
             }
-            // Сообщаем системе, что проверка завершена
+
             this.scene.events.emit(CombatEvents.BLOCK_KEY_DONE, blockValue);
             this.hideReactionKey(text);
         });
@@ -231,9 +185,7 @@ export class CombatSystem {
         return this.scene.add
             .text(x, y, letter, {
                 font: "100px Deutsch",
-                fill: "#ffffff",
-                //stroke: "#000000",
-                //strokeThickness: 2
+                color: "#ffffff"
             })
             .setOrigin(0.5).setDepth(8);
     }
@@ -243,7 +195,7 @@ export class CombatSystem {
             console.error("No enemy selected for the attack.");
             return;
         }
-        // Итоговый урон = (база с учётом зелья) * (нажатие E или 1)
+
         const totalDamage = this.playerBaseDamage * reactionMultiplier;
         const attackData = new PlayerAttackData(totalDamage, this.selectedEnemyID, 1);
         this.scene.events.emit(CombatEvents.PLAYER_ATTACKS, attackData);
@@ -269,7 +221,6 @@ export class CombatSystem {
         }
 
         if(Phaser.Input.Keyboard.JustDown(eKey)) {
-            console.log("Нажата клавиша E!");
             this.reactionKeyHit = true;
         }
     }
@@ -277,15 +228,13 @@ export class CombatSystem {
 
 
     public getCombatOutcome(): "win" | "lose" | null {
-        // Если игрок не жив, то он проиграл
         if(!this.playerAlive) {
             return "lose";
         }
-        // Если враги все мертвы, то победа
+
         if(!this.enemiesAlive) {
             return "win";
         }
-        // Если бой ещё идёт
         return null;
     }
 
@@ -326,14 +275,8 @@ export class CombatSystem {
 
 
     private makeEnemiesAttack(): void {
-        console.log(this.enemies);
         let delay = 0;
-
-        // Прерываем атаку, если бой уже завершён
-        if(!this.combatRunning || this.gameOver) {
-            console.log("Combat is over. Enemies will not attack.");
-            return;
-        }
+        if(!this.combatRunning || this.gameOver) { return; }
 
         this.enemies.forEach((enemy) => {
             const healthComponent = enemy.components.get(ComponentID.HEALTH) as HealthComponent | undefined;
@@ -357,24 +300,18 @@ export class CombatSystem {
                 this.scene.time.delayedCall(delay, () => {
                     if(!this.combatRunning) {return;}
 
-                    // Сначала регистрируем слушатель на BLOCK_KEY_DONE
                     this.scene.events.once(CombatEvents.BLOCK_KEY_DONE, (blockValue: number) => {
                         if(!this.combatRunning) {return;}
                         this.scene.events.emit(
                             CombatEvents.ENEMY_ATTACKS,
                             attackDamageComponent.attackDamage * blockValue
                         );
-                        console.log("ENEMY_ATTACKS: " + enemyID);
                         this.scene.time.delayedCall(2000, () => {
                             this.battleInterface.update(this.player, this.enemies);
                         }, [], this);
                     });
 
-                    // Теперь запускаем анимацию (если нужно - сразу или с задержкой)
                     this.battleAnimationSystem.enemyMoveToAttack(enemyID);
-
-                    // После этого «пробуждаем» проверку блока
-                    // (лучше делать без лишней задержки, либо если нужна задержка – её выставлять отдельно)
                     this.scene.events.emit(CombatEvents.TRIGGER_BLOCK_KEY);
                 });
                 delay += 6500;
@@ -384,10 +321,8 @@ export class CombatSystem {
         this.scene.time.delayedCall(delay, () => {
             this.evaluateCombatParameters();
             if(!this.gameOver) {
-                // Если бой не закончился, запускаем новый раунд
                 this.scene.events.emit(CombatEvents.ROUND_OVER);
             } else {
-                // Если закончился, обрабатываем немедленно
                 this.handleGameOver();
             }
         });
@@ -406,104 +341,54 @@ export class CombatSystem {
             throw new Error("No HealthComponent found.");
         }
 
-        // Уменьшаем здоровье врага
         this.healthSystem.decreaseCurrentHealth(enemyHealthComponent, data.attackDamage, 1);
 
-        // Проверяем, достигло ли здоровье 0
         if(enemyHealthComponent.currentHealth <= 0) {
-            console.log(`Enemy ${data.attackedEnemyID} is dead. Triggering fade-out.`);
             this.fadeOutAndRemove(enemy);
         }
 
-        // Откладываем проверку состояния боя на середину анимации
         this.scene.time.delayedCall(7000, () => {
-            // Проверяем, не завершился ли бой
             this.evaluateCombatParameters();
             if(this.gameOver) {
-                this.handleGameOver(); // Завершаем игру, если это необходимо
+                this.handleGameOver();
             }
         });
     }
 
     private executeEnemyAttack(attackDamage: number): void {
         const healthComponent = this.player.components.get(ComponentID.HEALTH) as HealthComponent | undefined;
-        if(!healthComponent) {
-            throw new Error("No HealthComponent found.");
-        }
-
-        console.log(`Player health before attack: ${healthComponent.currentHealth}`);
-        console.log(`Incoming attack damage: ${attackDamage}, Defense multiplier: ${this.defenseMultiplier}`);
+        if(!healthComponent) { throw new Error("No HealthComponent found."); }
 
         this.healthSystem.decreaseCurrentHealth(healthComponent, attackDamage, this.defenseMultiplier);
+        if(healthComponent.currentHealth <= 0) { this.fadeOutPlayer(); }
 
-        console.log(`Player health: ${healthComponent.currentHealth}`);
-
-        // Если здоровье игрока достигло 0, запустим анимацию затухания
-        if(healthComponent.currentHealth <= 0) {
-            console.log("Player is dead. Starting fade-out animation.");
-            this.fadeOutPlayer();
-        }
-
-
-
-        // Сразу проверяем, не закончился ли бой
         this.evaluateCombatParameters();
-        if(this.gameOver) {
-            this.handleGameOver();
-        }
+        if(this.gameOver) { this.handleGameOver(); }
     }
 
     private evaluateCombatParameters(): void {
-        console.log("Evaluating combat....");
         this.enemiesAlive = this.checkEnemiesAlive();
         this.playerAlive = this.checkPlayerAlive();
 
         if(!this.enemiesAlive) {
             this.gameOver = true;
             this.stopCombat();
-            console.log("you win!");
         }
 
         if(!this.playerAlive) {
             this.gameOver = true;
             this.stopCombat();
-            console.log("you lost!");
         }
-        console.log("Done: Evaluating combat!");
-
-        /*
-        console.log(`enemies alive: ${this.enemiesAlive} --- playerAlive: ${this.playerAlive}`);
-        console.log(`game over: ${this.gameOver} --- combat running: ${this.combatRunning}`);
-         */
-
-        this.logHealth();
     }
 
-    private logHealth(): void {
-        const entitiesWithHealth = this.entityManager.getEntitiesWithComponent(ComponentID.HEALTH);
-
-        entitiesWithHealth.forEach((entity) => {
-            const healthComp = entity.components.get(ComponentID.HEALTH) as HealthComponent;
-            const spriteComp = entity.components.get(ComponentID.SPRITE) as SpriteComponent;
-
-            console.log(`key: ${spriteComp.spriteKey} health: ${healthComp.currentHealth} / ${healthComp.maxHealth}`);
-        });
-    }
-
-    //TODO use this
     private handleGameOver(): void {
-        // Определяем, кто победил
-        const outcome = this.getCombatOutcome(); // "win" | "lose" | null
-        console.log(outcome);
-
-        // Give rewards to player if necessary.
+        const outcome = this.getCombatOutcome();
         this.deleteEnemies();
 
         const endMessage = outcome === "win" ? "You Win!" : "You Lose!";
         this.displayEndMessage(endMessage);
 
-        // Задержка перед переходом
-        const delayBeforeTransition = 4000; // Задержка в миллисекундах (5 секунд)
+        const delayBeforeTransition = 4000;
         this.scene.time.delayedCall(delayBeforeTransition, () => {
             this.sendPlayerToLightWorld();
         });
@@ -525,8 +410,7 @@ export class CombatSystem {
             textStyle
         ).setOrigin(0.5).setDepth(10);
 
-        // Удаляем сообщение через несколько секунд
-        const displayDuration = 4000; // 5 секунд
+        const displayDuration = 4000;
         this.scene.time.delayedCall(displayDuration, () => {
             endMessage.destroy();
         });
@@ -555,39 +439,27 @@ export class CombatSystem {
     }
 
     private deleteEnemies(): void {
-        //TODO Check this
         this.enemies.forEach((enemy) => {
             this.entityManager.removeEntity(enemy);
         });
     }
 
-
-
     private fadeOutAndRemove(enemy: Entity): void {
         const spriteComponent = enemy.components.get(ComponentID.SPRITE) as SpriteComponent | undefined;
-        if(!spriteComponent) {
-            throw new Error("No SpriteComponent found.");
-        }
-
+        if(!spriteComponent) { throw new Error("No SpriteComponent found."); }
         const sprite = spriteComponent.sprite;
 
-        // Задержка перед началом анимации
         this.scene.time.delayedCall(4500, () => {
-            this.entityManager.removeEntity(enemy); // Удаляем врага из системы
+            this.entityManager.removeEntity(enemy);
             this.battleInterface.update(this.player, this.enemies);
-
-
-
             this.actionIconsManager.getActionIcons().getAttackManager().updateIconsState();
 
-
-            // Анимация затухания
             this.scene.tweens.add({
                 targets: sprite,
-                alpha: 0, // Прозрачность до 0
-                duration: 1000, // Длительность анимации в миллисекундах
+                alpha: 0,
+                duration: 1000,
                 onComplete: () => {
-                    this.hideEnemy(enemy); // Скрываем врага;
+                    this.hideEnemy(enemy);
                 },
             });
         });
@@ -595,20 +467,17 @@ export class CombatSystem {
 
     private fadeOutPlayer(): void {
         const spriteComponent = this.player.components.get(ComponentID.SPRITE) as SpriteComponent | undefined;
-        if(!spriteComponent) {
-            throw new Error("No SpriteComponent found for the player.");
-        }
+        if(!spriteComponent) { throw new Error("No SpriteComponent found for the player."); }
 
         const sprite = spriteComponent.sprite;
 
         this.scene.time.delayedCall(4500, () => {
             this.scene.tweens.add({
                 targets: sprite,
-                alpha: 0, // Прозрачность до 0
-                duration: 500, // Длительность анимации в миллисекундах
+                alpha: 0,
+                duration: 500,
                 onComplete: () => {
-                    sprite.destroy(); // Удаляем спрайт после завершения
-                    //this.handleGameOver(); // Вызываем метод обработки конца игры
+                    sprite.destroy();
                 },
             });
         });
@@ -629,10 +498,7 @@ export class CombatSystem {
         const healthComponent = enemy.components.get(ComponentID.HEALTH) as HealthComponent | undefined;
         const statusComponent = enemy.components.get(ComponentID.STATUS) as StatusComponent | undefined;
 
-        if(statusComponent?.isHidden) {
-            console.log(`Enemy with ID ${enemyID} is hidden.`);
-            return false;
-        }
+        if(statusComponent?.isHidden) { return false; }
 
         return !!healthComponent && healthComponent.currentHealth > 0;
     }
@@ -644,18 +510,12 @@ export class CombatSystem {
         }
 
         const healthComponent = enemy.components.get(ComponentID.HEALTH) as HealthComponent | undefined;
-        if(healthComponent) {
-            healthComponent.currentHealth = 0; // Устанавливаем здоровье в 0
-        }
+        if(healthComponent) { healthComponent.currentHealth = 0; }
 
         const statusComponent = enemy.components.get(ComponentID.STATUS) as StatusComponent | undefined;
-        if(statusComponent) {
-            statusComponent.isHidden = true; // Отмечаем врага как скрытого
-        }
+        if(statusComponent) { statusComponent.isHidden = true; }
 
         const sprite = spriteComponent.sprite;
-
-        // Прозрачность и отключение взаимодействия
         sprite.setAlpha(0);
         sprite.disableInteractive();
     }
@@ -667,12 +527,10 @@ export class CombatSystem {
 
     public setDefenseMultiplier(value: number): void {
         this.defenseMultiplier = value;
-        console.log("Defense multiplier set to: " + this.defenseMultiplier);
     }
 
     private resetDefenseMultiplier(): void {
         this.defenseMultiplier = 1;
-        console.log("Defense multiplier reset to: " + this.defenseMultiplier);
     }
 
     public getHealthSystem(): HealthSystem {
