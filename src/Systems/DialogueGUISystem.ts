@@ -110,20 +110,24 @@ export class DialogueGUISystem {
      * Also ensures the background image is visible according to the visibility component.
      */
     private initializeBackgroundImage(): void {
-        const positionComponent = this.getPositionComponentFromTextEntity();
+        // const positionComponent = this.getPositionComponentFromTextEntity();
 
         const bgImageComponent = this.textEntity.components.get(ComponentID.BGIMAGE) as BgImageComponent | undefined;
         if(!bgImageComponent) { throw new Error("BgImageComponent not found"); }
 
         const visibilityComponent = this.getVisibilityComponentFromTextEntity();
 
-        const x = positionComponent.x;
-        const y = positionComponent.y;
+/*         const x = positionComponent.x;
+        const y = positionComponent.y; */
+        const x = 960;
+        const y = 540;
         const key = bgImageComponent.imageKey;
 
         this.backgroundImage = this.scene.add.image(x, y, key);
         this.backgroundImage.setVisible(visibilityComponent.isVisible);
         this.backgroundImage.setDepth(GUIConstants.GUI_DEPTH - 4);
+
+        this.backgroundImage.setScrollFactor(0);
     }
 
     /**
@@ -138,8 +142,8 @@ export class DialogueGUISystem {
         const crystalCloseUp = this.makeCloseUpImageCrystal();
         const image = new GUIImageComponent(crystalCloseUp);
 
-        const { movement, interact, collect, inventory, transition } = crystalInstructions.instructions;
-        const instructions = new InstructionContentComponent(movement, interact, collect, inventory, transition);
+        const { movement, interact, collect, inventory, transition, firstBattle } = crystalInstructions.instructions;
+        const instructions = new InstructionContentComponent(movement, interact, collect, inventory, transition, firstBattle);
     
         this.entityManager.addComponent(crystalID, ComponentID.INSTRUCTION_CONTENT, instructions);
         this.entityManager.addComponent(crystalID, ComponentID.GUI_IMAGE, image);
@@ -246,6 +250,14 @@ export class DialogueGUISystem {
             this.closeUpImage = undefined;
         });
 
+        this.scene.events.once(GUIEvents.SHOW_FIRSTBATTLE_INSTRUCTION, () => {
+            const instructions = this.getInstructionContentComponentFromCrystalEntity();
+            const closeUpImage = this.getGUIImageComponentFromCrystalEntity();
+            this.updateTextContent(instructions.firstBattle);
+            this.updateCloseUpImage(closeUpImage.image);
+            this.setTextVisibility(true);
+        });
+
         // TODO: Event for instructions before transitioning to dark world and imforming mila about missing parents
     }
 
@@ -254,6 +266,13 @@ export class DialogueGUISystem {
      */
     public update(): void {
         this.updateTextPosition();
+
+        const sceneKey = this.scene.scene.key;
+        if(sceneKey === "LightWorldScene") {
+            this.changeBackgroundImageForWorld("dialogue_background_light");
+        } else {
+            this.changeBackgroundImageForWorld("dialogue_background_dark");
+        }
     }
 
     /**
@@ -270,8 +289,11 @@ export class DialogueGUISystem {
         const textPositionComponent = this.getPositionComponentFromTextEntity();
         const guiTextComponent = this.getGUITextComponentFromTextEntity();
 
-        textPositionComponent.x = playerPositionComponent.x;
-        textPositionComponent.y = playerPositionComponent.y + GUIConstants.DIALOGUE_GUI_OFFSET_Y;
+/*         textPositionComponent.x = playerPositionComponent.x;
+        textPositionComponent.y = playerPositionComponent.y + GUIConstants.DIALOGUE_GUI_OFFSET_Y; */
+
+        textPositionComponent.x = 960;
+        textPositionComponent.y = 540;
 
         guiTextComponent.text.x = textPositionComponent.x + GUIConstants.DIALOGUE_INTERNAL_TEXT_OFFSET_X;
         guiTextComponent.text.y = textPositionComponent.y + GUIConstants.DIALOGUE_INTERNAL_TEXT_OFFSET_Y;
@@ -293,7 +315,7 @@ export class DialogueGUISystem {
         const textPositionComponent = this.getPositionComponentFromTextEntity();
 
         this.backgroundImage.x = textPositionComponent.x;
-        this.backgroundImage.y = textPositionComponent.y + GUIConstants.DIALOGUE_GUI_BACKGROUND_OFFSET_Y;
+        this.backgroundImage.y = textPositionComponent.y;
 
         this.updateBackgroundSize();
     }
@@ -376,6 +398,13 @@ export class DialogueGUISystem {
         }
     }
 
+    private changeBackgroundImageForWorld(imageKey: string): void {
+        const bgImageComponent = this.getBgImageComponentFromTextEntity();
+
+        bgImageComponent.imageKey = imageKey;
+        this.backgroundImage.setTexture(imageKey);
+    }
+
     /**
      * Creates a Phaser text object with a default message and style.
      *
@@ -383,8 +412,10 @@ export class DialogueGUISystem {
      */
     private makeText(): Text {
         const content = "Empty Starter Text";
-        const x = Constants.SPAWN_COORDINATES.X;
-        const y = Constants.SPAWN_COORDINATES.Y;
+/*         const x = Constants.SPAWN_COORDINATES.X;
+        const y = Constants.SPAWN_COORDINATES.Y; */
+        const x = 960;
+        const y = 540;
         const style: TextStyle = {
             color: "#000000",
             wordWrap: {
@@ -396,6 +427,7 @@ export class DialogueGUISystem {
         };
         const text = this.scene.add.text(x, y, content, style);
         text.setDepth(GUIConstants.GUI_DEPTH -3);
+        text.setScrollFactor(0);
 
         return text;
     }
@@ -432,6 +464,12 @@ export class DialogueGUISystem {
     private getPositionComponentFromTextEntity(): PositionComponent {
         const component = this.textEntity.components.get(ComponentID.POSITION) as PositionComponent | undefined;
         if(!component) { throw new Error("PositionComponent cannot be found."); }
+        return component;
+    }
+
+    private getBgImageComponentFromTextEntity(): BgImageComponent {
+        const component = this.textEntity.components.get(ComponentID.BGIMAGE) as BgImageComponent | undefined;
+        if(!component) { throw new Error("BgImageComponent cannot be found."); };
         return component;
     }
 
