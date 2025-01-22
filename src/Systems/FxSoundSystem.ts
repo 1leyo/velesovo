@@ -63,5 +63,50 @@ export class FxSoundSystem {
                 volume: 1
             });
         });
+
+        this.scene.events.on(SoundEvents.SELECTION_DISABLED, () => {
+            this.scene.sound.play("snd_SelectionDisabled", {
+                volume: 1
+            });
+        });
+
+        this.scene.events.on(SoundEvents.COMBAT, (animationKey: string) => {
+            switch (animationKey) {
+                case "mila_attack":
+                    this.scene.sound.play("snd_MilaAttack", {
+                        volume: 1
+                    });
+                    this.scene.sound.play("snd_UmrunDamage", {
+                        volume: 1
+                    });
+                    break;
+                case "mila_protection":
+                    this.scene.sound.play("snd_MilaProtection", {
+                        volume: 1
+                    });
+                    break;
+                case "umrun_attack":
+                    this.scene.sound.play("snd_UmrunAttack", {
+                        volume: 1
+                    });
+                    this.scene.sound.play("snd_UmrunDamage", {
+                        volume: 0.5
+                    });
+                    break;
+                case "leshy_attack":
+                    this.scene.sound.play("snd_LeshyAttack", {
+                        volume: 1
+                    });
+                    break;
+                case "mila_root_attack":
+                    this.scene.sound.play("snd_roots", {
+                        volume: 1
+                    });
+                    break;
+                default:
+                    console.log("No sound found for key:", animationKey);
+            }
+        });
+
     }
 }
