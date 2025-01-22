@@ -119,4 +119,11 @@ export class StateManager {
 
         return position;
     }
+
+    /**
+     * Resets all game state.
+     */
+    public resetGameState(): void {
+        localStorage.clear();
+    }
 }

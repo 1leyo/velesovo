@@ -40,48 +40,56 @@ export class FxSoundSystem {
             sound.destroy();
         });
 
+        this.scene.events.off(SoundEvents.COLLECT_COLLECTIBLE);
         this.scene.events.on(SoundEvents.COLLECT_COLLECTIBLE, () => {
             this.scene.sound.play("snd_Collectible", {
                 volume: 1
             });
         });
 
+        this.scene.events.off(SoundEvents.DIALOGUE);
         this.scene.events.on(SoundEvents.DIALOGUE, () => {
             this.scene.sound.play("snd_Dialogue", {
                 volume: 1
             });
         });
 
+        this.scene.events.off(SoundEvents.INVENTORY);
         this.scene.events.on(SoundEvents.INVENTORY, () => {
             this.scene.sound.play("snd_Inventory", {
                 volume: 1
             });
         });
 
+        this.scene.events.off(SoundEvents.QUEST_DONE);
         this.scene.events.on(SoundEvents.QUEST_DONE, () => {
             this.scene.sound.play("snd_QuestDone", {
                 volume: 1
             });
         });
 
+        this.scene.events.off(SoundEvents.TRANSITION);
         this.scene.events.on(SoundEvents.TRANSITION, () => {
             this.scene.sound.play("snd_Transition", {
                 volume: 1
             });
         });
 
+        this.scene.events.off(SoundEvents.SELECTION_DISABLED);
         this.scene.events.on(SoundEvents.SELECTION_DISABLED, () => {
             this.scene.sound.play("snd_SelectionDisabled", {
                 volume: 1
             });
         });
 
+        this.scene.events.off(SoundEvents.POTION);
         this.scene.events.on(SoundEvents.POTION, () => {
             this.scene.sound.play("snd_Potion", {
                 volume: 1
             });
         });
 
+        this.scene.events.off(SoundEvents.COMBAT);
         this.scene.events.on(SoundEvents.COMBAT, (animationKey: string) => {
             switch (animationKey) {
                 case "mila_attack":
