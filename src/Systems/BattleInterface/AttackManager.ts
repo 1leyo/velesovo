@@ -4,6 +4,7 @@ import {EntityManager} from "../../Entity/EntityManager.ts";
 import { CombatEvents } from "../../Constants/CombatEvents.ts";
 import {Combat} from "../../Constants/Combat.ts";
 import {CombatSystem} from "../DarkWorld/CombatSystem.ts";
+import { SoundEvents } from "../../Constants/SoundEvents.ts";
 
 export class AttackManager {
     private scene: Phaser.Scene;
@@ -152,6 +153,8 @@ export class AttackManager {
             this.onCloseCallback = null;
         }
         console.log("Inventory closed. Switched back to ActionIcons.");
+
+        this.scene.events.emit(SoundEvents.CHANGE_SELECTION);
     }
 
     /**
@@ -168,6 +171,8 @@ export class AttackManager {
         ) % this.attackIcons.length;
         const currentIcon = this.attackIcons[this.selectedIconIndex];
         currentIcon.setTexture(`${currentIcon.texture.key.replace("_light", "_dark")}`);
+
+        this.scene.events.emit(SoundEvents.CHANGE_SELECTION);
     }
 
     /**
@@ -177,6 +182,8 @@ export class AttackManager {
     private performAction(): void {
         const selectedIcon = this.attackIcons[this.selectedIconIndex];
         const enemyID = this.enemyIDs[this.selectedIconIndex];
+
+        this.scene.events.emit(SoundEvents.CHANGE_SELECTION);
 
         if(!enemyID) {
             console.warn(`No enemy ID found for selected index: ${this.selectedIconIndex}`);
