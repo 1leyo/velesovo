@@ -33,7 +33,6 @@ export class TriggerzoneFactory implements Factory {
 
     private registerEvents(): void {
         this.scene.events.on(CombatEvents.ACTIVATE_TRIGGERZONE, (npcKey: string) => {
-            console.log("Starting activation of triggerzone for npc ", npcKey);
             this.makeTriggerzoneFromNPCKey(npcKey);
         });
     }
@@ -42,7 +41,6 @@ export class TriggerzoneFactory implements Factory {
     private makeTriggerzone(id: string, x: number, y: number, width: number, height: number, active: boolean): void {
         if(!active) { return; }
 
-        console.log("Triggerzone " + id);
         const entityID = this.entityManager.addEntity();
 
         const idComponent = new IDComponent(id);
@@ -65,9 +63,7 @@ export class TriggerzoneFactory implements Factory {
 
     private makeTriggerzoneFromNPCKey(npcKey: string): void {
         for(const zone of triggerzones.triggerzones) {
-            console.log("Checking Triggerzone " + zone.id);
             if(zone.id === npcKey) {
-                console.log("Found Triggerzone " + zone.id);
                 this.makeTriggerzone(
                     zone.id,
                     zone.position.x,
