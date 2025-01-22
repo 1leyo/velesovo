@@ -12,6 +12,7 @@ export enum SoundEvents {
     BG_STOP = "bgStop",
     TRANSITION = "transition",
     INVENTORY = "inventory",
+    QUEST_DONE = "questDone",
     SELECTION_DISABLED = "selectDisabled",
     COMBAT = "combat",
     POTION = "potion"
