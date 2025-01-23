@@ -62,7 +62,7 @@ export class DarkWorldScene extends Phaser.Scene {
         const enemyInformationRenderSystem = new EnemyInformationRenderSystem(this.entityManager);
         enemyInformationRenderSystem.create();
 
-        this.combatSystem = new CombatSystem(this.entityManager, this, player, enemies, enemyIDs);
+        this.combatSystem = new CombatSystem(this.entityManager, this, player, enemies, enemyIDs, this);
         this.combatSystem.create();
 
         this.makeSound();
