@@ -12,6 +12,7 @@ import { InstructionContentComponent } from "../Components/InstructionContentCom
 import { GUIImageComponent } from "../Components/GUIImageComponent.ts";
 import { GUIConstants } from "../Constants/GUIConstants.ts";
 import crystalInstructions from "../JSON/crystal_instructions.json";
+import { DarkWorldScene } from "../Scenes/DarkWorldScene.ts";
 import Text = Phaser.GameObjects.Text;
 import TextStyle = Phaser.Types.GameObjects.Text.TextStyle;
 import Image = Phaser.GameObjects.Image;
@@ -54,6 +55,17 @@ export class DialogueGUISystem {
         this.initializeDialogueBox();
         this.initializeEventSubscriptions();
         this.initializeCrystalEvents();
+
+        if(this.scene.scene.key === "DarkWorldScene") {
+            const currentScene = this.scene as DarkWorldScene;
+            const levelID = currentScene.getLevelID();
+            if(levelID === "npc_witch") {
+                this.scene.events.emit(GUIEvents.SHOW_LESHY_INSTRUCTION);
+                this.scene.time.delayedCall(20000, () => {
+                    this.scene.events.emit(GUIEvents.HIDE_LESHY_INSTRUCTION);
+                });
+            }
+        }
     }
 
     /**
@@ -149,7 +161,7 @@ export class DialogueGUISystem {
             instructionsData.inventory, instructionsData.transition, instructionsData.umrun,
             instructionsData.combatRound, instructionsData.potions, instructionsData.attack,
             instructionsData.delayedAttack, instructionsData.perfectAttack, instructionsData.block,
-            instructionsData.delayedBlock, instructionsData.perfectBlock
+            instructionsData.delayedBlock, instructionsData.perfectBlock, instructionsData.leshy
         );
     
         this.entityManager.addComponent(crystalID, ComponentID.INSTRUCTION_CONTENT, instructions);
@@ -222,11 +234,13 @@ export class DialogueGUISystem {
                 this.updateTextContent(instructions[instructionKey]);
                 this.updateCloseUpImage(closeUpImage.image);
                 this.setDialogueVisibility(true);
+                this.scene.events.off(showEvent);
             });
 
             if(hideEvent) {
                 this.scene.events.once(hideEvent, () => {
                     this.setDialogueVisibility(false);
+                    this.scene.events.off(hideEvent);
                 });
             }
         };
@@ -244,6 +258,7 @@ export class DialogueGUISystem {
         handleInstructionEvent("block", GUIEvents.SHOW_BLOCK_INSTRUCTION, GUIEvents.HIDE_BLOCK_INSTRUCTION);
         handleInstructionEvent("delayedBlock", GUIEvents.SHOW_DELAYEDBLOCK_INSTRUCTION, GUIEvents.HIDE_DELAYEDBLOCK_INSTRUCTION);
         handleInstructionEvent("perfectBlock", GUIEvents.SHOW_PERFECTBLOCK_INSTRUCTION, GUIEvents.HIDE_PERFECTBLOCK_INSTRUCTION);
+        handleInstructionEvent("leshy", GUIEvents.SHOW_LESHY_INSTRUCTION, GUIEvents.HIDE_LESHY_INSTRUCTION);
     }
 
     /**
