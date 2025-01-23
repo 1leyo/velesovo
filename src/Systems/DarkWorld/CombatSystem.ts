@@ -180,7 +180,7 @@ export class CombatSystem {
         this.scene.time.delayedCall(1000, () => {
 
 
-            if (this.reactionKeyHit) {
+            if(this.reactionKeyHit) {
                 multiplierValue = Combat.DAMAGE_MULTIPLIER; // 1.5
                 this.scene.events.emit(GUIEvents.SHOW_PERFECTATTACK_INSTRUCTION);
                 this.scene.time.delayedCall(5000, () => {
