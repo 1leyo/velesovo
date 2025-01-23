@@ -6,7 +6,7 @@
       "y": 500,
       "name": "Umrun1",
       "enemyType": "minion",
-      "maxHealth": 50,
+      "maxHealth": 30,
       "attackDamage": 10,
       "hasMagic": false,
       "maxMagic": 0
@@ -17,7 +17,7 @@
       "y": 600,
       "name": "Umrun2",
       "enemyType": "minion",
-      "maxHealth": 50,
+      "maxHealth": 30,
       "attackDamage": 10,
       "hasMagic": false,
       "maxMagic": 0
@@ -28,7 +28,7 @@
       "y": 700,
       "name": "Umrun3",
       "enemyType": "minion",
-      "maxHealth": 50,
+      "maxHealth": 30,
       "attackDamage": 10,
       "hasMagic": false,
       "maxMagic": 0
@@ -39,7 +39,7 @@
       "y": 500,
       "name": "Umrun1",
       "enemyType": "minion",
-      "maxHealth": 20,
+      "maxHealth": 15,
       "attackDamage": 10,
       "hasMagic": false,
       "maxMagic": 0
@@ -50,7 +50,7 @@
       "y": 600,
       "name": "Umrun2",
       "enemyType": "minion",
-      "maxHealth": 20,
+      "maxHealth": 15,
       "attackDamage": 10,
       "hasMagic": false,
       "maxMagic": 0
@@ -61,7 +61,7 @@
       "y": 700,
       "name": "Umrun3",
       "enemyType": "minion",
-      "maxHealth": 20,
+      "maxHealth": 15,
       "attackDamage": 10,
       "hasMagic": false,
       "maxMagic": 0
@@ -69,10 +69,10 @@
     {
       "key": "leshy_startPosition",
       "x": 1400,
-      "y": 700,
+      "y": 600,
       "name": "Leshy",
       "enemyType": "boss",
-      "maxHealth": 150,
+      "maxHealth": 60,
       "attackDamage": 20,
       "hasMagic": true,
       "maxMagic": 3
