@@ -70,7 +70,7 @@
       "key": "leshy_startPosition",
       "x": 1400,
       "y": 700,
-      "name": "Umrun3",
+      "name": "Leshy",
       "enemyType": "boss",
       "maxHealth": 150,
       "attackDamage": 20,
