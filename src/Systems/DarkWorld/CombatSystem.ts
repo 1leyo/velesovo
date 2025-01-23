@@ -772,6 +772,8 @@ export class CombatSystem {
         const sprite = spriteComponent.sprite;
         sprite.setAlpha(0);
         sprite.disableInteractive();
+
+        this.entityManager.removeEntity(enemy);
     }
 
     /**
