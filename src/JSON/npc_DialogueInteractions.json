@@ -34,7 +34,7 @@
           "reward": null
         },
         {
-          "content": "Ah, da bist du ja! Vielen Dank für deine Hilfe! Jetzt muss ich im Winter nicht frieren! Hier ein kleines Dankeschön.",
+          "content": "Ah, da bist du ja! Vielen Dank für deine Hilfe! Jetzt muss ich im Winter nicht frieren! Hier ein kleines Dankeschön. Vielleicht kannst du auch mal wieder Fischer Matej ganz oben im Norden besuchen gehen?",
           "isCompleted": false,
           "condition": {
             "collectibleKey": "collectible_wool",
