@@ -42,17 +42,11 @@ export class ButtonSystem {
 
         this.registerEvents();
         for(const entity of buttonEntities) {
-            const idComponent = entity.components.get(ComponentID.ID) as IDComponent;
-            const guiImageComponent = entity.components.get(ComponentID.GUI_IMAGE) as GUIImageComponent;
-            const actionKeyComponent = entity.components.get(ComponentID.ACTION_KEY) as ActionKeyComponent;
-            const guiTextComponent = entity.components.get(ComponentID.GUI_TEXT) as GUITextComponent;
-            const visibilityComponent = entity.components.get(ComponentID.VISIBILITY) as VisibilityComponent;
-
-            if(!idComponent) { throw new Error("IDComponent not found."); }
-            if(!guiImageComponent) { throw new Error("GUIImageComponent not found."); }
-            if(!actionKeyComponent) { throw new Error("ActionKeyComponent not found."); }
-            if(!guiTextComponent) { throw new Error("GUITextComponent not found."); }
-            if(!visibilityComponent) { throw new Error("VisibilityComponent not found."); }
+            const idComponent = entity.getComponent<IDComponent>(ComponentID.ID);
+            const guiImageComponent = entity.getComponent<GUIImageComponent>(ComponentID.GUI_IMAGE);
+            const actionKeyComponent = entity.getComponent<ActionKeyComponent>(ComponentID.ACTION_KEY);
+            const guiTextComponent = entity.getComponent<GUITextComponent>(ComponentID.GUI_TEXT);
+            const visibilityComponent = entity.getComponent<VisibilityComponent>(ComponentID.VISIBILITY);
 
             this.emitEvents(idComponent, guiImageComponent, guiTextComponent, actionKeyComponent, visibilityComponent);
         }
@@ -136,6 +130,11 @@ export class ButtonSystem {
         });
     }
 
+    /**
+     * Sets the visibility of the back button depending on whether the inventory is open or closed.
+     *
+     * @param {boolean} isVisible - If the back button should be visible or not
+     */
     private setVisibilityBackButton(isVisible: boolean): void {
         const buttonEntities = this.entityManager.getEntitiesWithComponents([
             ComponentID.ID,

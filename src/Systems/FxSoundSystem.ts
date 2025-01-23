@@ -132,7 +132,7 @@ export class FxSoundSystem {
                     }, 2000);
                     break;
                 default:
-                    console.warn("No sound found for key:", animationKey);
+                    break;
             }
         });
 

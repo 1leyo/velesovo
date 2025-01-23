@@ -26,13 +26,8 @@ export class BgSoundSystem {
     public create(): void {
         this.initializeBgSound();
 
-        this.scene.events.on(SoundEvents.BG_PLAY, () => {
-            this.playSound();
-        });
-
-        this.scene.events.on(SoundEvents.BG_STOP, () => {
-            this.stopSound();
-        });
+        this.scene.events.on(SoundEvents.BG_PLAY, () => { this.playSound(); });
+        this.scene.events.on(SoundEvents.BG_STOP, () => { this.stopSound(); });
     }
 
     /**
@@ -41,11 +36,7 @@ export class BgSoundSystem {
      */
     private initializeBgSound(): void {
         const bgSoundEntity = this.entityManager.getEntitiesWithComponents([ComponentID.BG_SOUND])[0];
-        const bgSoundComponent = bgSoundEntity.components.get(ComponentID.BG_SOUND) as BgSoundComponent | undefined;
-
-        if(!bgSoundComponent) {
-            throw new Error("BgSoundComponent not found.");
-        }
+        const bgSoundComponent = bgSoundEntity.getComponent<BgSoundComponent>(ComponentID.BG_SOUND);
 
         this.audioKey = bgSoundComponent.audioKey;
     }
@@ -79,6 +70,9 @@ export class BgSoundSystem {
         this.cleanUpOldBgSoundEntities();
     }
 
+    /**
+     * Deletes the bgSound entity from the previews scene to avoid double entities.
+     */
     private cleanUpOldBgSoundEntities(): void {
         const bgSoundEntities = this.entityManager.getEntitiesWithComponents([ComponentID.BG_SOUND]);
         bgSoundEntities.forEach((entity) => {

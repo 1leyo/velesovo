@@ -26,11 +26,8 @@ export class PreloadScene extends Phaser.Scene {
         this.loadButtonsJson();
         this.loadCutScene();
         this.loadStoryItems();
-
         this.loadBattleInterfaceAssets();
-
         this.loadBattleAnimation();
-
         this.loadDarkWorldAssets();
 
         this.load.on("complete", () => {
@@ -52,13 +49,10 @@ export class PreloadScene extends Phaser.Scene {
 
     private loadBackgrounds(): void {
         this.load.setPath(FilePaths.BACKGROUNDS);
-
         this.load.image("background", "main_menu.png");
         this.load.image("bg_level", "level_menu.png");
         this.load.image("pause_menu_lw", "pause_menu_lw.png");
-        this.load.image("pause_menu_dw", "pause_menu_dw.png");
         this.load.image("settings_menu_lw", "settings_menu_lw.png");
-        this.load.image("settings_menu_dw", "settings_menu_dw.png");
         this.load.image("settings_menu_main", "settings_menu_main.png");
     }
 
@@ -217,7 +211,6 @@ export class PreloadScene extends Phaser.Scene {
     private loadStoryItems(): void {
         this.load.setPath(FilePaths.STORYITEMS);
         this.load.image("crystal", "crystal.png");
-        this.load.image("paperScroll", "paperScroll.png");
     }
 
     private loadDarkWorldAssets(): void {
