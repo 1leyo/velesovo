@@ -17,9 +17,10 @@ export class EndScene extends Phaser.Scene {
 
         if(!this.input.keyboard) { throw new Error(ErrorMessage.KEYBOARD_INPUT_NOT_AVAILABLE); }
 
-        this.stateManager.resetGameState();
-
         this.input.keyboard.on("keydown-ENTER", () => this.scene.start("MainMenuScene"));
+
+        this.stateManager = StateManager.getInstance();
+        this.stateManager.resetGameState();
     }
 
     private makeDisplayText(): void {
@@ -29,7 +30,7 @@ export class EndScene extends Phaser.Scene {
             color: "#ffffff"
         }).setOrigin(0.5,0.5);
 
-        this.add.text(960, 800, "Glückwunsch! Du hast das erste Kapitel bestanden.", {
+        this.add.text(960, 700, "Glückwunsch! Du hast das erste Kapitel bestanden.", {
             fontFamily: "Gurmukhi",
             fontSize: "50px",
             color: "#ffffff"
@@ -37,14 +38,21 @@ export class EndScene extends Phaser.Scene {
 
         this.add.text(960, 1000, "Drücke Enter", {
             fontFamily: "Gurmukhi",
-            fontSize: "50px",
+            fontSize: "35px",
             color: "#ffffff"
         }).setOrigin(0.5, 0.5);
     }
 
     private showVideo(): void {
+        if(!this.input.keyboard) { throw new Error(ErrorMessage.KEYBOARD_INPUT_NOT_AVAILABLE); }
+        this.input.keyboard.on("keydown-X", () => {
+            video.stop();
+            video.destroy();
+            this.makeDisplayText();
+        });
+
         const video = this.add.video(0, 0, "cs_paperScroll");
-        video.setDepth(100);
+        video.setDepth(10);
         video.setOrigin(0, 0);
         video.play(true);
 
