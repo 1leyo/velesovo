@@ -1,7 +1,6 @@
 import { Entity } from "../Entity/Entity.ts";
 import { EntityManager } from "../Entity/EntityManager.ts";
 import { ComponentID } from "../Constants/ComponentID.ts";
-import { ActionPromptComponent } from "../Components/ActionPromptComponent.ts";
 import { GUIEvents } from "../Constants/GUIEvents.ts";
 import { ActionPromptSystem } from "./ActionPromptSystem.ts";
 import { SpriteComponent } from "../Components/SpriteComponent.ts";
@@ -84,7 +83,6 @@ export class StoryItemSystem {
      * Checks if any storyItem is within interaction range of the player.
      *
      * @returns {boolean} - `true` if a story item is nearby, `false` otherwise.
-     * @throws {Error} - If the player's sprite component or any story item's sprite component is not found.
      */
     public storyItemNearby(): boolean {
         const playerSpriteComponent = this.playerEntity.getComponent<SpriteComponent>(ComponentID.SPRITE);
@@ -103,8 +101,6 @@ export class StoryItemSystem {
 
     /**
      * Initializes references to the player and story item entities required for emitting cut scenes.
-     *
-     * @throws {Error} - If the player entity does not exist or required components are missing.
      */
     private initializeEntityReferences(): void {
         this.playerEntity = this.entityManager.getEntitiesWithComponents([
@@ -121,19 +117,8 @@ export class StoryItemSystem {
 
     /**
      * Initializes the action prompt for the story item.
-     *
-     * @throws {Error} - If the action prompt component is not found.
      */
     private initializeActionPrompt(): void {
-        const actionPromptEntities = this.entityManager.getEntitiesWithComponent(ComponentID.ACTION_PROMPT);
-
-        actionPromptEntities.forEach((entity: Entity) => {
-            const actionPromptComponent = entity.components.get(
-                ComponentID.ACTION_PROMPT
-            ) as ActionPromptComponent | undefined;
-            if(!actionPromptComponent) { throw new Error("ActionPrompt component does not exist."); }
-        });
-
         this.actionPromptSystem = new ActionPromptSystem(this.entityManager, this.scene);
         this.actionPromptSystem.create();
     }
