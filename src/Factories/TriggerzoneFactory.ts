@@ -25,6 +25,8 @@ export class TriggerzoneFactory implements Factory {
      */
     private scene: Phaser.Scene;
 
+    private state: Map<string, boolean>;
+
     /**
      * Creates an instance of the `TriggerzoneFactory`.
      *
@@ -34,6 +36,7 @@ export class TriggerzoneFactory implements Factory {
     constructor(entity: EntityManager, scene: Phaser.Scene) {
         this.entityManager = entity;
         this.scene = scene;
+        this.state = new Map<string, boolean>();
     }
 
     /**
@@ -111,6 +114,10 @@ export class TriggerzoneFactory implements Factory {
      * @returns {void}
      */
     private makeTriggerzoneFromNPCKey(npcKey: string): void {
+        if(this.state.has(npcKey)) {
+            return;
+        }
+
         for(const zone of triggerzones.triggerzones) {
             if(zone.id === npcKey) {
                 this.makeTriggerzone(
@@ -122,6 +129,7 @@ export class TriggerzoneFactory implements Factory {
                     true
                 );
 
+                this.state.set(npcKey, true);
                 return;
             }
         }
