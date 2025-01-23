@@ -69,8 +69,6 @@ export class CombatSystem {
     }
 
     public create(): void {
-        console.log("Initializing combat system...");
-
         this.registerCrystalInstructionEvents();
 
         const enemyIDs = this.getEnemyIDs();
