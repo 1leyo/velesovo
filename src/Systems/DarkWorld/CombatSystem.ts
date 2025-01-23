@@ -18,6 +18,7 @@ import { ActionIconsManager } from "../ActionIconsManager.ts";
 import { StatusComponent } from "../../Components/StatusComponent.ts";
 import { SoundEvents } from "../../Constants/SoundEvents.ts";
 import { SceneTransitionSystem } from "../SceneTransitionSystem.ts";
+import { DarkWorldScene } from "../../Scenes/DarkWorldScene.ts";
 
 
 export class CombatSystem {
@@ -41,11 +42,15 @@ export class CombatSystem {
 
     private sceneTransitionSystem: SceneTransitionSystem;
 
+    private darkWorldScene: DarkWorldScene;
+
     constructor(
         entityManager: EntityManager,
-        scene: Phaser.Scene, player:
-            Entity, enemies: Entity[],
-        enemyIDs: string | string[]
+        scene: Phaser.Scene,
+        player: Entity,
+        enemies: Entity[],
+        enemyIDs: string | string[],
+        darkWorldScene: DarkWorldScene
     ) {
         this.entityManager = entityManager;
         this.scene = scene;
@@ -63,6 +68,7 @@ export class CombatSystem {
         this.healthSystem = new HealthSystem();
         this.actionIconsManager = new ActionIconsManager(this.scene, this.entityManager, this);
         this.defenseMultiplier = 1;
+        this.darkWorldScene = darkWorldScene;
     }
 
     public create(): void {
@@ -579,6 +585,13 @@ export class CombatSystem {
         this.offsetPlayerPosition();
 
         this.scene.events.emit(SoundEvents.BG_STOP);
+
+        if(this.darkWorldScene.getLevelID() === "npc_witch") {
+            this.sceneTransitionSystem = new SceneTransitionSystem(this.scene, "EndScene", undefined);
+            this.sceneTransitionSystem.create();
+            return;
+        }
+
         this.sceneTransitionSystem = new SceneTransitionSystem(this.scene, "LightWorldScene", undefined);
         this.sceneTransitionSystem.create();
     }
