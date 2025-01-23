@@ -30,11 +30,7 @@ export class ActionPromptSystem {
         const actionPromptEntities = this.entityManager.getEntitiesWithComponent(ComponentID.ACTION_PROMPT);
 
         actionPromptEntities.forEach((entity: Entity) => {
-            const actionPromptComponent = entity.components.get(
-                ComponentID.ACTION_PROMPT
-            ) as ActionPromptComponent | undefined;
-
-            if(!actionPromptComponent) { throw new Error("ActionPrompt component does not exist."); }
+            const actionPromptComponent = entity.getComponent<ActionPromptComponent>(ComponentID.ACTION_PROMPT);
 
             const prompt = this.scene.add.sprite(
                 actionPromptComponent.positionX,
