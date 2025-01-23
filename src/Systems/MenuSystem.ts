@@ -203,7 +203,7 @@ export class MenuSystem {
             case "Spiel beenden":
                 this.scene.events.emit(SoundEvents.BG_STOP);
                 this.scene.scene.start("MainMenuScene");
-                this.scene.scene.stop();
+                this.scene.scene.stop("LightWorldScene");
                 break;
             case "Zurück":
                 if(this.scene.scene.key === "SettingsMenuMain") {
