@@ -12,19 +12,6 @@
       ],
       "scale": 0.15,
       "isVisible": true
-    },
-    {
-      "id": "paperScroll",
-      "spriteKey": "paperScroll",
-      "videoKey": "cs_paperScroll",
-      "position": [
-        {
-          "x": 3815,
-          "y": 3365
-        }
-      ],
-      "scale": 0.07,
-      "isVisible": false
     }
   ]
 }
