@@ -55,9 +55,7 @@ export class MenuSystem {
      */
     private setBackground(): void {
         const backgroundEntity = this.entityManager.getEntitiesWithComponent(ComponentID.BGIMAGE)[0];
-        const backgroundComponent = backgroundEntity.components.get(ComponentID.BGIMAGE) as BgImageComponent;
-
-        if(!backgroundComponent) { throw new Error("BgImageComponent not found."); }
+        const backgroundComponent = backgroundEntity.getComponent<BgImageComponent>(ComponentID.BGIMAGE);
 
         this.scene.add.image(this.scene.scale.width / 2, this.scene.scale.height / 2, backgroundComponent.imageKey);
     }
@@ -190,9 +188,6 @@ export class MenuSystem {
                 } else if(this.scene.scene.key === "PauseMenuLW") {
                     this.scene.scene.start("SettingsMenuLW");
                     this.scene.scene.stop();
-                } else if(this.scene.scene.key === "PauseMenuDW"){
-                    this.scene.scene.start("SettingsMenuDW");
-                    this.scene.scene.stop();
                 }
                 break;
             case "Play":
@@ -217,14 +212,16 @@ export class MenuSystem {
                 } else if(this.scene.scene.key === "SettingsMenuLW") {
                     this.scene.scene.start("PauseMenuLW");
                     this.scene.scene.stop();
-                } else if(this.scene.scene.key === "SettingsMenuDW"){
-                    this.scene.scene.start("PauseMenuDW");
-                    this.scene.scene.stop();
                 }
                 break;
         }
     }
 
+    /**
+     * Creates a scene transition system.
+     *
+     * @param {string} nextScene - The scene key of the upcoming scene
+     */
     private sceneTransition(nextScene: string): void {
         this.sceneTransitionSystem = new SceneTransitionSystem(this.scene, nextScene, undefined);
         this.sceneTransitionSystem.create();
