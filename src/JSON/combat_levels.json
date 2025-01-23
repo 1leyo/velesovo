@@ -1,19 +1,11 @@
 {
   "levels": [
     {
-      "id": "test_zone",
-      "enemies": [
-        "umrun_startPosition1",
-        "umrun_startPosition2",
-        "umrun_startPosition3"
-      ]
-    },
-    {
       "id": "npc_villager",
       "enemies": [
-        "umrun_startPosition1",
-        "umrun_startPosition2",
-        "umrun_startPosition3"
+        "umrun_easy_startPosition1",
+        "umrun_easy_startPosition2",
+        "umrun_easy_startPosition3"
       ]
     },
     {
@@ -27,9 +19,7 @@
     {
       "id": "npc_witch",
       "enemies": [
-        "umrun_startPosition1",
-        "umrun_startPosition2",
-        "umrun_startPosition3"
+        "leshy_startPosition"
       ]
     }
   ]

@@ -284,5 +284,8 @@ export class PreloadScene extends Phaser.Scene {
         this.load.image("umrun_startPosition1", "umrun_startPosition.png");
         this.load.image("umrun_startPosition2", "umrun_startPosition.png");
         this.load.image("umrun_startPosition3", "umrun_startPosition.png");
+        this.load.image("umrun_easy_startPosition1", "umrun_startPosition.png");
+        this.load.image("umrun_easy_startPosition2", "umrun_startPosition.png");
+        this.load.image("umrun_easy_startPosition3", "umrun_startPosition.png");
     }
 }

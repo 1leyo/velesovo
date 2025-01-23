@@ -103,7 +103,7 @@
           "reward": null
         },
         {
-          "content": "Ah, du hast die Äste. Danke für deine Hilfe. Hier hast du ein Geschenk von mir. Möge es dir von Nutzen sein",
+          "content": "Ah, du hast die Äste. Danke für deine Hilfe. Hier hast du ein Geschenk von mir. Möge es dir von Nutzen sein! Nun braucht auch meine Schwester deine Hilfe, folge dem Weg ins Nachbardorf, um sie zu finden!",
           "isCompleted": false,
           "condition": {
             "collectibleKey": "collectible_branches",

@@ -34,6 +34,39 @@
       "maxMagic": 0
     },
     {
+      "key": "umrun_easy_startPosition1",
+      "x": 1200,
+      "y": 500,
+      "name": "Umrun1",
+      "enemyType": "minion",
+      "maxHealth": 20,
+      "attackDamage": 10,
+      "hasMagic": false,
+      "maxMagic": 0
+    },
+    {
+      "key": "umrun_easy_startPosition2",
+      "x": 1600,
+      "y": 600,
+      "name": "Umrun2",
+      "enemyType": "minion",
+      "maxHealth": 20,
+      "attackDamage": 10,
+      "hasMagic": false,
+      "maxMagic": 0
+    },
+    {
+      "key": "umrun_easy_startPosition3",
+      "x": 1400,
+      "y": 700,
+      "name": "Umrun3",
+      "enemyType": "minion",
+      "maxHealth": 20,
+      "attackDamage": 10,
+      "hasMagic": false,
+      "maxMagic": 0
+    },
+    {
       "key": "leshy_startPosition",
       "x": 1400,
       "y": 700,
