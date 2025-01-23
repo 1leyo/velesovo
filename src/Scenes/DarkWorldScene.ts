@@ -67,7 +67,7 @@ export class DarkWorldScene extends Phaser.Scene {
         this.dialogueGUISystem = new DialogueGUISystem(this.entityManager, this);
         this.dialogueGUISystem.create();
 
-        this.combatSystem = new CombatSystem(this.entityManager, this, player, enemies, enemyIDs);
+        this.combatSystem = new CombatSystem(this.entityManager, this, player, enemies, enemyIDs, this);
         this.combatSystem.create();
 
         this.makeSound();

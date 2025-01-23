@@ -57,7 +57,7 @@ export class StoryItemSystem {
                 this.scene.events.emit(SoundEvents.BG_STOP);
 
                 if(!this.scene.input.keyboard) { throw new Error(ErrorMessage.KEYBOARD_INPUT_NOT_AVAILABLE); }
-                this.scene.input.keyboard.on("keydown-ENTER", () => {
+                this.scene.input.keyboard.on("keydown-X", () => {
                     video.stop();
                     video.destroy();
 

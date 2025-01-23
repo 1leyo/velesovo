@@ -10,6 +10,7 @@ import { LevelMenuScene } from "./Scenes/LevelMenuScene.ts";
 import { SettingsMenuLW } from "./Scenes/SettingsMenuLW.ts";
 import { SettingsMenuDW } from "./Scenes/SettingsMenuDW.ts";
 import { SettingsMenuMain } from "./Scenes/SettingsMenuMain.ts";
+import { EndScene } from "./Scenes/EndScene.ts";
 
 const config: Types.Core.GameConfig = {
     type: Phaser.AUTO,
@@ -32,7 +33,8 @@ const config: Types.Core.GameConfig = {
         DarkWorldScene,
         SettingsMenuLW,
         SettingsMenuDW,
-        SettingsMenuMain
+        SettingsMenuMain,
+        EndScene
     ],
     physics: {
         default: "matter",

@@ -1,3 +1,5 @@
+**Anmerkung**: Wenn die Cut Scene nicht von alleine startet, einmal auf das Browserfenster klicken.
+
 # Informationen zum Projekt
 ## Implementierung
 Das abgabereife Spiel ist auf der `main`-Branch zu finden. Alle anderen Branches können grundsätzlich ignoriert werden.

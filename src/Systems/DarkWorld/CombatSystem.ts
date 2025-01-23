@@ -18,8 +18,8 @@ import { ActionIconsManager } from "../ActionIconsManager.ts";
 import { StatusComponent } from "../../Components/StatusComponent.ts";
 import { SoundEvents } from "../../Constants/SoundEvents.ts";
 import { SceneTransitionSystem } from "../SceneTransitionSystem.ts";
+import { DarkWorldScene } from "../../Scenes/DarkWorldScene.ts";
 import { GUIEvents } from "../../Constants/GUIEvents.ts";
-
 
 export class CombatSystem {
     private readonly entityManager: EntityManager;
@@ -44,11 +44,15 @@ export class CombatSystem {
 
     private sceneTransitionSystem: SceneTransitionSystem;
 
+    private darkWorldScene: DarkWorldScene;
+
     constructor(
         entityManager: EntityManager,
-        scene: Phaser.Scene, player:
-            Entity, enemies: Entity[],
-        enemyIDs: string | string[]
+        scene: Phaser.Scene,
+        player: Entity,
+        enemies: Entity[],
+        enemyIDs: string | string[],
+        darkWorldScene: DarkWorldScene
     ) {
         this.entityManager = entityManager;
         this.scene = scene;
@@ -66,6 +70,7 @@ export class CombatSystem {
         this.healthSystem = new HealthSystem();
         this.actionIconsManager = new ActionIconsManager(this.scene, this.entityManager, this);
         this.defenseMultiplier = 1;
+        this.darkWorldScene = darkWorldScene;
     }
 
     public create(): void {
@@ -562,7 +567,7 @@ export class CombatSystem {
 
         const delayBeforeTransition = 4000;
         this.scene.time.delayedCall(delayBeforeTransition, () => {
-            this.sendPlayerToLightWorld();
+            this.sendPlayerToLightWorld(outcome);
         });
 
         this.scene.events.emit(CombatEvents.COMBAT_STOP);
@@ -615,12 +620,21 @@ export class CombatSystem {
      * - Resets the player's health to full.
      * - Adjusts the player's position to avoid triggering the combat zone again.
      * - Stops the current scene and starts the LightWorld scene.
+     *
+     * @param {string} outcome - If the player won or lost.
      */
-    private sendPlayerToLightWorld(): void {
+    private sendPlayerToLightWorld(outcome: string | null): void {
         this.resetPlayerHealth();
         this.offsetPlayerPosition();
 
         this.scene.events.emit(SoundEvents.BG_STOP);
+
+        if(this.darkWorldScene.getLevelID() === "npc_witch" && outcome === "win") {
+            this.sceneTransitionSystem = new SceneTransitionSystem(this.scene, "EndScene", undefined);
+            this.sceneTransitionSystem.create();
+            return;
+        }
+
         this.sceneTransitionSystem = new SceneTransitionSystem(this.scene, "LightWorldScene", undefined);
         this.sceneTransitionSystem.create();
     }
