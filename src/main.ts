@@ -4,11 +4,9 @@ import { LightWorldScene } from "./Scenes/LightWorldScene.ts";
 import { StartScreenScene } from "./Scenes/StartScreenScene.ts";
 import { MainMenuScene } from "./Scenes/MainMenuScene.ts";
 import { PauseMenuLW } from "./Scenes/PauseMenuLW.ts";
-import { PauseMenuDW } from "./Scenes/PauseMenuDW.ts";
 import { DarkWorldScene } from "./Scenes/DarkWorldScene.ts";
 import { LevelMenuScene } from "./Scenes/LevelMenuScene.ts";
 import { SettingsMenuLW } from "./Scenes/SettingsMenuLW.ts";
-import { SettingsMenuDW } from "./Scenes/SettingsMenuDW.ts";
 import { SettingsMenuMain } from "./Scenes/SettingsMenuMain.ts";
 import { EndScene } from "./Scenes/EndScene.ts";
 
@@ -29,10 +27,8 @@ const config: Types.Core.GameConfig = {
         LightWorldScene,
         MainMenuScene,
         PauseMenuLW,
-        PauseMenuDW,
         DarkWorldScene,
         SettingsMenuLW,
-        SettingsMenuDW,
         SettingsMenuMain,
         EndScene
     ],
