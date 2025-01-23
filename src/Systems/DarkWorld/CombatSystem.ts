@@ -582,7 +582,7 @@ export class CombatSystem {
      *
      * @param {string} outcome - If the player won or lost.
      */
-    private sendPlayerToLightWorld(outcome: string): void {
+    private sendPlayerToLightWorld(outcome: string | null): void {
         this.resetPlayerHealth();
         this.offsetPlayerPosition();
 
