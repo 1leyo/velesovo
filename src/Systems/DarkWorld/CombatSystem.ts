@@ -526,7 +526,7 @@ export class CombatSystem {
 
         const delayBeforeTransition = 4000;
         this.scene.time.delayedCall(delayBeforeTransition, () => {
-            this.sendPlayerToLightWorld();
+            this.sendPlayerToLightWorld(outcome);
         });
 
         this.scene.events.emit(CombatEvents.COMBAT_STOP);
@@ -579,14 +579,16 @@ export class CombatSystem {
      * - Resets the player's health to full.
      * - Adjusts the player's position to avoid triggering the combat zone again.
      * - Stops the current scene and starts the LightWorld scene.
+     *
+     * @param {string} outcome - If the player won or lost.
      */
-    private sendPlayerToLightWorld(): void {
+    private sendPlayerToLightWorld(outcome: string): void {
         this.resetPlayerHealth();
         this.offsetPlayerPosition();
 
         this.scene.events.emit(SoundEvents.BG_STOP);
 
-        if(this.darkWorldScene.getLevelID() === "npc_witch") {
+        if(this.darkWorldScene.getLevelID() === "npc_witch" && outcome === "win") {
             this.sceneTransitionSystem = new SceneTransitionSystem(this.scene, "EndScene", undefined);
             this.sceneTransitionSystem.create();
             return;
