@@ -19,7 +19,7 @@ import { StatusComponent } from "../../Components/StatusComponent.ts";
 import { SoundEvents } from "../../Constants/SoundEvents.ts";
 import { SceneTransitionSystem } from "../SceneTransitionSystem.ts";
 import { DarkWorldScene } from "../../Scenes/DarkWorldScene.ts";
-
+import { GUIEvents } from "../../Constants/GUIEvents.ts";
 
 export class CombatSystem {
     private readonly entityManager: EntityManager;
@@ -30,6 +30,8 @@ export class CombatSystem {
     private enemiesAlive: boolean;
     private gameOver: boolean;
     private combatRunning: boolean;
+    private numberOfRounds: number = 0;
+
     private reactionKeyVisible: boolean;
     private reactionKeyHit: boolean;
     private battleAnimationSystem: BattleAnimationSystem;
@@ -72,12 +74,15 @@ export class CombatSystem {
     }
 
     public create(): void {
+        this.registerCrystalInstructionEvents();
+
         const enemyIDs = this.getEnemyIDs();
         this.actionIconsManager.initializeParticipantsIcons(enemyIDs);
 
         this.scene.events.on(CombatEvents.ROUND_START, () => {
             this.actionIconsManager.activateIcons();
             this.resetDefenseMultiplier();
+            this.numberOfRounds++;
         });
 
         this.scene.events.on(
@@ -115,6 +120,10 @@ export class CombatSystem {
         this.scene.events.on(CombatEvents.ROUND_OVER, () => {
             if(!this.gameOver && this.combatRunning) {
                 this.scene.events.emit(CombatEvents.ROUND_START);
+                this.scene.events.emit(GUIEvents.SHOW_BLOCK_INSTRUCTION);
+                this.scene.time.delayedCall(10000, () => {
+                this.scene.events.emit(GUIEvents.HIDE_BLOCK_INSTRUCTION);
+               });
             }
             if(this.gameOver) {
                 this.handleGameOver();
@@ -145,6 +154,17 @@ export class CombatSystem {
         }
     }
 
+    private registerCrystalInstructionEvents(): void {
+        this.scene.events.emit(GUIEvents.SHOW_UMRUN_INSTRUCTION);
+        this.scene.input.keyboard?.on("keydown-E", () => {
+            this.scene.events.emit(GUIEvents.HIDE_UMRUN_INSTRUCTION);
+            this.scene.events.emit(GUIEvents.SHOW_COMBATROUND_INSTRUCTION);
+            this.scene.input.keyboard?.on("keydown-E", () => {
+                this.scene.events.emit(GUIEvents.HIDE_COMBATROUND_INSTRUCTION);
+            });
+        });
+    }
+
     /**
      * Handles the reaction key event triggered during the player's turn.
      *
@@ -161,10 +181,20 @@ export class CombatSystem {
         const text = this.showReactionKey();
 
         this.scene.time.delayedCall(1000, () => {
-            if(this.reactionKeyHit) {
-                multiplierValue = Combat.DAMAGE_MULTIPLIER;
-            }
 
+
+            if(this.reactionKeyHit) {
+                multiplierValue = Combat.DAMAGE_MULTIPLIER; // 1.5
+                this.scene.events.emit(GUIEvents.SHOW_PERFECTATTACK_INSTRUCTION);
+                this.scene.time.delayedCall(5000, () => {
+                    this.scene.events.emit(GUIEvents.HIDE_PERFECTATTACK_INSTRUCTION);
+                });
+            } else {
+                this.scene.events.emit(GUIEvents.SHOW_DELAYEDATTACK_INSTRUCTION);
+                this.scene.time.delayedCall(5000, () => {
+                    this.scene.events.emit(GUIEvents.HIDE_DELAYEDATTACK_INSTRUCTION);
+                });
+            }
             this.scene.events.emit(CombatEvents.REACTION_KEY_DONE, multiplierValue);
             this.hideReactionKey(text);
         });
@@ -188,6 +218,17 @@ export class CombatSystem {
         this.scene.time.delayedCall(1000, () => {
             if(this.reactionKeyHit) {
                 blockValue = Combat.BLOCK_DAMAGE_REDUCTION;
+                if(this.numberOfRounds >= 1) {
+                    this.scene.events.emit(GUIEvents.SHOW_PERFECTBLOCK_INSTRUCTION);
+                    this.scene.time.delayedCall(5000, () => {
+                        this.scene.events.emit(GUIEvents.HIDE_PERFECTBLOCK_INSTRUCTION);
+                    });
+                }
+            } else if(this.numberOfRounds >= 1) {
+                this.scene.events.emit(GUIEvents.SHOW_DELAYEDBLOCK_INSTRUCTION);
+                this.scene.time.delayedCall(5000, () => {
+                    this.scene.events.emit(GUIEvents.HIDE_DELAYEDBLOCK_INSTRUCTION);
+                });
             }
 
             this.scene.events.emit(CombatEvents.BLOCK_KEY_DONE, blockValue);

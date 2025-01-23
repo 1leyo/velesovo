@@ -12,12 +12,14 @@ import { BgSoundFactory } from "../Factories/BgSoundFactory.ts";
 import { BgSoundSystem } from "../Systems/BgSoundSystem.ts";
 import { FxSoundSystem } from "../Systems/FxSoundSystem.ts";
 import { SoundEvents } from "../Constants/SoundEvents.ts";
+import { DialogueGUISystem } from "../Systems/DialogueGUISystem.ts";
 
 export class DarkWorldScene extends Phaser.Scene {
     private entityManager: EntityManager;
     private triggerZoneEntity: Entity;
     private levelID: string;
     private combatSystem: CombatSystem;
+    private dialogueGUISystem: DialogueGUISystem;
 
     private bgSoundFactory: BgSoundFactory;
     private bgSoundSystem: BgSoundSystem;
@@ -62,6 +64,9 @@ export class DarkWorldScene extends Phaser.Scene {
         const enemyInformationRenderSystem = new EnemyInformationRenderSystem(this.entityManager);
         enemyInformationRenderSystem.create();
 
+        this.dialogueGUISystem = new DialogueGUISystem(this.entityManager, this);
+        this.dialogueGUISystem.create();
+
         this.combatSystem = new CombatSystem(this.entityManager, this, player, enemies, enemyIDs, this);
         this.combatSystem.create();
 
@@ -74,6 +79,7 @@ export class DarkWorldScene extends Phaser.Scene {
      */
     public update(): void {
         this.combatSystem.update();
+        this.dialogueGUISystem.update();
     }
 
     /**

@@ -9,6 +9,7 @@ import { CombatSystem } from "../DarkWorld/CombatSystem.ts";
 import { ComponentID } from "../../Constants/ComponentID.ts";
 import { HealthComponent } from "../../Components/HealthComponent.ts";
 import { SoundEvents } from "../../Constants/SoundEvents.ts";
+import { GUIEvents } from "../../Constants/GUIEvents.ts";
 
 export class ActionIcons {
     private scene: Phaser.Scene;
@@ -24,6 +25,7 @@ export class ActionIcons {
     private currentEnemyType: "boss" | "minion" | null = null;
     private currentEnemyIDs: string[] = [];
     private potionUsed: boolean = false;
+    private numberOfRounds: number = 0;
     private entityManager: EntityManager;
     private combatSystem: CombatSystem;
 
@@ -227,16 +229,18 @@ export class ActionIcons {
             return;
         }
 
-        this.deactivateIcons();
+                this.deactivateIcons();
 
-        this.inventoryManager.openPotionInventory(
-            this.actionIconsContainer,
-            this.inventoryHelper!,
-            this.inventoryComponent,
-            () => {
-                this.activateIcons();
-            },
-            (potionKey) => {
+                this.registerCrystalInstructionEvents();
+
+                this.inventoryManager.openPotionInventory(
+                    this.actionIconsContainer,
+                    this.inventoryHelper!,
+                    this.inventoryComponent,
+                    () => {
+                        this.activateIcons();
+                    },
+                    (potionKey) => {
                 this.handlePotionEffects(potionKey);
             }
         );
@@ -339,9 +343,15 @@ export class ActionIcons {
 
                 this.deactivateIcons();
 
-        if(!this.currentEnemyType || this.currentEnemyIDs.length === 0) {
-            console.error("currentEnemyType or currentEnemyIDs are not set.");
-            this.activateIcons();
+        this.scene.events.emit(GUIEvents.HIDE_ATTACK_INSTRUCTION);
+                this.numberOfRounds++;
+                if(this.numberOfRounds === 2) {
+                    this.scene.events.emit(GUIEvents.HIDE_BLOCK_INSTRUCTION);
+                }
+
+                if(!this.currentEnemyType || this.currentEnemyIDs.length === 0) {
+                    console.error("currentEnemyType or currentEnemyIDs are not set.");
+                    this.activateIcons();
             return;
         }
 
@@ -377,6 +387,7 @@ export class ActionIcons {
         this.animateSelection(selectedIcon, selectedText);
 
         this.scene.events.emit(SoundEvents.CHANGE_SELECTION);
+        this.scene.events.emit(GUIEvents.SHOW_ATTACK_INSTRUCTION);
     }
 
     /**
@@ -423,6 +434,19 @@ export class ActionIcons {
                 font: "24px Gurmukhi",
                 color: "#ffffff",
             }).setOrigin(0.5, 0.5);
+        });
+    }
+
+    /**
+     * Helper method to register crystal-instruction-events,
+     * being emitted when pressing 'E' key.
+     * @private
+     */
+    private registerCrystalInstructionEvents(): void {
+        this.scene.events.emit(GUIEvents.SHOW_POTIONS_INSTRUCTION);
+        this.scene.input.keyboard?.on("keydown-E", () => {
+            this.scene.events.emit(GUIEvents.HIDE_POTIONS_INSTRUCTION);
+            this.scene.events.emit(GUIEvents.SHOW_ATTACK_INSTRUCTION);
         });
     }
 

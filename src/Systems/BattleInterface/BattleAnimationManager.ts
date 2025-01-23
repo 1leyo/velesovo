@@ -137,10 +137,6 @@ export class BattleAnimationManager {
         setTimeout(() => {
             sprite.scene.events.emit(SoundEvents.COMBAT, animationKey);
         }, 100);
-
-        sprite.on(Phaser.Animations.Events.ANIMATION_COMPLETE, () => {
-            console.log("Attack animation completed for sprite:", sprite.texture.key);
-        });
     }
 }
 

@@ -7,9 +7,7 @@ import { ActionPromptSystem } from "./ActionPromptSystem.ts";
 import { SpriteComponent } from "../Components/SpriteComponent.ts";
 import { InputComponent } from "../Components/InputComponent.ts";
 import { Constants } from "../Constants/Constants.ts";
-import { VisibilityComponent } from "../Components/VisibilityComponent.ts";
 import { VideoComponent } from "../Components/VideoComponent.ts";
-import { IDComponent } from "../Components/IDComponent.ts";
 import { SoundEvents } from "../Constants/SoundEvents.ts";
 import { ErrorMessage } from "../Constants/ErrorMessage.ts";
 
@@ -53,9 +51,7 @@ export class StoryItemSystem {
 
         for(const entity of this.storyItemEntities) {
             const spriteComponent = entity.getComponent<SpriteComponent>(ComponentID.SPRITE);
-            const visibilityComponent = entity.getComponent<VisibilityComponent>(ComponentID.VISIBILITY);
             const videoComponent = entity.getComponent<VideoComponent>(ComponentID.VIDEO);
-            const idComponent = entity.getComponent<IDComponent>(ComponentID.ID);
 
             if(this.isClose(spriteComponent, playerSpriteComponent)) {
                 this.scene.events.emit(SoundEvents.BG_STOP);
@@ -80,11 +76,6 @@ export class StoryItemSystem {
 
                     this.restartScene(entity);
                 });
-            }
-
-            if(idComponent.id === "paperScroll") {
-                visibilityComponent.isVisible = false;
-                spriteComponent.sprite.setVisible(false);
             }
         }
     }
@@ -123,7 +114,7 @@ export class StoryItemSystem {
             ComponentID.INPUT
         ])[0];
 
-        if(!this.playerEntity) { throw new Error("Player entity does not exist!"); }
+        if(!this.playerEntity) { throw new Error(ErrorMessage.PLAYER_ENTITY_NOT_FOUND); }
 
         this.storyItemEntities = this.entityManager.getEntitiesWithComponent(ComponentID.VIDEO);
     }
