@@ -38,7 +38,7 @@ export class InstructionContentComponent implements Component {
     public transition: string;
 
     /**
-     * Initial instruction for describing the first category of enemies: umrun.
+     * Initial instruction for describing the first category of enemies: Umrun.
      * @type {string}
      */
     public umrun: string;
@@ -91,6 +91,11 @@ export class InstructionContentComponent implements Component {
      */
     public perfectBlock: string;
 
+        /**
+     * Initial instruction for describing one enemy of the second category: Leshy.
+     * @type {string}
+     */public leshy: string;
+
     /**
      * Creates a new instance of the `InstructionContentComponent`.
      *
@@ -108,10 +113,11 @@ export class InstructionContentComponent implements Component {
      * @param {string} block - Instructions on how to defend against an enemy attack.
      * @param {string} delayedBlock - Feedback if the attack was blocked too late.
      * @param {string} perfectAttack - Feedback if the attack was blocked correctly.
+     * @param {string} leshy - Instructions for the second category of enemies.
      */
     constructor(movement: string, interaction: string, collect: string, inventory: string, transition: string, 
         umrun: string, combatRound: string, potions: string, attack: string, delayedAttack: string, 
-        perfectAttack: string, block: string, delayedBlock: string, perfectBlock: string) {
+        perfectAttack: string, block: string, delayedBlock: string, perfectBlock: string, leshy: string) {
             this.movement = movement;
             this.interaction = interaction;
             this.collect = collect;
@@ -126,5 +132,6 @@ export class InstructionContentComponent implements Component {
             this.block = block;
             this.delayedBlock = delayedBlock;
             this.perfectBlock = perfectBlock;
+            this.leshy = leshy;
     }
 }
