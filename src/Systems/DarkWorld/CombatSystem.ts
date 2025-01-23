@@ -571,6 +571,8 @@ export class CombatSystem {
         });
 
         this.scene.events.emit(CombatEvents.COMBAT_STOP);
+
+        this.destroy();
     }
 
     /**
@@ -637,6 +639,21 @@ export class CombatSystem {
 
         this.sceneTransitionSystem = new SceneTransitionSystem(this.scene, "LightWorldScene", undefined);
         this.sceneTransitionSystem.create();
+    }
+
+    public destroy(): void {
+        this.scene.events.removeAllListeners(CombatEvents.ROUND_START);
+        this.scene.events.removeAllListeners(CombatEvents.ATTACK_SELECTED);
+        this.scene.events.removeAllListeners(CombatEvents.PLAYER_ATTACKS);
+        this.scene.events.removeAllListeners(CombatEvents.ENEMY_ATTACK_START);
+        this.scene.events.removeAllListeners(CombatEvents.ENEMY_ATTACKS);
+        this.scene.events.removeAllListeners(CombatEvents.ROUND_OVER);
+        this.scene.events.removeAllListeners(CombatEvents.TRIGGER_REACTION_KEY);
+        this.scene.events.removeAllListeners(CombatEvents.REACTION_KEY_DONE);
+        this.scene.events.removeAllListeners(CombatEvents.TRIGGER_BLOCK_KEY);
+        this.scene.events.removeAllListeners(CombatEvents.BLOCK_KEY_DONE);
+
+        this.scene.input.keyboard?.removeAllListeners("keydown-E");
     }
 
     /**
