@@ -64,17 +64,13 @@ export class LightWorldScene extends Phaser.Scene {
         this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
             this.deactivateEvents();
 
-            this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
-                this.deactivateEvents();
+            const stateManager = StateManager.getInstance();
+            const collectibleHelper = new CollectibleStateHelper(this.entityManager);
+            const playerPositionHelper = new PlayerHelper(this.entityManager);
+            const position = playerPositionHelper.getCurrentPlayerPosition();
 
-                const stateManager = StateManager.getInstance();
-                const collectibleHelper = new CollectibleStateHelper(this.entityManager);
-                const playerPositionHelper = new PlayerHelper(this.entityManager);
-                const position = playerPositionHelper.getCurrentPlayerPosition();
-
-                stateManager.savePlayerPosition(position.x, position.y);
-                stateManager.saveCollectibleState(collectibleHelper.makeCollectibleState());
-            });
+            stateManager.savePlayerPosition(position.x, position.y);
+            stateManager.saveCollectibleState(collectibleHelper.makeCollectibleState());
         });
     }
 
