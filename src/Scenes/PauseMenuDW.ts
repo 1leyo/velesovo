@@ -6,9 +6,9 @@ import { PositionComponent } from "../Components/PositionComponent.ts";
 import { MenuSystem } from "../Systems/MenuSystem.ts";
 import { ComponentID } from "../Constants/ComponentID.ts";
 import { MenuItemColors } from "../Constants/MenuItemColors.ts";
-import {BgSoundFactory} from "../Factories/BgSoundFactory.ts";
-import {BgSoundSystem} from "../Systems/BgSoundSystem.ts";
-import {FxSoundSystem} from "../Systems/FxSoundSystem.ts";
+import { BgSoundFactory } from "../Factories/BgSoundFactory.ts";
+import { BgSoundSystem } from "../Systems/BgSoundSystem.ts";
+import { FxSoundSystem } from "../Systems/FxSoundSystem.ts";
 
 export class PauseMenuDW extends Phaser.Scene {
     private entityManager: EntityManager;

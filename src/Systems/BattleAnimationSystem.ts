@@ -4,7 +4,7 @@ import { ComponentID } from "../Constants/ComponentID.ts";
 import { PositionComponent } from "../Components/PositionComponent.ts";
 import { SpriteComponent } from "../Components/SpriteComponent.ts";
 import { AnimationFrames } from "../Constants/AnimationFrames.ts";
-import {EnemyTypeComponent} from "../Components/EnemyTypeComponent.ts";
+import { EnemyTypeComponent } from "../Components/EnemyTypeComponent.ts";
 
 
 export class BattleAnimationSystem {
@@ -12,29 +12,33 @@ export class BattleAnimationSystem {
     private entityManager: EntityManager;
     private originalDepths: Map<string, number> = new Map();
 
-
-    /**
-     * Инициализация системы битвы.
-     * @param {EntityManager} entityManager - Менеджер сущностей.
-     */
     constructor(entityManager: EntityManager) {
         this.battleAnimationManager = new BattleAnimationManager();
         this.entityManager = entityManager;
     }
 
     /**
-     * Retrieves the sprite for a given entity ID.
+     * Retrieves the sprite associated with the given entity ID.
+     *
+     * @param {string} entityID - The ID of the entity whose sprite is to be retrieved.
+     * @returns {Phaser.GameObjects.Sprite} The sprite object of the entity.
+     * @throws {Error} If the entity does not have a `SpriteComponent`.
      */
     private getSprite(entityID: string): Phaser.GameObjects.Sprite {
         const spriteComponent = this.entityManager.getComponent<SpriteComponent>(entityID, ComponentID.SPRITE);
         if(!spriteComponent) {
             throw new Error(`SpriteComponent not found for entity ID: ${entityID}`);
         }
-        return spriteComponent.sprite;  // <-- теперь тут будет ТЁМНЫЙ спрайт
+        return spriteComponent.sprite;
     }
 
     /**
-     * Retrieves animation data for a character and action type.
+     * Retrieves animation data for the specified character and action type.
+     *
+     * @param {string} characterKey - The key representing the character (e.g., "Mila", "Leshy").
+     * @param {string} actionType - The type of action (e.g., "walk", "attack", "magic").
+     * @returns {{ key: string; start: number; end: number }} The animation data for the character and action.
+     * @throws {Error} If no animation data is found for the character and action.
      */
     private getAnimationData(characterKey: string, actionType: string): { key: string; start: number; end: number } {
         const animationData = AnimationFrames[characterKey]?.[actionType];
@@ -44,19 +48,28 @@ export class BattleAnimationSystem {
         return animationData;
     }
 
+    /**
+     * Retrieves the player entity ID.
+     *
+     * @returns {string} The ID of the player entity.
+     * @throws {Error} If the player entity cannot be found.
+     */
     private getPlayerEntityID(): string {
         const playerEntity = this.entityManager
-            .getEntitiesWithComponents([ComponentID.TYPE]) // Получаем все сущности с компонентом TYPE
-            .find(entity => this.entityManager.getComponent<string>(entity.id, ComponentID.TYPE) === "player"); // Проверяем тип сущности
+            .getEntitiesWithComponents([ComponentID.TYPE])
+            .find(entity => this.entityManager.getComponent<string>(entity.id, ComponentID.TYPE) === "player");
+        if(!playerEntity) { throw new Error("Player entity not found."); }
 
-        if(!playerEntity) {
-            throw new Error("Player entity not found.");
-        }
-
-        return playerEntity.id; // Возвращаем строковый ID
+        return playerEntity.id;
     }
 
-
+    /**
+     * Animates Mila moving to attack a specific enemy and returning to her position.
+     * Mila moves to a calculated attack point based on the enemy's position and performs an attack animation.
+     * After the attack, Mila returns to her starting position, and the sprite layers are reset.
+     *
+     * @param {string} enemyID - The ID of the enemy Mila attacks.
+     */
     public milaMoveToAttack(enemyID: string): void {
         const milaEntityID = this.getPlayerEntityID();
         const characterKey = "Mila";
@@ -64,19 +77,12 @@ export class BattleAnimationSystem {
         const idleKey = "mila_startPosition";
 
         const sprite = this.getSprite(milaEntityID);
-        const positionComponent = this.entityManager.getComponent<PositionComponent>(milaEntityID, ComponentID.POSITION);
+        const positionComponent = this.entityManager
+            .getComponent<PositionComponent>(milaEntityID, ComponentID.POSITION);
         const attackPoint = this.calculateAttackPoint(milaEntityID, enemyID);
 
-        if(!positionComponent) {
-            throw new Error("Required components for attack animation were not found.");
-        }
-
+        if(!positionComponent) { throw new Error("Required components for attack animation were not found."); }
         this.moveTargetToLowerLayer(milaEntityID, enemyID);
-
-        //console.log("Mila Entity ID:", milaEntityID);
-        //console.log("Enemy Entity ID:", enemyID);
-       // console.log("Sprite:", sprite);
-        //console.log("PositionComponent:", positionComponent);
 
         this.battleAnimationManager.moveToAttackPoint(
             sprite,
@@ -87,11 +93,7 @@ export class BattleAnimationSystem {
             idleKey
         );
 
-        // TODO: Implement key press functionality here in the future
-
         sprite.scene.time.delayedCall(2000, () => {
-
-            // Анимация атаки
             this.battleAnimationManager.playStaticAnimation(
                 sprite,
                 this.getAnimationData(characterKey, "attack")
@@ -112,43 +114,19 @@ export class BattleAnimationSystem {
                 this.resetTargetAndAttackerLayers(milaEntityID, enemyID);
             });
         });
-
-
     }
 
+    /**
+     * Animates an enemy moving to attack Mila and returning to its original position.
+     * The enemy moves to a calculated attack point, which is determined based on Mila's current position.
+     * During the attack sequence, Mila's defense animation is triggered, symbolizing her protection from the attack.
+     * After the attack is completed, the enemy returns to its starting position.
+     *
+     * @param {string} enemyID - The ID of the enemy performing the attack.
+     */
     public enemyMoveToAttack(enemyID: string): void {
         const milaEntityID = this.getPlayerEntityID();
-        const enemyTypeComponent = this.entityManager.getComponent<EnemyTypeComponent>(enemyID, ComponentID.ENEMY_TYPE);
-
-        if(!enemyTypeComponent) {
-            throw new Error("EnemyTypeComponent not found for entity ID: ${enemyID}");
-        }
-
-        const enemyType = enemyTypeComponent.enemyType;
-
-        let characterKey: string;
-        let idleKey: string;
-
-        switch (enemyType) {
-            case "boss":
-                characterKey = "Leshy";
-                idleKey = "leshy_startPosition";
-                break;
-
-            case "minion":{
-                characterKey = "Umrun";
-                const spriteComponent = this.entityManager.getComponent<SpriteComponent>(enemyID, ComponentID.SPRITE);
-                if(!spriteComponent) {
-                    throw new Error(`SpriteComponent not found for minion ID: ${enemyID}`);
-                }
-                idleKey = spriteComponent.sprite.texture.key; // Используем уникальный ключ текстуры
-                break;
-            }
-
-
-            default:
-                throw new Error("Unknown enemy type: ${enemyType}");
-        }
+        const { characterKey, idleKey } = this.getEnemyAnimationData(enemyID);
 
         const duration = 1500;
         const sprite = this.getSprite(enemyID);
@@ -160,7 +138,6 @@ export class BattleAnimationSystem {
         if(!milaPositionComponent || !enemyPositionComponent) {
             throw new Error("Required components for attack animation were not found.");
         }
-
         this.moveTargetToLowerLayer(enemyID, milaEntityID);
 
         const attackPoint = this.calculateAttackPoint(enemyID, milaEntityID);
@@ -174,29 +151,16 @@ export class BattleAnimationSystem {
             idleKey
         );
 
-        // TODO: Implement key press functionality here in the future (if required)
-
         sprite.scene.time.delayedCall(2000, () => {
+            sprite.scene.time.delayedCall(200, () => { this.milaProtection(); });
 
-           // console.log("Mila pre-defense");
-            // Анимация защиты для Милы
-            sprite.scene.time.delayedCall(200, () => {
-                //console.log("Mila defense");
-                this.milaProtection();
-            });
-
-
-            // Анимация атаки врага
             this.battleAnimationManager.playStaticAnimation(
                 sprite,
                 this.getAnimationData(characterKey, "attack"),
                 20
             );
-            //console.log("atack");
 
-            sprite.scene.time.delayedCall(2000, () => {
-                //console.log("go back");
-                // Возвращение врага на исходную позицию
+            sprite.scene.time.delayedCall(1500, () => {
                 this.battleAnimationManager.returnToStartPoint(
                     sprite,
                     { x: enemyPositionComponent.x, y: enemyPositionComponent.y },
@@ -207,12 +171,47 @@ export class BattleAnimationSystem {
                 );
             });
             sprite.scene.time.delayedCall(4000, () => {
-                //console.log("i sleep");
                 this.resetTargetAndAttackerLayers(enemyID, milaEntityID);
             });
         });
     }
 
+    /**
+     * Retrieves animation data specific to an enemy entity.
+     *
+     * @param {string} enemyID - The ID of the enemy entity.
+     * @returns {{ characterKey: string; idleKey: string }} The animation and idle keys for the enemy.
+     */
+    private getEnemyAnimationData(enemyID: string): { characterKey: string; idleKey: string } {
+        const enemyTypeComponent = this.entityManager.getComponent<EnemyTypeComponent>(enemyID, ComponentID.ENEMY_TYPE);
+        if(!enemyTypeComponent) { throw new Error(`EnemyTypeComponent not found for entity ID: ${enemyID}`); }
+        const enemyType = enemyTypeComponent.enemyType;
+
+        switch (enemyType) {
+            case "boss":
+                return {
+                    characterKey: "Leshy",
+                    idleKey: "leshy_startPosition",
+                };
+
+            case "minion": {
+                const spriteComponent = this.entityManager.getComponent<SpriteComponent>(enemyID, ComponentID.SPRITE);
+                if(!spriteComponent) { throw new Error(`SpriteComponent not found for minion ID: ${enemyID}`); }
+                return {
+                    characterKey: "Umrun",
+                    idleKey: spriteComponent.sprite.texture.key,
+                };
+            }
+
+            default:
+                throw new Error(`Unknown enemy type: ${enemyType}`);
+        }
+    }
+
+    /**
+     * Animates Mila casting her root ability.
+     * Plays a static animation of Mila performing a special root action.
+     */
     public milaCastRoots(): void {
         const milaEntityID = this.getPlayerEntityID();
         const sprite = this.getSprite(milaEntityID);
@@ -223,6 +222,11 @@ export class BattleAnimationSystem {
         );
     }
 
+    /**
+     * Animates Mila's protection ability.
+     * Plays a static animation symbolizing Mila's defensive maneuver.
+     * Typically triggered during enemy attacks.
+     */
     public milaProtection(): void {
         const milaEntityID = this.getPlayerEntityID();
         const sprite = this.getSprite(milaEntityID);
@@ -234,6 +238,12 @@ export class BattleAnimationSystem {
         );
     }
 
+    /**
+     * Animates Leshy casting a magic ability.
+     * Leshy's magic attack triggers a root effect for Mila, visually demonstrating its impact.
+     *
+     * @param {string} enemyID - The ID of Leshy performing the magic ability.
+     */
     public leshyCastMagic(enemyID: string): void {
         const sprite = this.getSprite(enemyID);
 
@@ -247,15 +257,20 @@ export class BattleAnimationSystem {
         sprite.scene.time.delayedCall(rootDuration, () => this.milaCastRoots());
     }
 
+    /**
+     * Calculates the attack point for an attacker relative to the target's position.
+     * Adds an offset to the target's position based on the types of the attacker and target.
+     *
+     * @param {string} attackerID - The ID of the attacking entity.
+     * @param {string} targetID - The ID of the target entity.
+     * @returns {{ x: number; y: number }} The calculated attack point.
+     */
     public calculateAttackPoint(
         attackerID: string,
         targetID: string
     ): { x: number; y: number } {
         const position = this.entityManager.getComponent<PositionComponent>(targetID, ComponentID.POSITION);
-        if(!position) {
-            throw new Error(`PositionComponent not found for enemy ID: ${targetID}`);
-        }
-
+        if(!position) { throw new Error(`PositionComponent not found for enemy ID: ${targetID}`); }
         const offsetX = this.getOffsetByEntityType(attackerID, targetID).x;
 
         return {
@@ -264,19 +279,22 @@ export class BattleAnimationSystem {
         };
     }
 
-
+    /**
+     * Determines the offset for positioning during attacks based on entity types.
+     * Returns specific offsets for players attacking bosses or minions, and vice versa.
+     *
+     * @param {string} attackerID - The ID of the attacking entity.
+     * @param {string} targetID - The ID of the target entity.
+     * @returns {{ x: number; y: number }} The offset values for the attack.
+     */
     private getOffsetByEntityType(attackerID: string, targetID: string): { x: number; y: number } {
         const typeComponent = this.entityManager.getComponent<string>(attackerID, ComponentID.TYPE);
-        if(!typeComponent) {
-            throw new Error(`TypeComponent not found for entity ID: ${attackerID}`);
-        }
+        if(!typeComponent) { throw new Error(`TypeComponent not found for entity ID: ${attackerID}`); }
 
         if(typeComponent === "player") {
-            const enemyTypeComponent = this.entityManager.getComponent<EnemyTypeComponent>(targetID, ComponentID.ENEMY_TYPE);
-
-            if(!enemyTypeComponent) {
-                throw new Error(`EnemyTypeComponent not found for entity ID: ${targetID}`);
-            }
+            const enemyTypeComponent = this.entityManager
+                .getComponent<EnemyTypeComponent>(targetID, ComponentID.ENEMY_TYPE);
+            if(!enemyTypeComponent) { throw new Error(`EnemyTypeComponent not found for entity ID: ${targetID}`); }
             const enemyType = enemyTypeComponent.enemyType;
 
             switch (enemyType) {
@@ -290,10 +308,9 @@ export class BattleAnimationSystem {
         }
 
         if(typeComponent === "enemy") {
-            const enemyTypeComponent = this.entityManager.getComponent<EnemyTypeComponent>(attackerID, ComponentID.ENEMY_TYPE);
-            if(!enemyTypeComponent) {
-                throw new Error(`EnemyTypeComponent not found for entity ID: ${attackerID}`);
-            }
+            const enemyTypeComponent = this.entityManager
+                .getComponent<EnemyTypeComponent>(attackerID, ComponentID.ENEMY_TYPE);
+            if(!enemyTypeComponent) { throw new Error(`EnemyTypeComponent not found for entity ID: ${attackerID}`); }
             const enemyType = enemyTypeComponent.enemyType;
 
             switch (enemyType) {
@@ -309,6 +326,14 @@ export class BattleAnimationSystem {
         throw new Error(`Unsupported entity type: ${typeComponent}`);
     }
 
+    /**
+     * Lowers the depth (layering) of the target sprite during an attack animation.
+     * Ensures proper rendering order, making the attacker appear above the target.
+     * Saves the original depth values for restoration later.
+     *
+     * @param {string} attackerID - The ID of the attacking entity.
+     * @param {string} targetID - The ID of the target entity.
+     */
     public moveTargetToLowerLayer(attackerID: string, targetID: string): void {
         const targetSprite = this.entityManager.getComponent<SpriteComponent>(targetID, ComponentID.SPRITE)?.sprite;
         const attackerSprite = this.entityManager.getComponent<SpriteComponent>(attackerID, ComponentID.SPRITE)?.sprite;
@@ -318,7 +343,6 @@ export class BattleAnimationSystem {
             return;
         }
 
-        // Сохраняем начальные слои, если их ещё нет в originalDepths
         if(!this.originalDepths.has(targetID)) {
             this.originalDepths.set(targetID, targetSprite.depth ?? 0);
         }
@@ -327,39 +351,26 @@ export class BattleAnimationSystem {
         }
 
         const attackerDepth = attackerSprite.depth ?? 0;
-
-        // Устанавливаем цель на слой ниже атакующего
         const newTargetDepth = Math.max(attackerDepth - 1, 0);
         targetSprite.setDepth(newTargetDepth);
-
-        //console.log(`Target ${targetID} moved to depth: ${newTargetDepth}`);
-        //console.log(`Attacker ${attackerID} remains at depth: ${attackerDepth}`);
     }
 
+    /**
+     * Restores the original depth (layering) of the target and attacker sprites.
+     * Ensures that sprites return to their default rendering order after the animation.
+     *
+     * @param {string} attackerID - The ID of the attacking entity.
+     * @param {string} targetID - The ID of the target entity.
+     */
     public resetTargetAndAttackerLayers(attackerID: string, targetID: string): void {
         const targetSprite = this.entityManager.getComponent<SpriteComponent>(targetID, ComponentID.SPRITE)?.sprite;
         const attackerSprite = this.entityManager.getComponent<SpriteComponent>(attackerID, ComponentID.SPRITE)?.sprite;
-
-        if(!targetSprite || !attackerSprite) {
-            //console.error(`Sprite not found for target ID: ${targetID} or attacker ID: ${attackerID}`);
-            return;
-        }
+        if(!targetSprite || !attackerSprite) { return; }
 
         const initialTargetDepth = this.originalDepths.get(targetID);
         const initialAttackerDepth = this.originalDepths.get(attackerID);
 
-        if(initialTargetDepth !== undefined) {
-            targetSprite.setDepth(initialTargetDepth);
-            //console.log(`Target ${targetID} restored to initial depth: ${initialTargetDepth}`);
-        } else {
-            //console.warn(`No initial depth found for target ID: ${targetID}`);
-        }
-
-        if(initialAttackerDepth !== undefined) {
-            attackerSprite.setDepth(initialAttackerDepth);
-            //console.log(`Attacker ${attackerID} restored to initial depth: ${initialAttackerDepth}`);
-        } else {
-            //console.warn(`No initial depth found for attacker ID: ${attackerID}`);
-        }
+        if(initialTargetDepth !== undefined) { targetSprite.setDepth(initialTargetDepth); }
+        if(initialAttackerDepth !== undefined) { attackerSprite.setDepth(initialAttackerDepth); }
     }
 }

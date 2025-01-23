@@ -1,30 +1,35 @@
+import { CombatStartEventData } from "../Data/CombatStartEventData.ts";
+
 /**
- * A system that manages the transition between one scene and the other.
+ * The `SceneTransitionSystem` handles transitioning between scenes in response to specific game events,
+ * such as the start of combat.
  */
 export class SceneTransitionSystem {
-    private scene: Phaser.Scene;
-    private nextScene: string;
+    private readonly scene: Phaser.Scene;
+    private readonly nextSceneKey: string;
+
+    private readonly data: CombatStartEventData | undefined;
 
     /**
-     * Creates an instance of the `BgSoundSystem`.
-     *
-     * @param {Phaser.Scene} scene - The current scene that will fade out.
-     * @param {Phaser.Scene} nextScene - The upcoming scene to be played next.
+     * Creates an instance of `SceneTransitionSystem`.
+     * @param {Phaser.Scene} scene - The active scene that this system operates within.
+     * @param {string} nextSceneKey - The key of the upcoming scene.
+     * @param {CombatStartEventData | undefined} data - The data for the next scene (only for DarkWorldScene relevant).
      */
-    constructor(scene: Phaser.Scene, nextScene: string) {
+    constructor(scene: Phaser.Scene, nextSceneKey: string, data: CombatStartEventData | undefined) {
         this.scene = scene;
-        this.nextScene = nextScene;
+        this.nextSceneKey = nextSceneKey;
+        this.data = data;
     }
 
     /**
-     * Controls the transition by fading out the screen,
-     * playing the transition sound and starting the next scene.
+     * Initializes the system by setting up an event listener for the `COMBAT_START` event.
+     * When the event occurs, the system switches to the "DarkWorldScene".
      */
     public create(): void {
         this.fadeToBlack(1000);
         this.playTransitionSound();
-
-        this.startNextScene(this.nextScene, 2000);
+        this.startNextScene(this.nextSceneKey, 2000, this.data);
     }
 
     /**
@@ -33,11 +38,16 @@ export class SceneTransitionSystem {
      * @param {number} duration - How many milliseconds it takes for the screen to turn black.
      */
     private fadeToBlack(duration: number): void {
+        const fadeOverlay = this.scene.add.rectangle(0, 0, this.scene.scale.width, this.scene.scale.height, 0x000000);
+        fadeOverlay.setOrigin(0, 0);
+        fadeOverlay.setAlpha(0);
+        fadeOverlay.setDepth(100);
+        fadeOverlay.setScrollFactor(0, 0);
+
         this.scene.tweens.add({
-            targets: this.scene.cameras.main,
-            alpha: 0,
-            duration: duration,
-            ease: "Linear"
+            targets: fadeOverlay,
+            alpha: 1,
+            duration: duration
         });
     }
 
@@ -52,13 +62,14 @@ export class SceneTransitionSystem {
     /**
      * Starts the next scene after a timer of 2 second.
      *
-     * @param {Phaser.Scene} nextScene - The upcoming scene.
+     * @param {string} nextSceneKey - The key of the upcoming scene.
      * @param {number} duration - The delay in milliseconds before starting the next scene.
+     * @param {CombatStartEventData | undefined} data - The data for the next scene (only for DarkWorldScene relevant).
      */
-    private startNextScene (nextScene: string, duration: number): void {
+    private startNextScene (nextSceneKey: string, duration: number, data: CombatStartEventData | undefined): void {
         setTimeout(() => {
             this.scene.scene.stop();
-            this.scene.scene.start(nextScene);
+            this.scene.scene.start(nextSceneKey, data);
         }, duration);
     }
 }

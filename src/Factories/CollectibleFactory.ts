@@ -133,6 +133,12 @@ export class CollectibleFactory implements Factory {
         return new CollectibleTypeComponent(newType);
     }
 
+    /**
+     * Adds a collected item to the player's inventory.
+     * The player's inventory is retrieved using the `INVENTORY` component.
+     *
+     * @param {Entity} entity - The collectible entity to add to the inventory.
+     */
     private addToPlayerInventory(entity: Entity): void {
         const playerEntity = this.entityManager.getEntitiesWithComponent(ComponentID.INVENTORY)[0];
         const inventoryComponent = playerEntity.getComponent<InventoryComponent>(ComponentID.INVENTORY);
@@ -140,6 +146,12 @@ export class CollectibleFactory implements Factory {
         inventoryComponent.inventory.set(entity.id, entity);
     }
 
+    /**
+     * Removes a collectible entity from the world.
+     * The entity’s sprite is removed from the physics world and the action prompt is deleted.
+     *
+     * @param {Entity} entity - The collectible entity to be removed.
+     */
     private removeFromWorld(entity: Entity): void {
         const collectibleSpriteComponent = entity.getComponent<SpriteComponent>(ComponentID.SPRITE);
         this.scene.matter.world.remove(collectibleSpriteComponent.sprite);

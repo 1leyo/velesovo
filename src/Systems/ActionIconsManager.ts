@@ -1,43 +1,36 @@
-import {ActionIcons} from "./BattleInterface/ActionIcons.ts";
-import {EntityManager} from "../Entity/EntityManager.ts";
-import {MagicComponent} from "../Components/MagicComponent.ts";
-import {ComponentID} from "../Constants/ComponentID.ts";
-import {InventoryComponent} from "../Components/InventoryComponent.ts";
-import {EnemyTypeComponent} from "../Components/EnemyTypeComponent.ts";
-import {CombatSystem} from "./DarkWorld/CombatSystem.ts";
+import { ActionIcons } from "./BattleInterface/ActionIcons.ts";
+import { EntityManager } from "../Entity/EntityManager.ts";
+import { MagicComponent } from "../Components/MagicComponent.ts";
+import { ComponentID } from "../Constants/ComponentID.ts";
+import { InventoryComponent } from "../Components/InventoryComponent.ts";
+import { EnemyTypeComponent } from "../Components/EnemyTypeComponent.ts";
+import { CombatSystem } from "./DarkWorld/CombatSystem.ts";
 
 export class ActionIconsManager {
-    public actionIcons: ActionIcons;
-    private entityManager: EntityManager;
-    private inventoryComponent: InventoryComponent | undefined;
-
+    private readonly actionIcons: ActionIcons;
+    private readonly entityManager: EntityManager;
+    private readonly inventoryComponent: InventoryComponent | undefined;
 
     constructor(scene: Phaser.Scene, entityManager: EntityManager, combatSystem: CombatSystem) {
         this.entityManager = entityManager;
         const playerEntityID = this.getPlayerEntity();
         const inventoryComponent = this.entityManager
             .getComponent<InventoryComponent>(playerEntityID, ComponentID.INVENTORY);
-
-
-        if(!playerEntityID) {
-            console.error("Player entity not found.");
-            throw new Error("Player entity is undefined.");
-        }
-
-        if(!inventoryComponent) {
-            console.error(`InventoryComponent not found for player with ID: ${playerEntityID}`);
-            throw new Error("InventoryComponent is undefined.");
-        }
-
+        if(!playerEntityID) { throw new Error("Player entity is undefined."); }
+        if(!inventoryComponent) { throw new Error("InventoryComponent is undefined."); }
         this.inventoryComponent = inventoryComponent;
         this.actionIcons = new ActionIcons(scene, this.inventoryComponent, this.entityManager, combatSystem);
     }
 
-
+    /**
+     * Configures action icons based on the battle participants (bosses and/or minions).
+     * The method identifies enemy types and initializes corresponding icons for the combat interface.
+     *
+     * @param {string | string[]} enemyIDs - A single enemy ID or an array of enemy IDs representing
+     * the battle participants.
+     */
     public initializeParticipantsIcons(enemyIDs: string | string[]): void {
-        const enemies = Array.isArray(enemyIDs) ? enemyIDs : [enemyIDs]; // Преобразуем одиночный ID в массив
-
-        // Проверка типа врагов
+        const enemies = Array.isArray(enemyIDs) ? enemyIDs : [enemyIDs];
         const bossID = enemies.find(id => {
             const typeComponent = this.entityManager.getComponent<EnemyTypeComponent>(id, ComponentID.ENEMY_TYPE);
             return typeComponent?.enemyType === "boss";
@@ -48,21 +41,19 @@ export class ActionIconsManager {
             return typeComponent?.enemyType === "minion";
         });
 
-        if(bossID) {
-            this.initializeActionIcons("boss", [bossID]);
-        }
-
-        if(minionIDs.length > 0) {
-            this.initializeActionIcons("minion", minionIDs);
-        }
+        if(bossID) { this.initializeActionIcons("boss", [bossID]); }
+        if(minionIDs.length > 0) { this.initializeActionIcons("minion", minionIDs); }
     }
 
-
     /**
-     * Инициализирует Action Icons для игрока и врагов.
+     * Initializes the action icons by setting up enemy details for the battle.
+     * The `enemyType` and `enemyIDs` are passed to the `ActionIcons` instance
+     * to configure the attack interface used in `AttackManager`.
      *
-     * @param enemyType - Тип врага ("boss" или "minion").
-     * @param enemyIDs - Массив ID врагов, связанных с иконками.
+     * @param {"boss" | "minion"} enemyType - Specifies whether the enemies are bosses or minions.
+     * This is used later in the `AttackManager` to determine how attack icons are displayed.
+     * @param {string[]} enemyIDs - Array of IDs representing the enemies involved in the battle.
+     * These IDs are used to link icons to specific enemies during combat.
      */
     private initializeActionIcons(enemyType: "boss" | "minion", enemyIDs: string[]): void {
         const playerEntityID = this.getPlayerEntity();
@@ -79,20 +70,22 @@ export class ActionIconsManager {
     }
 
     /**
-     * Получает ID игрока из сущностей.
+     * Retrieves the player entity's ID from the entity manager.
+     *
+     * @returns {string} The ID of the player entity.
      */
     private getPlayerEntity(): string {
         const playerEntity = this.entityManager
             .getEntitiesWithComponents([ComponentID.TYPE])
             .find(entity => this.entityManager.getComponent<string>(entity.id, ComponentID.TYPE) === "player");
 
-        if(!playerEntity) {
-            throw new Error("Player entity not found.");
-        }
-
+        if(!playerEntity) { throw new Error("Player entity not found."); }
         return playerEntity.id;
     }
 
+    /**
+     * Activates the action icons interface, making it visible and enabling interaction.
+     */
     public activateIcons(): void {
         if(!this.actionIcons) {
             console.error("ActionIcons is not initialized.");
@@ -101,7 +94,13 @@ export class ActionIconsManager {
         this.actionIcons.activateIcons();
     }
 
-    public areIconsInitialized(): boolean {
-        return this.actionIcons !== undefined;
+    /**
+     * Returns the `ActionIcons` instance for external access or testing.
+     *
+     * @returns {ActionIcons} The `ActionIcons` instance.
+     */
+    public getActionIcons(): ActionIcons {
+        return this.actionIcons;
     }
+
 }

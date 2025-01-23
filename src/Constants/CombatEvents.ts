@@ -1,3 +1,6 @@
+/**
+ * Defines the various combat-related events used in the game.
+ */
 export enum CombatEvents {
     COMBAT_START = "COMBAT_START",
     COMBAT_STOP = "COMBAT_STOP",
@@ -11,4 +14,5 @@ export enum CombatEvents {
     ATTACK_SELECTED = "attack_selected",
     TRIGGER_BLOCK_KEY = "TRIGGER_BLOCK",
     BLOCK_KEY_DONE = "BLOCK_KEY_DONE",
+    ACTIVATE_TRIGGERZONE = "ACTIVATE_TRIGGERZONE",
 }

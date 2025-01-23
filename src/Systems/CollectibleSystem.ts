@@ -22,8 +22,8 @@ import { ErrorMessage } from "../Constants/ErrorMessage.ts";
  * It then moves the collected item to the player's inventory and updates the visibility of the item.
  */
 export class CollectibleSystem {
-    private entityManager: EntityManager;
-    private scene: Phaser.Scene;
+    private readonly entityManager: EntityManager;
+    private readonly scene: Phaser.Scene;
     private playerEntity: Entity;
     private inventoryHelper: InventoryHelper;
     private actionPromptSystem: ActionPromptSystem;
@@ -133,8 +133,6 @@ export class CollectibleSystem {
      *
      * @throws {Error} If the player entity cannot be found.
      */
-    // hinzugefügt, um auf inventoryHelper zugreifen zu können
-    // (um assetKey als String für pickupMessage je nach eingesammelten Collectible anpassen zu können)
     private initializePlayerEntityReference(): void {
         const playerEntities = this.entityManager.getEntitiesWithComponents([
             ComponentID.VELOCITY,
@@ -187,8 +185,6 @@ export class CollectibleSystem {
         this.handleCollectibles((entity, distance) => {
             if(distance < Constants.INTERACTION_DISTANCE) {
                 this.scene.events.emit(GUIEvents.PROMPT_ON, entity.id);
-                // Event überschreibt aktuell SHOW_INITIAL_INSTRUCTION, da Spawnpunkt direkt 
-                // bei einem Collectible -> Spawnpunkt verschieben!
                 this.scene.events.emit(GUIEvents.SHOW_COLLECT_INSTRUCTION);
             } else {
                 this.scene.events.emit(GUIEvents.PROMPT_OFF, entity.id);

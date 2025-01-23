@@ -9,18 +9,20 @@ import { MenuItemColorScheme } from "../Data/MenuItemColorScheme.ts";
 import { SoundEvents } from "../Constants/SoundEvents.ts";
 import { ErrorMessage } from "../Constants/ErrorMessage.ts";
 import { SceneTransitionSystem } from "./SceneTransitionSystem.ts";
+import { StateManager } from "../StateStorage/StateManager.ts";
 
 /**
  * A system that manages displaying all the menus available in the game (e.g. main menu, pause menu, ...)
  */
 export class MenuSystem {
     private entityManager: EntityManager;
-    private scene: Scene;
+    private readonly scene: Scene;
     private selectedMenuIndex: number = 0;
     private options: { text: Phaser.GameObjects.Text; component: MenuItemComponent }[] = [];
     private selectors: { icon: Phaser.GameObjects.Image; component: IconComponent }[] = [];
     private colors: MenuItemColorScheme;
     private sceneTransitionSystem: SceneTransitionSystem;
+    private stateManager: StateManager;
 
     /**
      * Creates an instance of the "Menu System".
@@ -33,6 +35,7 @@ export class MenuSystem {
         this.entityManager = entityManager;
         this.scene = scene;
         this.colors = colorScheme;
+        this.stateManager = StateManager.getInstance();
     }
 
     /**
@@ -200,6 +203,7 @@ export class MenuSystem {
                 this.scene.events.emit(SoundEvents.BG_STOP);
                 this.scene.scene.start("LightWorldScene");
                 this.scene.scene.stop();
+                this.stateManager.resetGameState();
                 break;
             case "Spiel beenden":
                 this.scene.events.emit(SoundEvents.BG_STOP);
@@ -222,7 +226,7 @@ export class MenuSystem {
     }
 
     private sceneTransition(nextScene: string): void {
-        this.sceneTransitionSystem = new SceneTransitionSystem(this.scene, nextScene);
+        this.sceneTransitionSystem = new SceneTransitionSystem(this.scene, nextScene, undefined);
         this.sceneTransitionSystem.create();
     }
 }

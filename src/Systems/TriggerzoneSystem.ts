@@ -2,18 +2,22 @@ import { EntityManager } from "../Entity/EntityManager.ts";
 import { ComponentID } from "../Constants/ComponentID.ts";
 import { Entity } from "../Entity/Entity.ts";
 import { TriggerComponent } from "../Components/TriggerComponent.ts";
-import { CombatEvents } from "../Constants/CombatEvents.ts";
 import { CombatStartEventData } from "../Data/CombatStartEventData.ts";
+import { SoundEvents } from "../Constants/SoundEvents.ts";
+import { SceneTransitionSystem } from "./SceneTransitionSystem.ts";
+import { CombatEvents } from "../Constants/CombatEvents.ts";
 
 /**
  * The `TriggerzoneSystem` is responsible for managing trigger zones in the game.
  * It detects collisions between trigger zones and other entities, then emits events to handle game logic.
  */
 export class TriggerzoneSystem {
-    private scene: Phaser.Scene;
+    private readonly scene: Phaser.Scene;
     private readonly entityManager: EntityManager;
 
     private triggers: Map<number, Entity>;
+
+    private sceneTransitionSystem: SceneTransitionSystem;
 
     /**
      * Creates an instance of `TriggerzoneSystem`.
@@ -30,7 +34,9 @@ export class TriggerzoneSystem {
      * Initializes the trigger system by registering trigger entities and setting up collision event listeners.
      */
     public create(): void {
-        this.registerTriggerEntities();
+        this.scene.events.on(CombatEvents.ACTIVATE_TRIGGERZONE, () => {
+           this.registerTriggerEntities();
+        });
 
         this.scene.matter.world.on("collisionstart", (event: Phaser.Physics.Matter.Events.CollisionStartEvent) => {
             event.pairs.forEach((pair) => {
@@ -74,7 +80,25 @@ export class TriggerzoneSystem {
      */
     private handleCollisionStart(entity: Entity): void {
         const data = new CombatStartEventData(entity, this.entityManager);
+        this.deactivateTriggerZone(entity);
 
-        this.scene.events.emit(CombatEvents.COMBAT_START, data);
+        this.scene.events.emit(SoundEvents.BG_STOP);
+        this.sceneTransitionSystem = new SceneTransitionSystem(this.scene, "DarkWorldScene", data);
+        this.sceneTransitionSystem.create();
+    }
+
+    /**
+     * Deactivates a triggerzone, by removing its collision body from the world.
+     *
+     * @param {Entity} triggerEntity - The triggerzone entity to be deactivated.
+     * @private
+     */
+    private deactivateTriggerZone(triggerEntity: Entity): void {
+        const triggerComponent = triggerEntity.getComponent<TriggerComponent>(ComponentID.TRIGGER);
+        const trigger = triggerComponent.trigger;
+
+        if(trigger) {
+            this.scene.matter.world.remove(trigger);
+        }
     }
 }

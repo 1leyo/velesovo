@@ -13,6 +13,11 @@ import Image = Phaser.GameObjects.Image;
 import Container = Phaser.GameObjects.Container;
 import Text = Phaser.GameObjects.Text;
 
+/**
+ * Factory class for creating inventory item entities in the game.
+ * This class is responsible for creating all inventory items defined in the JSON configuration file
+ * and adding the appropriate components to each inventory item.
+ */
 export class InventoryItemFactory implements Factory {
     private entityManager: EntityManager;
     private scene: Phaser.Scene;
@@ -72,8 +77,10 @@ export class InventoryItemFactory implements Factory {
      *
      * @param {number} imagePositionX - The x coordinate of the image.
      * @param {number} imagePositionY - The y coordinate of the image.
+     * @param {string} imageKey - The key of the image asset.
+     * @param {number} scale - The scale of the image.
      *
-     * @returns {Phaser.GameObjects.Image} The Phaser Container Object created.
+     * @returns {Phaser.GameObjects.Image} The Phaser Image Object created.
      */
     private makeItemImage(imagePositionX: number, imagePositionY: number, imageKey: string, scale: number): Image {
         const inventoryItem = this.scene.add.image(imagePositionX, imagePositionY, imageKey);
@@ -109,7 +116,7 @@ export class InventoryItemFactory implements Factory {
     }
 
     /**
-     * Creates single inventory item entity with ID, GUIContainer, Position, GUIImage, GUIText and Visibilty Component.
+     * Creates single inventory item entity with ID, GUIContainer, Position, GUIImage, GUIText and Visibility Component.
      *
      * @param {string} name - The id name of the inventory item. Matches the spriteKey of the collectible.
      * @param {Container} container - The container of the inventory item.

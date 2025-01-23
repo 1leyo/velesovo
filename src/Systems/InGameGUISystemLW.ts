@@ -27,7 +27,7 @@ import Graphics = Phaser.GameObjects.Graphics;
  * which are induced by him to dynamically update the GUI.
  */
 export class InGameGUISystemLW {
-    private entityManager: EntityManager;
+    private readonly entityManager: EntityManager;
     private scene: Phaser.Scene;
 
     private playerEntity: Entity;
@@ -96,8 +96,7 @@ export class InGameGUISystemLW {
         this.scene.events.on(GUIEvents.SET_QUESTDISPLAY, (npcKey: string) => {
             this.currentQuest = this.getCurrentQuest(npcKey);
             this.currentCollectibleKey = this.currentQuest[this.currentCollectibleType].itemKey;
-            // Bug: QuestAmount und Image wird wieder auf 0 oder anderes Collectible zurückgesetzt, wenn man alles 
-            // bei NPC abgibt. Keine Lösung gefunden, das zu beheben, trotz eingebauter Bedingung
+
             if(this.isQuestCompleted()) {
                 return;
             } else {
@@ -255,7 +254,7 @@ export class InGameGUISystemLW {
      * Creates a phaser container object to group several phaser objects that visually represent the quest display.
      * Represents the state of the quest display at the start of the game.
      * It informs the player that no quest is currently open as it is empty.
-     * The phaser objects in the container are positioned relatively to the positon of the container object. 
+     * The phaser objects in the container are positioned relatively to the position of the container object.
      * The inserted collectible icon serves as a placeholder and is updated as soon as a collectible is collected.
      *
      * @returns {Phaser.GameObjects.Container} The Phaser container object created.
@@ -294,7 +293,7 @@ export class InGameGUISystemLW {
 
     /**
      * Creates a phaser container object to group several phaser objects that visually represent the pickup message.
-     * The phaser objects in the container are positioned relatively to the positon of the container object.   
+     * The phaser objects in the container are positioned relatively to the position of the container object.
      * The inserted collectible icon and message serves as a placeholder and is updated
      * as soon as a collectible is collected.
      *

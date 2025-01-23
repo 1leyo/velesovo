@@ -14,7 +14,8 @@ Das Projekt verwendet folgende _externe Bibliotheken_:
 - **Vitest** zum Schreiben der Testfälle
 
 # Wiki
-- [Architecture Documentation](https://gitlab.hof-university.de/leo/swe-gd/-/wikis/Software-Architecture)
+- [Architekturhandbuch](https://gitlab.hof-university.de/leo/swe-gd/-/wikis/Architekturhandbuch)
+- [Architecture Documentation](https://gitlab.hof-university.de/leo/swe-gd/-/wikis/Software-Architecture) _(teilweise veraltet)_
 - [Game Flow](https://gitlab.hof-university.de/leo/swe-gd/-/wikis/Software-Architecture/Game-Flow)
 - [Style Guidelines](https://gitlab.hof-university.de/leo/swe-gd/-/wikis/Guidelines)
 

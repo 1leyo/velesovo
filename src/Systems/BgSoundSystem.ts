@@ -67,8 +67,22 @@ export class BgSoundSystem {
      * Stops the background music when the event is fired.
      */
     private stopSound(): void {
-        const sound = this.scene.sound.get(this.audioKey);
+        let sound;
+        if(!this.scene.sound.get(this.audioKey)) {
+             sound = this.scene.sound.add(this.audioKey, {
+                loop: true,
+                volume: 1,
+            });
+        } else { sound = this.scene.sound.get(this.audioKey); }
         sound.stop();
         sound.destroy();
+        this.cleanUpOldBgSoundEntities();
+    }
+
+    private cleanUpOldBgSoundEntities(): void {
+        const bgSoundEntities = this.entityManager.getEntitiesWithComponents([ComponentID.BG_SOUND]);
+        bgSoundEntities.forEach((entity) => {
+            this.entityManager.removeEntityByID(entity.id);
+        });
     }
 }

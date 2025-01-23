@@ -1,3 +1,6 @@
+/**
+ * Contains static definitions for various potion effects and their properties.
+ */
 export class PotionEffects {
     public static readonly EFFECTS: { [key: string]:
             { healthChange?: number; attackMultiplier?: number; damageReduction?: number }  } = {

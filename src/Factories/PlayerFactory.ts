@@ -11,8 +11,8 @@ import { HealthComponent } from "../Components/HealthComponent.ts";
 import { Combat } from "../Constants/Combat.ts";
 import { AttackDamageComponent } from "../Components/AttackDamageComponent.ts";
 import Key = Phaser.Input.Keyboard.Key;
-import {NameComponent} from "../Components/NameComponent.ts";
-import {MagicComponent} from "../Components/MagicComponent.ts";
+import { NameComponent } from "../Components/NameComponent.ts";
+import { MagicComponent } from "../Components/MagicComponent.ts";
 import { StateManager } from "../StateStorage/StateManager.ts";
 import { ErrorMessage } from "../Constants/ErrorMessage.ts";
 
@@ -44,7 +44,7 @@ export class PlayerFactory implements Factory {
      */
     public create(): void {
         const position = StateManager.getInstance().loadPlayerPosition();
-        this.createPlayer("mila_back", position.x, position.y);
+        this.createPlayer("mila_front", position.x, position.y);
     }
 
     /**
@@ -77,9 +77,7 @@ export class PlayerFactory implements Factory {
         this.entityManager.addComponent(playerEntity, ComponentID.INVENTORY, new InventoryComponent());
         this.entityManager.addComponent(playerEntity, ComponentID.HEALTH, healthComponent);
         this.entityManager.addComponent(playerEntity, ComponentID.ATTACK_DAMAGE, attackDamageComponent);
-
-        this.entityManager.addComponent(playerEntity, ComponentID.NAME,
-            new NameComponent(Combat.PLAYER_NAME));
+        this.entityManager.addComponent(playerEntity, ComponentID.NAME, new NameComponent(Combat.PLAYER_NAME));
         this.entityManager.addComponent(playerEntity, ComponentID.MAGIC,
             new MagicComponent(Combat.PLAYER_HAS_MAGIC, Combat.PLAYER_MAX_MANA));
 

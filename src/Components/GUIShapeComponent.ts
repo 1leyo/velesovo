@@ -16,7 +16,7 @@ export class GUIShapeComponent implements Component {
     /**
      * Creates a new instance of the `GUIShapeComponent`.
      *
-     * @param {Phaser.GameObjects.Graphics} graphicsGameObject - The Phaser graphics object to associate with..
+     * @param {Phaser.GameObjects.Graphics} graphicsGameObject - The Phaser graphics object to associate with.
      */
     constructor(graphicsGameObject: Phaser.GameObjects.Graphics) {
         this.shape = graphicsGameObject;

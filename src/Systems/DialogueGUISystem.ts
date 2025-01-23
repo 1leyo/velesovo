@@ -46,7 +46,7 @@ export class DialogueGUISystem {
     /**
      * Initializes the GUI elements required for the dialogue system.
      *
-     * This method sets up the crystal entity and dialogue box. It also subscribes 
+     * This method sets up the crystal entity and dialogue box. It also subscribes
      * to relevant events to manage GUI interactions during the dialogue sequences.
      */
     public create(): void {
@@ -59,7 +59,7 @@ export class DialogueGUISystem {
     /**
      * Creates and initializes the dialogue box entity which describes the currently hovered over inventory item.
      * It consists of a GUIContainer, Position, GUIShape, GUIText and Visibility component.
-     * 
+     *
      * @throws {Error} If the IDComponent of an item description could not be created.
      */
     private initializeDialogueBox(): void {
@@ -92,7 +92,7 @@ export class DialogueGUISystem {
     /**
      * Creates a phaser container object to group several phaser objects that visually represent the dialogue box.
      * Represents the state of the item description at the start of the game. It is updated corresponding to the
-     * current interaction (e.g. starting conversation with an npc or automatically started dialogues with crystal). 
+     * current interaction (e.g. starting conversation with an npc or automatically started dialogues with crystal).
      * The phaser objects in the container are positioned relatively to the position of the container object.
      *
      * @returns {Phaser.GameObjects.Container} The Phaser container object created.
@@ -141,7 +141,7 @@ export class DialogueGUISystem {
     */
     private initializeCrystalEntity(): void {
         const crystalID = this.entityManager.addEntity();
-        
+
         const image = new GUIImageComponent(this.makeCloseUpImageCrystal());
         const instructionsData = crystalInstructions.instructions;
         const instructions = new InstructionContentComponent(
@@ -154,7 +154,7 @@ export class DialogueGUISystem {
     
         this.entityManager.addComponent(crystalID, ComponentID.INSTRUCTION_CONTENT, instructions);
         this.entityManager.addComponent(crystalID, ComponentID.GUI_IMAGE, image);
-        
+
         const tempEntity = this.entityManager.getEntity(crystalID);
         if(!tempEntity) { throw new Error("Error when creating crystal entity."); };
         this.crystalEntity = tempEntity;
@@ -223,14 +223,14 @@ export class DialogueGUISystem {
                 this.updateCloseUpImage(closeUpImage.image);
                 this.setDialogueVisibility(true);
             });
-    
+
             if(hideEvent) {
                 this.scene.events.once(hideEvent, () => {
                     this.setDialogueVisibility(false);
                 });
             }
         };
-    
+
         handleInstructionEvent("movement", GUIEvents.SHOW_INITIAL_INSTRUCTION, GUIEvents.HIDE_INITIAL_INSTRUCTION);
         handleInstructionEvent("collect", GUIEvents.SHOW_COLLECT_INSTRUCTION);
         handleInstructionEvent("interaction", GUIEvents.SHOW_INTERACTION_INSTRUCTION, GUIEvents.HIDE_INTERACTION_INSTRUCTION);
@@ -244,8 +244,6 @@ export class DialogueGUISystem {
         handleInstructionEvent("block", GUIEvents.SHOW_BLOCK_INSTRUCTION, GUIEvents.HIDE_BLOCK_INSTRUCTION);
         handleInstructionEvent("delayedBlock", GUIEvents.SHOW_DELAYEDBLOCK_INSTRUCTION, GUIEvents.HIDE_DELAYEDBLOCK_INSTRUCTION);
         handleInstructionEvent("perfectBlock", GUIEvents.SHOW_PERFECTBLOCK_INSTRUCTION, GUIEvents.HIDE_PERFECTBLOCK_INSTRUCTION);
-
-        // TODO: Event for instructions before transitioning to dark world and imforming mila about missing parents
     }
 
     /**
@@ -336,7 +334,7 @@ export class DialogueGUISystem {
     /**
      * Adjusts the display size of the dialogue box for the current scene/world.
      *
-     * Scales the container to a new size, as the light world scene uses a camera zoom 
+     * Scales the container to a new size, as the light world scene uses a camera zoom
      * and other settings and is therefore rendered differently.
      *
      * @param {number} newScale - The new scale factor for the dialogue box.

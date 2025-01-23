@@ -10,6 +10,10 @@ import { ActionKeyComponent } from "../Components/ActionKeyComponent.ts";
 import { VisibilityComponent } from "../Components/VisibilityComponent.ts";
 import Image = Phaser.GameObjects.Image;
 
+/**
+ * A factory class responsible for creating button entities in a Phaser scene.
+ * The factory uses the information from a JSON file to instantiate buttons with images, text, and components.
+ */
 export class ButtonFactory implements Factory {
     private entityManager: EntityManager;
     private scene: Phaser.Scene;
