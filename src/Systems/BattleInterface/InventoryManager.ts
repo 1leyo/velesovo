@@ -359,7 +359,7 @@ export class InventoryManager {
         this.closePotionInventory();
 
         if(onPotionUsed) {
-            onPotionUsed(potions[selectedIndex].key);
+            // onPotionUsed(potions[selectedIndex].key);
             onPotionUsed(potion.key);
         }
     }
