@@ -1,29 +1,27 @@
-**Anmerkung**: Wenn die Cut Scene nicht von alleine startet, einmal auf das Browserfenster klicken.
+# Velesovo
 
-# Informationen zum Projekt
-## Implementierung
-Das abgabereife Spiel ist auf der `main`-Branch zu finden. Alle anderen Branches können grundsätzlich ignoriert werden.
+Velesovo is a small game developed as part of the university course **Software Engineering and Game Design** during the **Winter Semester 2024/2025**.
 
-_**Achtung:** Das Spiel verwendet den `LocalStorage` im Browser um bestimmte Zustände zu verwalten, wenn nötig kann dieser Speicher in der **Konsole des Browsers** mit `localStorage.clear()` geleert werden._
+The project was created as a study project to explore the fundamentals of game development, software architecture, and collaborative development workflows.
 
-## Prototyp
-Der Prototyp ist seit Beginn der Hauptimplementierung überschrieben worden. Der Prototyp kann, wenn nötig, auf OpenProject im gleichnamigen Wiki heruntergeladen werden.
+## Technologies
 
-## Externe Bibliotheken
-Das Projekt verwendet folgende _externe Bibliotheken_:
-- **Phaser** als Game-Framework
-- **ESLint** zur Kontrolle der Style-Guidelines
-- **Vitest** zum Schreiben der Testfälle
+The project is built using the following technologies:
 
-# Wiki
-- [Architekturhandbuch](https://gitlab.hof-university.de/leo/swe-gd/-/wikis/Architekturhandbuch)
-- [Architecture Documentation](https://gitlab.hof-university.de/leo/swe-gd/-/wikis/Software-Architecture) _(teilweise veraltet)_
-- [Game Flow](https://gitlab.hof-university.de/leo/swe-gd/-/wikis/Software-Architecture/Game-Flow)
-- [Style Guidelines](https://gitlab.hof-university.de/leo/swe-gd/-/wikis/Guidelines)
+- **Phaser**: 2D game framework
+- **TypeScript**: type-safe JavaScript development
+- **ESLint**: code quality and linting
+- **Vitest**: testing framework
 
-# Gruppe A - Mitglieder:
-- **Game Designerin:** Mariia Sologubova
-- **Projektmanagerin:** Magdalena Costa  
-- **Architekt:** Leo Weimer 
-- **Entwicklerin:** Jennifer Alison Wieczorek
-- **Testerin:** Regina Alexandra Berr
+## Purpose
+
+The goal of this project was to gain practical experience in:
+
+- Game development with modern web technologies
+- Structuring a larger TypeScript project
+- Applying software engineering principles in a game context
+- Collaborative development in a team environment
+
+## License
+
+This project was created for academic purposes.
